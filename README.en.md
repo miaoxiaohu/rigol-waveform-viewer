@@ -27,6 +27,7 @@ This tool parses `.bin` right in the browser: **no server, no dependencies, no b
 - **Drag to measure** — left-drag a region to drop the T1/T2 cursors there; right-drag a region to zoom into it.
 - **Stats follow the view** — the min / max / peak-to-peak / mean / σ table is computed over the **visible window**, not the whole record. That's the number you actually want when you've zoomed in on a glitch.
 - **Per-channel cursor readings** — voltage at T1 and T2 plus ΔV for every channel at a glance.
+- **Cursor frequency readout** — the measurement card shows 1/ΔT (the frequency spanned by the two cursors); park the cursors on two edges of the same cycle and it is the signal's own frequency.
 - **Adaptive time axis** — tick precision tightens as you zoom, so you never get five identical `0.00 ms` labels.
 - **Channel visibility** — click the legend to show or hide a channel.
 - **Fully local** — all parsing happens in the browser; the `.bin` is never uploaded anywhere.

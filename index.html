@@ -846,6 +846,7 @@
             <dt>T1</dt><dd id="curT1" class="cur-dim">-</dd>
             <dt>T2</dt><dd id="curT2" class="cur-dim">-</dd>
             <dt>ΔT</dt><dd id="curDt" class="cur-delta">-</dd>
+            <dt title="两游标时间差换算：1 / ΔT">频率</dt><dd id="curFreq" class="cur-delta">-</dd>
           </dl>
           <table class="cursor-table">
             <thead>
@@ -2328,6 +2329,23 @@ function initCursorsForNewWaveform() {
   }
 }
 
+// ------------------------------------------------------------
+// FREQUENCY FORMATTING
+// ------------------------------------------------------------
+// Format a frequency in Hz with an auto unit and ~4 significant digits.
+function formatFreq(hz) {
+  if (!Number.isFinite(hz) || hz <= 0) return '-';
+  const units = [[1e9, 'GHz'], [1e6, 'MHz'], [1e3, 'kHz'], [1, 'Hz']];
+  for (const [div, suffix] of units) {
+    if (hz >= div) {
+      const v = hz / div;
+      const digits = v >= 100 ? 2 : v >= 10 ? 3 : 4;
+      return v.toFixed(digits) + ' ' + suffix;
+    }
+  }
+  return hz.toFixed(2) + ' Hz';
+}
+
 // Refresh the T1 / T2 / ΔT readouts and the per-channel V@T1, V@T2, ΔV rows.
 // Cheap (O(channels) constant work) so it can run on every chart redraw.
 function updateCursorReadout() {
@@ -2364,6 +2382,20 @@ function updateCursorReadout() {
   if (dtEl) {
     dtEl.textContent = fmtDt(Math.abs(dtSec));
     dtEl.classList.toggle('cur-delta', true);
+  }
+
+  // Cursor-to-cursor frequency: 1 / ΔT. This is the "average" frequency the
+  // two cursors span — exact when they sit on two edges of the same signal.
+  const freqEl = $('curFreq');
+  if (freqEl) {
+    const f = dtSec !== 0 ? 1 / Math.abs(dtSec) : NaN;
+    if (Number.isFinite(f) && f > 0) {
+      freqEl.textContent = formatFreq(f);
+      freqEl.classList.remove('cur-dim');
+    } else {
+      freqEl.textContent = '-';
+      freqEl.classList.add('cur-dim');
+    }
   }
 
   // Per-channel voltage values at the cursor positions
