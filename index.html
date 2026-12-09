@@ -680,6 +680,257 @@
   ::-webkit-scrollbar-thumb:hover { background: var(--subtle); }
   ::-webkit-scrollbar-track { background: transparent; }
 
+  /* CROP & SAVE BUTTON + MODAL */
+  .crop-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 11px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.12s;
+  }
+  .crop-btn:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent-soft-2);
+  }
+  .crop-btn svg { width: 13px; height: 13px; }
+
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 23, 30, 0.38);
+    backdrop-filter: blur(3px);
+    display: grid;
+    place-items: center;
+    z-index: 150;
+    padding: 16px;
+  }
+
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px -12px rgba(0, 0, 0, 0.18);
+    width: 100%;
+    max-width: 460px;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .modal-title {
+    font-size: 15px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .modal-close {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+    display: grid;
+    place-items: center;
+  }
+  .modal-close:hover { background: var(--bg); color: var(--text); }
+
+  .modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .crop-field-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .crop-presets {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .crop-preset-btn {
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    transition: all 0.12s;
+  }
+  .crop-preset-btn:hover:not(:disabled) { border-color: var(--subtle); background: var(--surface); }
+  .crop-preset-btn.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .crop-preset-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .crop-preset-sub {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 400;
+  }
+
+  .crop-range-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .crop-input {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  .crop-input:focus { border-color: var(--accent); }
+
+  .crop-sub-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .crop-channels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .crop-ch-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.12s;
+  }
+  .crop-ch-chip input { display: none; }
+  .crop-ch-chip .swatch { width: 8px; height: 8px; border-radius: 2px; }
+  .crop-ch-chip.selected {
+    background: var(--accent-soft);
+    border-color: var(--accent-soft-2);
+    color: var(--text);
+  }
+  .crop-ch-chip:not(.selected) { opacity: 0.5; }
+
+  .crop-link-btn {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-size: 11px;
+    cursor: pointer;
+    font-family: inherit;
+    padding: 0;
+  }
+  .crop-link-btn:hover { text-decoration: underline; }
+
+  .crop-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--bg);
+    border: 1px solid var(--line-soft);
+    border-radius: 9px;
+  }
+  .crop-summary-item { display: flex; flex-direction: column; gap: 2px; }
+  .crop-summary-item span:first-child { font-size: 10px; color: var(--muted); }
+  .crop-summary-item span:last-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .crop-error {
+    font-size: 12px;
+    color: #dc2626;
+    background: rgba(220, 38, 38, 0.08);
+    border: 1px solid rgba(220, 38, 38, 0.22);
+    border-radius: 8px;
+    padding: 7px 10px;
+    display: none;
+  }
+
+  .modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--line-soft);
+    background: var(--bg);
+  }
+
+  .btn-secondary {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.12s;
+  }
+  .btn-secondary:hover { background: var(--bg); border-color: var(--subtle); }
+  .file-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; box-shadow: none; }
+
   /* RESPONSIVE */
   @media (max-width: 1100px) {
     main { grid-template-columns: 240px 1fr 300px; }
@@ -707,6 +958,10 @@
     <span class="file-name" id="fileName">未加载文件</span>
     <div class="divider"></div>
     <button class="zoom-btn" id="btnFullZoom" title="恢复完整波形显示" style="display:none">全波形</button>
+    <button class="crop-btn" id="btnCropSave" title="剪切波形并另存为新 .bin 文件 (Ctrl+S)" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
+      剪切另存
+    </button>
     <span class="time-readout" id="timeReadout" style="display:none">-</span>
     <div class="divider"></div>
     <button class="icon-btn" id="btnToggleLeft" title="显示 / 隐藏左侧面板">
@@ -871,6 +1126,72 @@
     <div class="loading-text" id="loadingTitle">正在加载文件…</div>
     <div class="loading-sub" id="loadingSub">正在读取字节数据</div>
     <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="cropModal" style="display:none">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
+    <div class="modal-header">
+      <div class="modal-title" id="cropModalTitle">剪切并另存为 .bin</div>
+      <button class="modal-close" id="btnCropClose" title="关闭">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <div class="crop-field-label">剪切范围</div>
+        <div class="crop-presets">
+          <button type="button" class="crop-preset-btn" id="cropPresetCursors">
+            T1 – T2 光标区间
+            <span class="crop-preset-sub" id="cropPresetCursorsSub">未启用光标</span>
+          </button>
+          <button type="button" class="crop-preset-btn" id="cropPresetView">
+            当前可见窗口
+            <span class="crop-preset-sub" id="cropPresetViewSub">-</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="crop-range-grid">
+        <div>
+          <div class="crop-field-label">起始采样点</div>
+          <input type="number" class="crop-input" id="cropStartIdx" min="0" step="1">
+          <div class="crop-sub-hint" id="cropStartTime">t = 0</div>
+        </div>
+        <div>
+          <div class="crop-field-label">结束采样点（不含）</div>
+          <input type="number" class="crop-input" id="cropEndIdx" min="64" step="1">
+          <div class="crop-sub-hint" id="cropEndTime">t = 0</div>
+        </div>
+      </div>
+
+      <div>
+        <div class="crop-field-label">
+          <span>包含通道</span>
+          <button type="button" class="crop-link-btn" id="cropSelectAllCh">全选</button>
+        </div>
+        <div class="crop-channels" id="cropChannels"></div>
+      </div>
+
+      <div>
+        <div class="crop-field-label">另存文件名</div>
+        <input type="text" class="crop-input" id="cropFilename" placeholder="waveform_crop.bin">
+      </div>
+
+      <div class="crop-summary">
+        <div class="crop-summary-item"><span>采样点数</span><span id="cropSumPoints">-</span></div>
+        <div class="crop-summary-item"><span>波形时长</span><span id="cropSumDuration">-</span></div>
+        <div class="crop-summary-item"><span>通道数</span><span id="cropSumChannels">-</span></div>
+        <div class="crop-summary-item"><span>预计大小</span><span id="cropSumSize">-</span></div>
+      </div>
+
+      <div class="crop-error" id="cropError"></div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn-secondary" id="btnCropCancel">取消</button>
+      <button type="button" class="file-btn" id="btnCropConfirm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        另存为 .bin
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1086,7 +1407,8 @@ function parseRigolBin(buffer) {
 
   if (layout) {
     perChHdr = layout.chHdrSize;
-    for (const meta of layout.channels) {
+    for (let k = 0; k < layout.channels.length; k++) {
+      const meta = layout.channels[k];
       const view = new Float32Array(buffer, meta.dataStart, nPoints);
       const clean = clipOutliers(view);
       channels.push({
@@ -1102,6 +1424,9 @@ function parseRigolBin(buffer) {
         xIncrement: xIncrement,
         sampleInterval: xIncrement,
         enabled: true,
+        rawBlockStart: layout.fileHdrSize + k * layout.stride,
+        rawChHdrSize: layout.chHdrSize,
+        rawDataStart: meta.dataStart,
       });
     }
   } else {
@@ -1143,6 +1468,9 @@ function parseRigolBin(buffer) {
         xIncrement: xIncrement,
         sampleInterval: xIncrement,
         enabled: true,
+        rawBlockStart: headerStart,
+        rawChHdrSize: perChHdr,
+        rawDataStart: dataStart,
       });
     }
   }
@@ -1174,6 +1502,7 @@ function parseRigolBin(buffer) {
     model, serial, date, time,
     fileSize: buffer.byteLength,
     declaredSize,
+    fileHdrSize: layout ? layout.fileHdrSize : FILE_HDR_SIZE,
     nWaveforms: channels.length,
     chHdrSize: perChHdr,
     nPoints,
@@ -1183,107 +1512,6 @@ function parseRigolBin(buffer) {
     duration,
     channels,
   };
-}
-
-function findDataStart(buffer, headerStart) {
-  // Search forward from headerStart for a 100-sample float32 window with low std + finite values
-  const u8 = new Uint8Array(buffer);
-  let bestOff = headerStart + 128;
-  let bestScore = -1;
-  for (let off = headerStart + 64; off < headerStart + 512; off += 4) {
-    if (off + 400 > buffer.byteLength) break;
-    const arr = new Float32Array(buffer, off, 100);
-    let finite = 0, ok = 0;
-    let sum = 0, sumSq = 0;
-    for (let i = 0; i < arr.length; i++) {
-      const v = arr[i];
-      if (Number.isFinite(v) && Math.abs(v) < 1000) {
-        finite++;
-        sum += v;
-        sumSq += v * v;
-        if (Math.abs(v) < 100) ok++;
-      }
-    }
-    if (finite < 50) continue;
-    const mean = sum / finite;
-    const variance = sumSq / finite - mean * mean;
-    const std = Math.sqrt(Math.max(0, variance));
-    // Prefer: high count of finite values, low std (clean signal), mean near 0 or any
-    const score = ok * (std < 50 ? 2 : 1);
-    if (score > bestScore) {
-      bestScore = score;
-      bestOff = off;
-    }
-  }
-  return bestOff;
-}
-
-// Trim trailing garbage from a channel's data region. Header/footer bytes from
-// the next channel or file trailer get interpreted as float32 voltages and can
-// render as sharp end-of-trace spikes. ASCII header bytes often produce small
-// floats (e.g. 'C'=0x43 → ~70) that pass a simple "is in ±100V?" check, so we
-// also compare each tail window against bulk stats sampled from the channel's
-// first MB of clean data. If the tail's mean or range drifts far from bulk,
-// it's garbage.
-function trimEnd(buffer, startOff, endOff) {
-  const winSize = 100;
-  const winBytes = winSize * 4;
-  if (endOff - winBytes < startOff) return endOff;
-
-  // Sample bulk stats from data near the start (assumed clean by findDataStart).
-  const bulkEnd = Math.min(startOff + 1024 * 1024, endOff - winBytes);
-  const bulkArr = new Float32Array(buffer, startOff, (bulkEnd - startOff) / 4);
-  let bulkMin = Infinity, bulkMax = -Infinity, bulkSum = 0, bulkN = 0;
-  for (let i = 0; i < bulkArr.length; i++) {
-    const v = bulkArr[i];
-    if (Number.isFinite(v) && Math.abs(v) < 100) {
-      if (v < bulkMin) bulkMin = v;
-      if (v > bulkMax) bulkMax = v;
-      bulkSum += v;
-      bulkN++;
-    }
-  }
-  if (bulkN === 0) return endOff;        // no reference data; skip trim
-  const bulkMean = bulkSum / bulkN;
-  const bulkRange = Math.max(bulkMax - bulkMin, 0.5);
-
-  // Mark a 100-sample window as "looks like garbage" if any of:
-  //   - too many non-finite or |v|>100 samples
-  //   - mean far from bulk mean
-  //   - local range far exceeds bulk range (sharp tall spike at boundary)
-  function looksLikeGarbage(off) {
-    if (off < startOff || off + winBytes > buffer.byteLength) return true;
-    const arr = new Float32Array(buffer, off, winSize);
-    let bad = 0, finite = 0, sum = 0, mn = Infinity, mx = -Infinity;
-    for (let i = 0; i < arr.length; i++) {
-      const v = arr[i];
-      if (Number.isFinite(v) && Math.abs(v) < 100) {
-        if (v < mn) mn = v;
-        if (v > mx) mx = v;
-        sum += v;
-        finite++;
-      } else {
-        bad++;
-      }
-    }
-    if (bad > 5) return true;
-    if (finite < 80) return true;
-    const mean = sum / finite;
-    if (Math.abs(mean - bulkMean) > Math.max(5, bulkRange * 2)) return true;
-    const range = mx - mn;
-    if (range > bulkRange * 4 + 8) return true;
-    return false;
-  }
-
-  // Tail already consistent with bulk — no trim needed.
-  if (!looksLikeGarbage(endOff - winBytes)) return endOff;
-
-  // Walk backward to find the rightmost window that's consistent with bulk.
-  for (let off = endOff - winBytes; off >= startOff; off -= 4) {
-    if (!looksLikeGarbage(off)) return off + winBytes;
-  }
-  // Couldn't find any clean tail — keep at least one window from the start.
-  return startOff + winBytes;
 }
 
 function clipOutliers(arr) {
@@ -1419,8 +1647,21 @@ class WaveformChart {
     this.colors = ['#FFE600', '#00FFFF', '#FF00FF', '#0080FF', '#8b5cf6', '#10b981', '#ef4444', '#06b6d4'];
     this.color = this.colors[(channel.chNumber - 1) % this.colors.length];
 
+    this._lttbCache = null;
+    this._lastStatsRange = null;
+    this._abortController = null;
+
     this._setupCanvas();
     this._bindEvents();
+  }
+
+  destroy() {
+    if (this._abortController) {
+      this._abortController.abort();
+      this._abortController = null;
+    }
+    this._lttbCache = null;
+    this._lastStatsRange = null;
   }
 
   _setupCanvas() {
@@ -1445,6 +1686,10 @@ class WaveformChart {
   }
 
   _bindEvents() {
+    if (this._abortController) this._abortController.abort();
+    this._abortController = new AbortController();
+    const { signal } = this._abortController;
+
     let isDragging = false;
     let dragStart = null;
     let dragZoomStart = null;
@@ -1527,13 +1772,9 @@ class WaveformChart {
         document.body.style.cursor = 'col-resize';
       }
 
-      // Snapshot the GLOBAL zoom state, not just this channel's
-      if (app.waveform && app.waveform.channels[0] && app.waveform.channels[0]._chart) {
-        dragZoomStart = { ...app.waveform.channels[0]._chart.zoom };
-      } else {
-        dragZoomStart = { ...this.zoom };
-      }
-    });
+      // Snapshot the active GLOBAL zoom state (works even when CH1 is hidden)
+      dragZoomStart = { ...getCurrentGlobalZoom(this.zoom) };
+    }, { signal });
 
     window.addEventListener('mousemove', (e) => {
       if (!isDragging) return;
@@ -1558,12 +1799,15 @@ class WaveformChart {
         }
       } else if (dragMode === 'pan') {
         const dx = e.clientX - dragStart.x;
-        const frac = -dx / this.width;
+        const padL = 44, padR = 12;
+        const plotW = Math.max(1, this.width - padL - padR);
+        const frac = -dx / plotW;
         const span = dragZoomStart.tEnd - dragZoomStart.tStart;
         const n = this.channel.samples.length;
-        const newStart = Math.max(0, Math.min(n - 1, dragZoomStart.tStart + frac * span));
-        const newEnd = Math.max(1, Math.min(n, dragZoomStart.tEnd + frac * span));
-        // Sync to ALL enabled channels
+        // Clamp while preserving span so hitting an edge never squashes the view
+        const maxStart = Math.max(0, n - span);
+        const newStart = Math.max(0, Math.min(maxStart, dragZoomStart.tStart + frac * span));
+        const newEnd = Math.min(n, newStart + span);
         if (app.waveform) {
           syncGlobalZoom(newStart, newEnd);
         }
@@ -1589,7 +1833,7 @@ class WaveformChart {
         }
         updateCursorReadout();
       }
-    });
+    }, { signal });
 
     window.addEventListener('mouseup', (e) => {
       if (dragMode === 'box') {
@@ -1651,29 +1895,37 @@ class WaveformChart {
       }
       isDragging = false;
       dragMode = 'pan';
-    });
+    }, { signal });
 
     this.canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      // Zoom around the center of the current GLOBAL view (sync all channels)
+      // Zoom anchored at mouse cursor X position (sync all channels)
       const factor = e.deltaY > 0 ? 1.2 : 1 / 1.2;
-      const z = (app.waveform && app.waveform.channels[0] && app.waveform.channels[0]._chart)
-        ? app.waveform.channels[0]._chart.zoom
-        : this.zoom;
-      const center = (z.tStart + z.tEnd) / 2;
-      const halfSpan = (z.tEnd - z.tStart) / 2 * factor;
+      const z = getCurrentGlobalZoom(this.zoom);
+      const rect = this.canvas.getBoundingClientRect();
+      const padL = 44, padR = 12;
+      const plotW = Math.max(1, this.width - padL - padR);
+      const anchorFrac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / plotW));
       const n = this.channel.samples.length;
-      let newStart = Math.max(0, center - halfSpan);
-      let newEnd = Math.min(n, center + halfSpan);
-      // Edge clamp: keep span if hitting boundaries
-      if (newStart === 0) newEnd = Math.min(n, 2 * halfSpan);
-      else if (newEnd === n) newStart = Math.max(0, n - 2 * halfSpan);
+      const curSpan = z.tEnd - z.tStart;
+      const newSpan = Math.max(16, Math.min(n, curSpan * factor));
+      const anchorIdx = z.tStart + anchorFrac * curSpan;
+      let newStart = anchorIdx - anchorFrac * newSpan;
+      let newEnd = newStart + newSpan;
+      // Edge clamp while preserving newSpan
+      if (newStart < 0) {
+        newStart = 0;
+        newEnd = Math.min(n, newSpan);
+      } else if (newEnd > n) {
+        newEnd = n;
+        newStart = Math.max(0, n - newSpan);
+      }
       if (app.waveform) syncGlobalZoom(newStart, newEnd);
-    }, { passive: false });
+    }, { passive: false, signal });
 
     // Prevent the context menu from appearing when right-clicking the canvas
     // to drag-pan (right-button pan is the alternative to left-button box-select)
-    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
   }
 
   setZoom(tStart, tEnd) {
@@ -1732,23 +1984,32 @@ class WaveformChart {
     const sliceLen = i1 - i0;
     const targetPoints = Math.min(sliceLen, Math.max(200, Math.floor(w * 1.5)));
 
-    // Extract slice
-    const slice = new Float32Array(sliceLen);
-    for (let i = 0; i < sliceLen; i++) slice[i] = samples[i0 + i];
+    // Reuse cached LTTB result when visible window & target point count are unchanged
+    let xs, ys, yMin, yMax;
+    const cache = this._lttbCache;
+    if (cache && cache.i0 === i0 && cache.i1 === i1 && cache.targetPoints === targetPoints) {
+      xs = cache.xs;
+      ys = cache.ys;
+      yMin = cache.yMin;
+      yMax = cache.yMax;
+    } else {
+      // Zero-copy view into channel samples
+      const slice = samples.subarray(i0, i1);
+      [xs, ys] = lttb(slice, targetPoints);
 
-    // Downsample using LTTB
-    const [xs, ys] = lttb(slice, targetPoints);
-
-    // Find y range (excluding NaN)
-    let yMin = Infinity, yMax = -Infinity;
-    for (let i = 0; i < ys.length; i++) {
-      if (Number.isFinite(ys[i])) {
-        if (ys[i] < yMin) yMin = ys[i];
-        if (ys[i] > yMax) yMax = ys[i];
+      // Find y range (excluding NaN)
+      yMin = Infinity;
+      yMax = -Infinity;
+      for (let i = 0; i < ys.length; i++) {
+        if (Number.isFinite(ys[i])) {
+          if (ys[i] < yMin) yMin = ys[i];
+          if (ys[i] > yMax) yMax = ys[i];
+        }
       }
+      if (!Number.isFinite(yMin)) return;
+      if (yMin === yMax) { yMin -= 1; yMax += 1; }
+      this._lttbCache = { i0, i1, targetPoints, xs, ys, yMin, yMax };
     }
-    if (!Number.isFinite(yMin)) return;
-    if (yMin === yMax) { yMin -= 1; yMax += 1; }
 
     // Padding for y range
     const yPad = (yMax - yMin) * 0.08;
@@ -1897,10 +2158,11 @@ class WaveformChart {
       }
     }
 
-    // Update chart-level stats display - computed from VISIBLE window only
-    // Stats are pushed to the right-side stats panel (updateStatsPanel writes
-    // min/max/p-p/mean/σ for this channel into its dedicated table row).
-    updateStatsPanel(this.channel, i0, i1);
+    // Update chart-level stats display only when the visible range changed
+    if (!this._lastStatsRange || this._lastStatsRange.i0 !== i0 || this._lastStatsRange.i1 !== i1) {
+      this._lastStatsRange = { i0, i1 };
+      updateStatsPanel(this.channel, i0, i1);
+    }
 
     // Refresh the sidebar measurement readouts (T1/T2/ΔT + per-channel
     // V@T1/V@T2/ΔV). Called from every draw so the values stay in sync with
@@ -2089,10 +2351,84 @@ function makeTimeFormatter(refSec, stepSec, minDecimals) {
 }
 
 // ============================================================
+// RIGOL BINARY CROP / EXPORT
+// ============================================================
+const MIN_CROP_POINTS = 64;
+
+function buildCroppedRigolBin(rawBuffer, wf, options) {
+  if (!rawBuffer || !wf) throw new Error('尚未加载波形文件');
+  const startIdx = Math.max(0, Math.floor(options.startIdx));
+  const endIdx = Math.min(wf.nSamples, Math.floor(options.endIdx));
+  const newPoints = endIdx - startIdx;
+  if (!Number.isInteger(newPoints) || newPoints < MIN_CROP_POINTS) {
+    throw new Error(`剪切区间至少需要 ${MIN_CROP_POINTS} 个采样点（当前 ${Math.max(0, newPoints)} 点）`);
+  }
+
+  const channelIndices = options.channelIndices && options.channelIndices.length
+    ? options.channelIndices
+    : wf.channels.map((_, idx) => idx);
+  const selected = channelIndices.map(idx => wf.channels[idx]).filter(Boolean);
+  if (selected.length === 0) throw new Error('请至少选择一个通道');
+
+  const fileHdrSize = wf.fileHdrSize || FILE_HDR_SIZE;
+  const chHdrSize = wf.chHdrSize || CH_HDR_SIZE;
+  const newDataBytes = newPoints * 4;
+  const newStride = chHdrSize + newDataBytes;
+  const outSize = fileHdrSize + selected.length * newStride;
+
+  const outBuf = new ArrayBuffer(outSize);
+  const outU8 = new Uint8Array(outBuf);
+  const outDv = new DataView(outBuf);
+  const rawU8 = new Uint8Array(rawBuffer);
+
+  // Preserve original file header bytes verbatim
+  outU8.set(rawU8.subarray(0, fileHdrSize), 0);
+
+  // Copy each selected channel's original header + exact raw float32 sample slice
+  for (let j = 0; j < selected.length; j++) {
+    const ch = selected[j];
+    const dstBlock = fileHdrSize + j * newStride;
+    outU8.set(rawU8.subarray(ch.rawBlockStart, ch.rawBlockStart + chHdrSize), dstBlock);
+
+    // Update per-channel nPoints when 0x1C sits inside channel header (e.g. RG03 16-byte file header)
+    if (fileHdrSize <= 0x1C && chHdrSize >= (0x1C - fileHdrSize) + 4) {
+      const relPts = 0x1C - fileHdrSize;
+      if (outDv.getUint32(dstBlock + relPts, true) === wf.nPoints) {
+        outDv.setUint32(dstBlock + relPts, newPoints, true);
+      }
+    }
+    // Update RG03 data-header bufferSize (bytes = nPoints * 4) if it matched original size
+    if (chHdrSize >= 16 && outDv.getUint32(dstBlock + chHdrSize - 4, true) === wf.nPoints * 4) {
+      outDv.setUint32(dstBlock + chHdrSize - 4, newDataBytes, true);
+    }
+
+    const srcDataOff = ch.rawDataStart + startIdx * 4;
+    outU8.set(rawU8.subarray(srcDataOff, srcDataOff + newDataBytes), dstBlock + chHdrSize);
+  }
+
+  // Update global header fields read by RIGOL tools & parseRigolBin
+  outDv.setUint32(0x04, outSize, true);
+  outDv.setUint32(0x0C, selected.length, true);
+  if (0x20 <= outSize) {
+    outDv.setUint32(0x1C, newPoints, true);
+  }
+  if (0x38 <= outSize) {
+    const xv = outDv.getFloat64(0x30, true);
+    if (!(xv > 1e-15 && xv < 1 && Number.isFinite(xv)) && wf.sampleInterval > 0) {
+      outDv.setFloat64(0x30, wf.sampleInterval, true);
+    }
+  }
+
+  return outBuf;
+}
+
+// ============================================================
 // UI / APP
 // ============================================================
 let app = {
   waveform: null,
+  rawBuffer: null,
+  fileName: '',
   charts: [],
   globalZoom: { tStart: null, tEnd: null },
   // T1/T2 measurement cursors, stored as SAMPLE INDICES so they stay anchored
@@ -2152,7 +2488,13 @@ async function loadFile(file) {
     setProgress(0.7);
 
     showLoading('正在绘制波形…', `${waveform.channels.length} 个通道`);
+    if (app.charts && app.charts.length) {
+      for (const oldChart of app.charts) oldChart.destroy();
+    }
     app.waveform = waveform;
+    app.rawBuffer = arrayBuffer;
+    app.fileName = file.name;
+    app.globalZoom = { tStart: 0, tEnd: waveform.nSamples };
     app.charts = [];
     $('chartsContainer').innerHTML = '';
 
@@ -2197,6 +2539,12 @@ async function loadFile(file) {
         container.style.display = ch.enabled ? 'block' : 'none';
         const statsRow = document.querySelector(`#statsTbody tr[data-ch="${ch.chNumber}"]`);
         if (statsRow) statsRow.classList.toggle('dim', !ch.enabled);
+        // Sync newly visible channel to current global zoom & redraw so X-axis moves to bottom visible chart
+        if (ch.enabled && ch._chart && app.globalZoom.tStart !== null) {
+          ch._chart.zoom.tStart = app.globalZoom.tStart;
+          ch._chart.zoom.tEnd = app.globalZoom.tEnd;
+        }
+        requestAnimationFrame(() => drawAllCharts());
       });
       legend.appendChild(item);
     }
@@ -2210,6 +2558,7 @@ async function loadFile(file) {
     $('chartLegend').style.display = 'flex';
     $('chartLegend').style.flexShrink = '0';
     $('btnFullZoom').style.display = 'inline-block';
+    $('btnCropSave').style.display = 'inline-flex';
     $('timeReadout').style.display = 'inline-block';
     $('fileName').textContent = file.name;
 
@@ -2450,10 +2799,24 @@ function drawAllCharts() {
   }
 }
 
+function getCurrentGlobalZoom(fallback) {
+  if (app.waveform) {
+    const active = app.waveform.channels.find(c => c.enabled && c._chart);
+    if (active) return active._chart.zoom;
+  }
+  if (app.globalZoom && app.globalZoom.tStart !== null && app.globalZoom.tEnd !== null) {
+    return app.globalZoom;
+  }
+  return fallback || { tStart: 0, tEnd: app.waveform ? app.waveform.nSamples : 0 };
+}
+
 function setGlobalZoom(tStart, tEnd) {
+  app.globalZoom = { tStart, tEnd };
   for (const ch of app.waveform.channels) {
-    if (ch.enabled && ch._chart) {
-      ch._chart.setZoom(tStart, tEnd);
+    if (ch._chart) {
+      ch._chart.zoom.tStart = tStart;
+      ch._chart.zoom.tEnd = tEnd;
+      if (ch.enabled) ch._chart.draw();
     }
   }
   updateTimeReadout(tStart, tEnd);
@@ -2473,21 +2836,25 @@ function updateTimeReadout(tStart, tEnd) {
 }
 
 function syncGlobalZoom(newTStart, newTEnd) {
-  // Apply the same (tStart, tEnd) to ALL enabled channels and update readout
+  // Apply the same (tStart, tEnd) to ALL channels (drawing only enabled ones)
+  app.globalZoom = { tStart: newTStart, tEnd: newTEnd };
   for (const ch of app.waveform.channels) {
-    if (ch.enabled && ch._chart) {
+    if (ch._chart) {
       ch._chart.zoom.tStart = newTStart;
       ch._chart.zoom.tEnd = newTEnd;
-      ch._chart.draw();
+      if (ch.enabled) ch._chart.draw();
     }
   }
   updateTimeReadout(newTStart, newTEnd);
 }
 
 function setFullZoom() {
+  if (!app.waveform) return;
+  app.globalZoom = { tStart: 0, tEnd: app.waveform.nSamples };
   for (const ch of app.waveform.channels) {
-    if (ch.enabled && ch._chart) {
-      ch._chart.setFullZoom();
+    if (ch._chart) {
+      ch._chart.zoom = { tStart: 0, tEnd: ch.samples.length };
+      if (ch.enabled) ch._chart.draw();
     }
   }
 }
@@ -2583,6 +2950,240 @@ $('btnToggleRight').addEventListener('click', () => {
   document.querySelector('main').classList.toggle('right-collapsed');
   $('btnToggleRight').classList.toggle('active');
   resizeChartsSoon();
+});
+
+// ============================================================
+// CROP & SAVE AS .BIN DIALOG
+// ============================================================
+function getVisibleSampleRange() {
+  const wf = app.waveform;
+  if (!wf || !wf.channels.length) return { startIdx: 0, endIdx: 0 };
+  const ref = (wf.channels.find(c => c.enabled && c._chart) || wf.channels[0])._chart;
+  const startIdx = Math.max(0, Math.floor(ref ? ref.zoom.tStart : 0));
+  const endIdx = Math.min(wf.nSamples, Math.ceil(ref ? ref.zoom.tEnd : wf.nSamples));
+  return { startIdx, endIdx };
+}
+
+function getCursorSampleRange() {
+  const wf = app.waveform;
+  if (!wf || !app.cursors || !app.cursors.enabled) return null;
+  const a = Math.min(app.cursors.t1Idx, app.cursors.t2Idx);
+  const b = Math.max(app.cursors.t1Idx, app.cursors.t2Idx);
+  const startIdx = Math.max(0, Math.floor(a));
+  const endIdx = Math.min(wf.nSamples, Math.ceil(b) + 1);
+  return { startIdx, endIdx };
+}
+
+function suggestCropFilename(origName) {
+  const base = (origName || 'waveform.bin').replace(/\.bin$/i, '');
+  return base + '_crop.bin';
+}
+
+function getSelectedCropChannelIndices() {
+  const inputs = document.querySelectorAll('#cropChannels input[type="checkbox"]:checked');
+  return Array.from(inputs).map(el => parseInt(el.value, 10));
+}
+
+function updateCropPreview() {
+  const wf = app.waveform;
+  if (!wf) return;
+  const startIdx = parseInt($('cropStartIdx').value, 10);
+  const endIdx = parseInt($('cropEndIdx').value, 10);
+  const chIndices = getSelectedCropChannelIndices();
+  const dt = wf.sampleInterval;
+
+  const validStart = Number.isFinite(startIdx) ? Math.max(0, Math.min(wf.nSamples - 1, startIdx)) : 0;
+  const validEnd = Number.isFinite(endIdx) ? Math.max(0, Math.min(wf.nSamples, endIdx)) : 0;
+  const nPts = Math.max(0, validEnd - validStart);
+
+  $('cropStartTime').textContent = 't = ' + formatTime(validStart * dt);
+  $('cropEndTime').textContent = 't = ' + formatTime(validEnd * dt);
+  $('cropSumPoints').textContent = nPts.toLocaleString();
+  $('cropSumDuration').textContent = formatTime(nPts * dt);
+  $('cropSumChannels').textContent = chIndices.length + ' / ' + wf.channels.length;
+
+  const estSize = (wf.fileHdrSize || FILE_HDR_SIZE) + chIndices.length * ((wf.chHdrSize || CH_HDR_SIZE) + nPts * 4);
+  $('cropSumSize').textContent = chIndices.length > 0 && nPts > 0 ? formatBytes(estSize) : '-';
+
+  let errMsg = '';
+  if (!Number.isFinite(startIdx) || !Number.isFinite(endIdx) || startIdx < 0 || endIdx > wf.nSamples) {
+    errMsg = `采样点范围必须在 0 ~ ${wf.nSamples.toLocaleString()} 之间`;
+  } else if (nPts < MIN_CROP_POINTS) {
+    errMsg = `剪切区间至少需要 ${MIN_CROP_POINTS} 个采样点（当前 ${nPts} 点）`;
+  } else if (chIndices.length === 0) {
+    errMsg = '请至少选择一个通道';
+  }
+
+  const errEl = $('cropError');
+  errEl.textContent = errMsg;
+  errEl.style.display = errMsg ? 'block' : 'none';
+  $('btnCropConfirm').disabled = Boolean(errMsg);
+}
+
+function applyCropPreset(mode) {
+  const wf = app.waveform;
+  if (!wf) return;
+  const curRange = getCursorSampleRange();
+  const viewRange = getVisibleSampleRange();
+  const useCur = mode === 'cursors' && curRange;
+  const range = useCur ? curRange : viewRange;
+
+  $('cropPresetCursors').classList.toggle('active', Boolean(useCur));
+  $('cropPresetView').classList.toggle('active', !useCur);
+  $('cropStartIdx').value = range.startIdx;
+  $('cropEndIdx').value = range.endIdx;
+  updateCropPreview();
+}
+
+function openCropModal() {
+  const wf = app.waveform;
+  if (!wf || !app.rawBuffer) {
+    showToast('请先打开一个 .bin 波形文件', 'err');
+    return;
+  }
+
+  const curRange = getCursorSampleRange();
+  const viewRange = getVisibleSampleRange();
+  const dt = wf.sampleInterval;
+
+  $('cropPresetCursors').disabled = !curRange;
+  $('cropPresetCursorsSub').textContent = curRange
+    ? `${(curRange.endIdx - curRange.startIdx).toLocaleString()} 点 · ${formatTime((curRange.endIdx - curRange.startIdx) * dt)}`
+    : '未启用光标';
+  $('cropPresetViewSub').textContent =
+    `${(viewRange.endIdx - viewRange.startIdx).toLocaleString()} 点 · ${formatTime((viewRange.endIdx - viewRange.startIdx) * dt)}`;
+
+  $('cropStartIdx').max = wf.nSamples - MIN_CROP_POINTS;
+  $('cropEndIdx').max = wf.nSamples;
+
+  // Build channel chips (default to currently visible channels)
+  const chBox = $('cropChannels');
+  chBox.innerHTML = '';
+  const anyEnabled = wf.channels.some(c => c.enabled);
+  wf.channels.forEach((ch, idx) => {
+    const checked = anyEnabled ? ch.enabled : true;
+    const label = document.createElement('label');
+    label.className = 'crop-ch-chip' + (checked ? ' selected' : '');
+    label.innerHTML = `
+      <input type="checkbox" value="${idx}" ${checked ? 'checked' : ''}>
+      <span class="swatch" style="background:${getChColor(ch.chNumber)}"></span>
+      <span>${ch.name}</span>
+    `;
+    const input = label.querySelector('input');
+    input.addEventListener('change', () => {
+      label.classList.toggle('selected', input.checked);
+      updateCropPreview();
+    });
+    chBox.appendChild(label);
+  });
+
+  $('cropFilename').value = suggestCropFilename(app.fileName);
+  applyCropPreset(curRange ? 'cursors' : 'view');
+  $('cropModal').style.display = 'grid';
+}
+
+function closeCropModal() {
+  $('cropModal').style.display = 'none';
+}
+
+async function saveCroppedBin() {
+  const wf = app.waveform;
+  if (!wf || !app.rawBuffer) return;
+
+  const startIdx = parseInt($('cropStartIdx').value, 10);
+  const endIdx = parseInt($('cropEndIdx').value, 10);
+  const channelIndices = getSelectedCropChannelIndices();
+  let outName = ($('cropFilename').value || '').trim() || suggestCropFilename(app.fileName);
+  if (!outName.toLowerCase().endsWith('.bin')) outName += '.bin';
+
+  try {
+    const outBuf = buildCroppedRigolBin(app.rawBuffer, wf, { startIdx, endIdx, channelIndices });
+    const blob = new Blob([outBuf], { type: 'application/octet-stream' });
+
+    if (typeof window.showSaveFilePicker === 'function') {
+      try {
+        const handle = await window.showSaveFilePicker({
+          suggestedName: outName,
+          types: [{ description: 'RIGOL 波形文件 (.bin)', accept: { 'application/octet-stream': ['.bin'] } }],
+        });
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        closeCropModal();
+        showToast(`已保存 ${handle.name || outName}（${formatBytes(outBuf.byteLength)}）`, 'ok');
+        return;
+      } catch (pickerErr) {
+        if (pickerErr && pickerErr.name === 'AbortError') return;
+        // Fall back to anchor download if File System Access API is blocked (e.g. file:// origin)
+      }
+    }
+
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = outName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    closeCropModal();
+    showToast(`已导出 ${outName}（${formatBytes(outBuf.byteLength)}）`, 'ok');
+  } catch (err) {
+    console.error(err);
+    showToast(err.message || '剪切导出失败', 'err');
+  }
+}
+
+$('btnCropSave').addEventListener('click', openCropModal);
+$('btnCropClose').addEventListener('click', closeCropModal);
+$('btnCropCancel').addEventListener('click', closeCropModal);
+$('btnCropConfirm').addEventListener('click', saveCroppedBin);
+$('cropPresetCursors').addEventListener('click', () => applyCropPreset('cursors'));
+$('cropPresetView').addEventListener('click', () => applyCropPreset('view'));
+$('cropStartIdx').addEventListener('input', () => {
+  $('cropPresetCursors').classList.remove('active');
+  $('cropPresetView').classList.remove('active');
+  updateCropPreview();
+});
+$('cropEndIdx').addEventListener('input', () => {
+  $('cropPresetCursors').classList.remove('active');
+  $('cropPresetView').classList.remove('active');
+  updateCropPreview();
+});
+$('cropSelectAllCh').addEventListener('click', () => {
+  document.querySelectorAll('#cropChannels .crop-ch-chip').forEach(chip => {
+    const input = chip.querySelector('input');
+    input.checked = true;
+    chip.classList.add('selected');
+  });
+  updateCropPreview();
+});
+$('cropModal').addEventListener('click', (e) => {
+  if (e.target === $('cropModal')) closeCropModal();
+});
+document.addEventListener('keydown', (e) => {
+  const modalOpen = $('cropModal').style.display !== 'none';
+  if (e.key === 'Escape' && modalOpen) {
+    closeCropModal();
+    return;
+  }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's' && app.waveform) {
+    e.preventDefault();
+    if (!modalOpen) openCropModal();
+    return;
+  }
+  if (modalOpen || !app.waveform || e.ctrlKey || e.metaKey || e.altKey) return;
+  const tag = e.target && e.target.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+
+  const key = e.key.toLowerCase();
+  if (key === 'f') {
+    e.preventDefault();
+    $('btnFullZoom').click();
+  } else if (key === 'c') {
+    e.preventDefault();
+    $('btnToggleCursors').click();
+  }
 });
 
 // Initial status
