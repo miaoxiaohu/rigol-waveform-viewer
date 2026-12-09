@@ -701,7 +701,39 @@
     color: var(--accent);
     border-color: var(--accent-soft-2);
   }
+  .crop-btn.active {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
   .crop-btn svg { width: 13px; height: 13px; }
+
+  .setting-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-soft);
+  }
+  .setting-row label {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .setting-select {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 4px 7px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--text);
+    cursor: pointer;
+    outline: none;
+  }
+  .setting-select:focus { border-color: var(--accent); }
 
   .modal-backdrop {
     position: fixed;
@@ -957,8 +989,12 @@
   <div class="header-actions">
     <span class="file-name" id="fileName">未加载文件</span>
     <div class="divider"></div>
-    <button class="zoom-btn" id="btnFullZoom" title="恢复完整波形显示" style="display:none">全波形</button>
-    <button class="crop-btn" id="btnCropSave" title="剪切波形并另存为新 .bin 文件 (Ctrl+S)" style="display:none">
+    <button class="zoom-btn" id="btnFullZoom" title="恢复完整波形显示 (F)" style="display:none">全波形</button>
+    <button class="crop-btn" id="btnLockY" title="锁定 / 解锁各通道纵轴范围 (L)" style="display:none">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      锁定纵轴
+    </button>
+    <button class="crop-btn" id="btnCropSave" title="剪切波形并导出为 .bin 或 .csv (Ctrl+S)" style="display:none">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
       剪切另存
     </button>
@@ -1004,6 +1040,15 @@
           <dt>每通道点数</dt><dd id="acqSamples" class="placeholder">-</dd>
           <dt>总时长</dt><dd id="acqDuration" class="placeholder">-</dd>
         </dl>
+        <div class="setting-row">
+          <label for="outlierLimit" title="将超出该幅值的点置为 NaN；测高压信号时可调高或关闭">异常值过滤</label>
+          <select id="outlierLimit" class="setting-select">
+            <option value="100" selected>±100 V</option>
+            <option value="500">±500 V</option>
+            <option value="1000">±1000 V</option>
+            <option value="0">关闭（高压）</option>
+          </select>
+        </div>
       </div>
     </div>
 
@@ -1035,8 +1080,12 @@
             <div class="hint-text">微调 T1 / T2 光标位置</div>
           </div>
           <div class="hint-row">
-            <div class="hint-keys"><span class="kbd k-violet">全波形</span></div>
-            <div class="hint-text">恢复完整波形显示</div>
+            <div class="hint-keys"><span class="kbd k-violet">F</span><span class="kbd k-violet">C</span><span class="kbd k-violet">L</span></div>
+            <div class="hint-text">全波形 / 开关光标 / 锁定纵轴</div>
+          </div>
+          <div class="hint-row">
+            <div class="hint-keys"><span class="kbd">Ctrl</span><span class="kbd">S</span></div>
+            <div class="hint-text">剪切导出 .bin / .csv</div>
           </div>
         </div>
         <div class="hint-sep"></div>
@@ -1132,10 +1181,24 @@
 <div class="modal-backdrop" id="cropModal" style="display:none">
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="cropModalTitle">
     <div class="modal-header">
-      <div class="modal-title" id="cropModalTitle">剪切并另存为 .bin</div>
+      <div class="modal-title" id="cropModalTitle">剪切并导出波形</div>
       <button class="modal-close" id="btnCropClose" title="关闭">&times;</button>
     </div>
     <div class="modal-body">
+      <div>
+        <div class="crop-field-label">导出格式</div>
+        <div class="crop-presets">
+          <button type="button" class="crop-preset-btn active" id="cropFmtBin">
+            RIGOL .bin
+            <span class="crop-preset-sub">原格式无损，可用查看器再打开</span>
+          </button>
+          <button type="button" class="crop-preset-btn" id="cropFmtCsv">
+            CSV 表格 (.csv)
+            <span class="crop-preset-sub">便于 Excel / Python / MATLAB 分析</span>
+          </button>
+        </div>
+      </div>
+
       <div>
         <div class="crop-field-label">剪切范围</div>
         <div class="crop-presets">
@@ -1189,7 +1252,7 @@
       <button type="button" class="btn-secondary" id="btnCropCancel">取消</button>
       <button type="button" class="file-btn" id="btnCropConfirm">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-        另存为 .bin
+        <span id="btnCropConfirmText">另存为 .bin</span>
       </button>
     </div>
   </div>
@@ -1353,7 +1416,8 @@ function locateChannelBlocks(buffer, nWaveforms, nPoints) {
   return bestPlain ? bestPlain.r : null;
 }
 
-function parseRigolBin(buffer) {
+function parseRigolBin(buffer, options = {}) {
+  const maxAbsVolt = (options && options.maxAbsVolt !== undefined) ? options.maxAbsVolt : 100;
   if (buffer.byteLength < 24) throw new Error('文件过小，无法解析');
   const dv = new DataView(buffer);
   const u8 = new Uint8Array(buffer);
@@ -1410,7 +1474,7 @@ function parseRigolBin(buffer) {
     for (let k = 0; k < layout.channels.length; k++) {
       const meta = layout.channels[k];
       const view = new Float32Array(buffer, meta.dataStart, nPoints);
-      const clean = clipOutliers(view);
+      const clean = clipOutliers(view, maxAbsVolt);
       channels.push({
         name: meta.name,
         chNumber: meta.chNumber,
@@ -1453,7 +1517,7 @@ function parseRigolBin(buffer) {
       if (nAvail <= 0) continue;
 
       const view = new Float32Array(buffer, dataStart, nAvail);
-      const clean = clipOutliers(view);
+      const clean = clipOutliers(view, maxAbsVolt);
 
       channels.push({
         name: 'CH' + ch,
@@ -1514,14 +1578,15 @@ function parseRigolBin(buffer) {
   };
 }
 
-function clipOutliers(arr) {
-  // Identify and set to NaN any value with magnitude > 100V (likely boundary garbage)
+function clipOutliers(arr, maxAbsVolt = 100) {
+  // Identify and set to NaN any non-finite value or magnitude >= maxAbsVolt
+  const hasLimit = Number.isFinite(maxAbsVolt) && maxAbsVolt > 0;
   const out = new Float32Array(arr.length);
   let nOut = 0;
   let sum = 0, sumSq = 0;
   for (let i = 0; i < arr.length; i++) {
     const v = arr[i];
-    if (Number.isFinite(v) && Math.abs(v) < 100) {
+    if (Number.isFinite(v) && (!hasLimit || Math.abs(v) < maxAbsVolt)) {
       out[i] = v;
       sum += v;
       sumSq += v * v;
@@ -1649,6 +1714,8 @@ class WaveformChart {
 
     this._lttbCache = null;
     this._lastStatsRange = null;
+    this._lastYRange = null;
+    this.lockedYRange = null;
     this._abortController = null;
 
     this._setupCanvas();
@@ -1669,16 +1736,20 @@ class WaveformChart {
     const parent = this.canvas.parentElement;
     const rect = parent.getBoundingClientRect();
     const padY = 12; // padding 6px top + 6px bottom from .chart-container
-    const cssW = Math.max(1, rect.width - 20);  // padding 10px left+right
-    const cssH = Math.max(1, rect.height - padY);
-    this.canvas.width = cssW * this.dpr;
-    this.canvas.height = cssH * this.dpr;
+    const cssW = Math.max(1, Math.round(rect.width - 20));  // padding 10px left+right
+    const cssH = Math.max(1, Math.round(rect.height - padY));
+    const dpr = window.devicePixelRatio || 1;
+    // Avoid reallocating the GPU backing store when canvas size & DPR are unchanged
+    if (this.width === cssW && this.height === cssH && this.dpr === dpr) return;
+    this.dpr = dpr;
+    this.canvas.width = Math.round(cssW * dpr);
+    this.canvas.height = Math.round(cssH * dpr);
     this.canvas.style.width = cssW + 'px';
     this.canvas.style.height = cssH + 'px';
     this.width = cssW;
     this.height = cssH;
     // Reset transform then apply DPR scale (avoids cumulative scaling)
-    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
   resize() {
@@ -2009,6 +2080,12 @@ class WaveformChart {
       if (!Number.isFinite(yMin)) return;
       if (yMin === yMax) { yMin -= 1; yMax += 1; }
       this._lttbCache = { i0, i1, targetPoints, xs, ys, yMin, yMax };
+    }
+
+    this._lastYRange = { yMin, yMax };
+    if (app.yLocked && this.lockedYRange) {
+      yMin = this.lockedYRange.yMin;
+      yMax = this.lockedYRange.yMax;
     }
 
     // Padding for y range
@@ -2422,6 +2499,39 @@ function buildCroppedRigolBin(rawBuffer, wf, options) {
   return outBuf;
 }
 
+function buildCroppedCsv(wf, options) {
+  if (!wf) throw new Error('尚未加载波形文件');
+  const startIdx = Math.max(0, Math.floor(options.startIdx));
+  const endIdx = Math.min(wf.nSamples, Math.floor(options.endIdx));
+  const newPoints = endIdx - startIdx;
+  if (!Number.isInteger(newPoints) || newPoints < 2) {
+    throw new Error(`CSV 导出至少需要 2 个采样点（当前 ${Math.max(0, newPoints)} 点）`);
+  }
+
+  const channelIndices = options.channelIndices && options.channelIndices.length
+    ? options.channelIndices
+    : wf.channels.map((_, idx) => idx);
+  const selected = channelIndices.map(idx => wf.channels[idx]).filter(Boolean);
+  if (selected.length === 0) throw new Error('请至少选择一个通道');
+
+  const dt = wf.sampleInterval;
+  const header = ['time_s', ...selected.map(ch => ch.name)].join(',');
+  const lines = new Array(newPoints + 1);
+  lines[0] = header;
+
+  for (let i = 0; i < newPoints; i++) {
+    const idx = startIdx + i;
+    const tStr = (i * dt).toPrecision(10);
+    let row = tStr;
+    for (let c = 0; c < selected.length; c++) {
+      const v = selected[c].samples[idx];
+      row += ',' + (Number.isFinite(v) ? v : '');
+    }
+    lines[i + 1] = row;
+  }
+  return lines.join('\n') + '\n';
+}
+
 // ============================================================
 // UI / APP
 // ============================================================
@@ -2430,6 +2540,9 @@ let app = {
   rawBuffer: null,
   fileName: '',
   charts: [],
+  yLocked: false,
+  cropFormat: 'bin',
+  outlierMaxAbsVolt: 100,
   globalZoom: { tStart: null, tEnd: null },
   // T1/T2 measurement cursors, stored as SAMPLE INDICES so they stay anchored
   // to a specific data point regardless of zoom. Indices are clamped to
@@ -2445,11 +2558,16 @@ function setStatus(text, kind = '') {
   dot.className = 'status-dot ' + kind;
 }
 
+let toastTimer = null;
 function showToast(text, kind = '') {
   const t = $('toast');
   t.textContent = text;
   t.className = 'toast show ' + kind;
-  setTimeout(() => t.className = 'toast ' + kind, 2400);
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    t.className = 'toast ' + kind;
+    toastTimer = null;
+  }, 2400);
 }
 
 function showLoading(title, sub) {
@@ -2484,7 +2602,7 @@ async function loadFile(file) {
 
     showLoading('正在解析二进制数据…', '识别文件格式');
     setStatus('解析中', 'warn');
-    const waveform = parseRigolBin(arrayBuffer);
+    const waveform = parseRigolBin(arrayBuffer, { maxAbsVolt: app.outlierMaxAbsVolt });
     setProgress(0.7);
 
     showLoading('正在绘制波形…', `${waveform.channels.length} 个通道`);
@@ -2557,6 +2675,9 @@ async function loadFile(file) {
     $('chartsContainer').style.minHeight = '0';
     $('chartLegend').style.display = 'flex';
     $('chartLegend').style.flexShrink = '0';
+    app.yLocked = false;
+    $('btnLockY').classList.remove('active');
+    $('btnLockY').style.display = 'inline-flex';
     $('btnFullZoom').style.display = 'inline-block';
     $('btnCropSave').style.display = 'inline-flex';
     $('timeReadout').style.display = 'inline-block';
@@ -2664,12 +2785,19 @@ function formatBytes(n) {
 
 // Place T1 at 25% and T2 at 75% of the currently visible (or full) window.
 // Called once after a waveform loads so the user has a sensible starting pair.
-function initCursorsForNewWaveform() {
+function initCursorsForNewWaveform(useVisibleWindow = false) {
   if (!app.waveform || !app.waveform.channels.length) return;
   const n = app.waveform.channels[0].samples.length;
-  // Default to a "comfortable" 25% / 75% of the full capture
-  app.cursors.t1Idx = Math.round(n * 0.25);
-  app.cursors.t2Idx = Math.round(n * 0.75);
+  let lo = 0, hi = n;
+  if (useVisibleWindow) {
+    const z = getCurrentGlobalZoom({ tStart: 0, tEnd: n });
+    lo = Math.max(0, Math.floor(z.tStart));
+    hi = Math.min(n, Math.ceil(z.tEnd));
+    if (hi - lo < 4) { lo = 0; hi = n; }
+  }
+  const span = hi - lo;
+  app.cursors.t1Idx = Math.min(n - 1, Math.max(0, Math.round(lo + span * 0.25)));
+  app.cursors.t2Idx = Math.min(n - 1, Math.max(0, Math.round(lo + span * 0.75)));
   // Keep T1 < T2 so delta is always positive
   if (app.cursors.t1Idx > app.cursors.t2Idx) {
     const tmp = app.cursors.t1Idx;
@@ -2877,9 +3005,8 @@ $('btnToggleCursors').addEventListener('click', () => {
   btn.textContent = app.cursors.enabled ? '关闭光标' : '启用光标';
   $('cursorReadout').style.display = app.cursors.enabled ? 'block' : 'none';
   if (app.cursors.enabled && app.waveform) {
-    // Reset to fresh 25% / 75% whenever the user re-enables, so toggling
-    // never leaves a stale pair from a previous session
-    initCursorsForNewWaveform();
+    // Place T1/T2 at 25% / 75% of the currently visible window
+    initCursorsForNewWaveform(true);
     updateCursorReadout();
     // Force every chart to redraw so the cursor overlay appears
     for (const ch of app.waveform.channels) {
@@ -2899,7 +3026,9 @@ $('btnToggleCursors').addEventListener('click', () => {
 $('btnOpen').addEventListener('click', () => $('fileInput').click());
 $('btnOpen2').addEventListener('click', () => $('fileInput').click());
 $('fileInput').addEventListener('change', (e) => {
-  if (e.target.files[0]) loadFile(e.target.files[0]);
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (f) loadFile(f);
 });
 
 // DRAG & DROP
@@ -2974,9 +3103,24 @@ function getCursorSampleRange() {
   return { startIdx, endIdx };
 }
 
-function suggestCropFilename(origName) {
-  const base = (origName || 'waveform.bin').replace(/\.bin$/i, '');
-  return base + '_crop.bin';
+function suggestCropFilename(origName, fmt = 'bin') {
+  const base = (origName || 'waveform.bin').replace(/\.(bin|csv)$/i, '');
+  return base + '_crop.' + (fmt === 'csv' ? 'csv' : 'bin');
+}
+
+function setCropFormat(fmt) {
+  app.cropFormat = fmt === 'csv' ? 'csv' : 'bin';
+  const isCsv = app.cropFormat === 'csv';
+  $('cropFmtBin').classList.toggle('active', !isCsv);
+  $('cropFmtCsv').classList.toggle('active', isCsv);
+  $('btnCropConfirmText').textContent = isCsv ? '另存为 .csv' : '另存为 .bin';
+  const curName = ($('cropFilename').value || '').trim();
+  if (curName) {
+    $('cropFilename').value = curName.replace(/\.(bin|csv)$/i, '') + (isCsv ? '.csv' : '.bin');
+  } else {
+    $('cropFilename').value = suggestCropFilename(app.fileName, app.cropFormat);
+  }
+  updateCropPreview();
 }
 
 function getSelectedCropChannelIndices() {
@@ -3002,14 +3146,18 @@ function updateCropPreview() {
   $('cropSumDuration').textContent = formatTime(nPts * dt);
   $('cropSumChannels').textContent = chIndices.length + ' / ' + wf.channels.length;
 
-  const estSize = (wf.fileHdrSize || FILE_HDR_SIZE) + chIndices.length * ((wf.chHdrSize || CH_HDR_SIZE) + nPts * 4);
-  $('cropSumSize').textContent = chIndices.length > 0 && nPts > 0 ? formatBytes(estSize) : '-';
+  const isCsv = app.cropFormat === 'csv';
+  const minPts = isCsv ? 2 : MIN_CROP_POINTS;
+  const estSize = isCsv
+    ? nPts * (14 + chIndices.length * 11)
+    : (wf.fileHdrSize || FILE_HDR_SIZE) + chIndices.length * ((wf.chHdrSize || CH_HDR_SIZE) + nPts * 4);
+  $('cropSumSize').textContent = chIndices.length > 0 && nPts > 0 ? (isCsv ? '~' : '') + formatBytes(estSize) : '-';
 
   let errMsg = '';
   if (!Number.isFinite(startIdx) || !Number.isFinite(endIdx) || startIdx < 0 || endIdx > wf.nSamples) {
     errMsg = `采样点范围必须在 0 ~ ${wf.nSamples.toLocaleString()} 之间`;
-  } else if (nPts < MIN_CROP_POINTS) {
-    errMsg = `剪切区间至少需要 ${MIN_CROP_POINTS} 个采样点（当前 ${nPts} 点）`;
+  } else if (nPts < minPts) {
+    errMsg = `${isCsv ? 'CSV 导出' : 'RIGOL .bin 剪切'}至少需要 ${minPts} 个采样点（当前 ${nPts} 点）`;
   } else if (chIndices.length === 0) {
     errMsg = '请至少选择一个通道';
   }
@@ -3077,7 +3225,8 @@ function openCropModal() {
     chBox.appendChild(label);
   });
 
-  $('cropFilename').value = suggestCropFilename(app.fileName);
+  $('cropFilename').value = suggestCropFilename(app.fileName, app.cropFormat);
+  setCropFormat(app.cropFormat);
   applyCropPreset(curRange ? 'cursors' : 'view');
   $('cropModal').style.display = 'grid';
 }
@@ -3090,27 +3239,40 @@ async function saveCroppedBin() {
   const wf = app.waveform;
   if (!wf || !app.rawBuffer) return;
 
+  const isCsv = app.cropFormat === 'csv';
+  const ext = isCsv ? '.csv' : '.bin';
   const startIdx = parseInt($('cropStartIdx').value, 10);
   const endIdx = parseInt($('cropEndIdx').value, 10);
   const channelIndices = getSelectedCropChannelIndices();
-  let outName = ($('cropFilename').value || '').trim() || suggestCropFilename(app.fileName);
-  if (!outName.toLowerCase().endsWith('.bin')) outName += '.bin';
+  let outName = ($('cropFilename').value || '').trim() || suggestCropFilename(app.fileName, app.cropFormat);
+  if (!outName.toLowerCase().endsWith(ext)) outName += ext;
 
   try {
-    const outBuf = buildCroppedRigolBin(app.rawBuffer, wf, { startIdx, endIdx, channelIndices });
-    const blob = new Blob([outBuf], { type: 'application/octet-stream' });
+    let blob, byteLen;
+    if (isCsv) {
+      const csvText = buildCroppedCsv(wf, { startIdx, endIdx, channelIndices });
+      blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+      byteLen = blob.size;
+    } else {
+      const outBuf = buildCroppedRigolBin(app.rawBuffer, wf, { startIdx, endIdx, channelIndices });
+      blob = new Blob([outBuf], { type: 'application/octet-stream' });
+      byteLen = outBuf.byteLength;
+    }
 
     if (typeof window.showSaveFilePicker === 'function') {
       try {
+        const pickerType = isCsv
+          ? { description: 'CSV 波形数据 (.csv)', accept: { 'text/csv': ['.csv'] } }
+          : { description: 'RIGOL 波形文件 (.bin)', accept: { 'application/octet-stream': ['.bin'] } };
         const handle = await window.showSaveFilePicker({
           suggestedName: outName,
-          types: [{ description: 'RIGOL 波形文件 (.bin)', accept: { 'application/octet-stream': ['.bin'] } }],
+          types: [pickerType],
         });
         const writable = await handle.createWritable();
         await writable.write(blob);
         await writable.close();
         closeCropModal();
-        showToast(`已保存 ${handle.name || outName}（${formatBytes(outBuf.byteLength)}）`, 'ok');
+        showToast(`已保存 ${handle.name || outName}（${formatBytes(byteLen)}）`, 'ok');
         return;
       } catch (pickerErr) {
         if (pickerErr && pickerErr.name === 'AbortError') return;
@@ -3127,13 +3289,67 @@ async function saveCroppedBin() {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     closeCropModal();
-    showToast(`已导出 ${outName}（${formatBytes(outBuf.byteLength)}）`, 'ok');
+    showToast(`已导出 ${outName}（${formatBytes(byteLen)}）`, 'ok');
   } catch (err) {
     console.error(err);
     showToast(err.message || '剪切导出失败', 'err');
   }
 }
 
+function toggleYLock() {
+  if (!app.waveform) return;
+  app.yLocked = !app.yLocked;
+  $('btnLockY').classList.toggle('active', app.yLocked);
+  for (const ch of app.waveform.channels) {
+    if (!ch._chart) continue;
+    if (app.yLocked) {
+      const last = ch._chart._lastYRange;
+      ch._chart.lockedYRange = last
+        ? { yMin: last.yMin, yMax: last.yMax }
+        : { yMin: ch.min, yMax: ch.max };
+    } else {
+      ch._chart.lockedYRange = null;
+    }
+  }
+  drawAllCharts();
+  showToast(app.yLocked ? '已锁定各通道纵轴范围' : '已恢复纵轴自动缩放', 'ok');
+}
+
+function reparseWithOutlierLimit(val) {
+  app.outlierMaxAbsVolt = val > 0 ? val : Infinity;
+  if (!app.rawBuffer || !app.waveform) return;
+  try {
+    const prevZoom = { ...getCurrentGlobalZoom() };
+    const prevEnabled = app.waveform.channels.map(c => c.enabled);
+    const wf = parseRigolBin(app.rawBuffer, { maxAbsVolt: app.outlierMaxAbsVolt });
+    app.waveform = wf;
+    wf.channels.forEach((ch, idx) => {
+      ch.enabled = prevEnabled[idx] !== undefined ? prevEnabled[idx] : true;
+      const chart = app.charts[idx];
+      if (chart) {
+        chart.channel = ch;
+        chart._lttbCache = null;
+        chart._lastStatsRange = null;
+        chart.zoom = { ...prevZoom };
+        if (app.yLocked) chart.lockedYRange = { yMin: ch.min, yMax: ch.max };
+        ch._chart = chart;
+      }
+    });
+    drawAllCharts();
+    if (app.cursors && app.cursors.enabled) updateCursorReadout();
+    showToast(val > 0 ? `异常值过滤已设为 ±${val} V` : '已关闭幅值过滤（支持高压波形）', 'ok');
+  } catch (err) {
+    console.error(err);
+    showToast(err.message || '重新解析失败', 'err');
+  }
+}
+
+$('btnLockY').addEventListener('click', toggleYLock);
+$('outlierLimit').addEventListener('change', (e) => {
+  reparseWithOutlierLimit(parseFloat(e.target.value));
+});
+$('cropFmtBin').addEventListener('click', () => setCropFormat('bin'));
+$('cropFmtCsv').addEventListener('click', () => setCropFormat('csv'));
 $('btnCropSave').addEventListener('click', openCropModal);
 $('btnCropClose').addEventListener('click', closeCropModal);
 $('btnCropCancel').addEventListener('click', closeCropModal);
@@ -3183,6 +3399,9 @@ document.addEventListener('keydown', (e) => {
   } else if (key === 'c') {
     e.preventDefault();
     $('btnToggleCursors').click();
+  } else if (key === 'l') {
+    e.preventDefault();
+    toggleYLock();
   }
 });
 
