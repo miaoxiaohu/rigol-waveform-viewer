@@ -28,6 +28,7 @@ This tool parses `.bin` right in the browser: **no server, no dependencies, no b
 - **Stats follow the view** — the min / max / peak-to-peak / mean / σ table is computed over the **visible window**, not the whole record. That's the number you actually want when you've zoomed in on a glitch.
 - **Per-channel cursor readings** — voltage at T1 and T2 plus ΔV for every channel at a glance.
 - **Cursor frequency readout** — the measurement card shows 1/ΔT (the frequency spanned by the two cursors); park the cursors on two edges of the same cycle and it is the signal's own frequency.
+- **Crop & save as `.bin`** — trim by the T1/T2 cursor range, current visible window, or custom sample bounds, pick which channels to keep, and export a lossless new `.bin` file (minimum 64 samples).
 - **Adaptive time axis** — tick precision tightens as you zoom, so you never get five identical `0.00 ms` labels.
 - **Channel visibility** — click the legend to show or hide a channel.
 - **Fully local** — all parsing happens in the browser; the `.bin` is never uploaded anywhere.
@@ -59,7 +60,7 @@ node tools/verify-sample.js          # verifies it parses with index.html's own 
 | Left-drag | Box-select a time range → sets the T1/T2 cursors |
 | Right-drag | Box-select a rectangle → zooms into that region |
 | Middle-drag / `Shift` + left-drag | Pan (all channels move together) |
-| Wheel | Zoom around the center of the current view |
+| Wheel | Zoom around the mouse cursor position |
 | Drag the top triangle handles | Fine-tune the T1 / T2 cursors |
 | Click a legend item | Show / hide that channel |
 
@@ -69,6 +70,8 @@ node tools/verify-sample.js          # verifies it parses with index.html's own 
 | --- | --- |
 | `F` | Restore the full waveform |
 | `C` | Toggle the T1/T2 cursors |
+| `Ctrl` / `Cmd` + `S` | Open the Crop & Save dialog to export a trimmed `.bin` |
+| `Esc` | Close the dialog |
 
 > Statistics and measurements are computed over the **visible window**. The time axis is relative: the left edge of the visible window is always `0`.
 
