@@ -1,55 +1,44 @@
-# RIGOL 波形查看器 · rigol-waveform-viewer
+# 通用波形查看器 · waveform-viewer (v2.0)
 
-> 单文件、零依赖的 RIGOL 示波器 `.bin` 波形查看器。双击 `index.html` 就能用，不需要装任何东西，也不需要连着示波器。
+> 单文件、零依赖的通用示波器与波形查看器。双击 `index.html` 就能用，文件全程留在本地浏览器，无需安装任何软件或连着仪器。
 
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![deps](https://img.shields.io/badge/dependencies-0-success.svg)]()
-[![build](https://img.shields.io/badge/build-none%20required-brightgreen.svg)]()
+[![single-file](https://img.shields.io/badge/dist-single%20index.html-brightgreen.svg)]()
 
-**在线演示 → https://miaoxiaohu.github.io/rigol-waveform-viewer/**
+**在线演示 → https://miaoxiaohu.github.io/waveform-viewer/**
 
 ![界面截图](docs/screenshot.png)
 
 ## 为什么做这个
 
-RIGOL 示波器可以把采集到的波形存成 `.bin`。但官方的查看器要么要连着仪器、要么只在 UltraVision 里能用；想把一段波形发给同事看，或者归档几个月前抓到的故障波形，都不太方便。
+最初为了在离线环境快速查看 RIGOL 示波器导出的 `.bin` 波形而写；v2.0 升级为**多格式通用波形查看器**，保留「单文件 `index.html`、零第三方依赖、纯本地运行」的核心优势，同时打通主流示波器、通用表格、音频/传感器与数字逻辑波形。
 
-这个工具把 `.bin` 直接丢进浏览器就能看：**没有服务器、没有依赖、没有构建步骤，文件也不会离开你的机器。**
+## 支持的格式
 
-## 特性
+| 类别 | 格式 | 说明 |
+| --- | --- | --- |
+| **RIGOL** | `.bin` (`RG01` / `RG02` / `RG03`) | DS1000Z、MSO5000、DS7000、DHO800/1000、DS8000/MSO8000，支持最多 16 通道、自定义探头标签与无损 `.bin` 裁剪 |
+| **RIGOL** | `.wfm` | DS1000Z / MSO1000Z、DS1000E/D |
+| **Keysight / Agilent** | `.bin` (`AG`) | InfiniiVision / Infiniium 官方二进制波形格式 |
+| **Siglent（鼎阳）** | `.bin` | SDS1000X-E / SDS2000X Plus / SDS800X HD（8/16-bit） |
+| **Tektronix（泰克）** | `.isf` / `.wfm` | 内部存储格式 `.isf` 与 `WFM#001/002/003` |
+| **通用表格** | `.csv` / `.tsv` / `.txt` | 自动识别分隔符、时间列与单位（`s`/`ms`/`µs`/`ns`）、通道名与单位（如 `VOUT (V)`、`IL [A]`） |
+| **音频 / 传感器** | `.wav` | RIFF/WAVE（PCM 8/16/24/32-bit 与 IEEE Float 32/64-bit，多声道） |
+| **数字逻辑** | `.vcd` | IEEE 1364 Value Change Dump，自动以阶梯波渲染高低电平 |
+| **自定义二进制** | `.raw` / 任意二进制 | 无法自动识别时弹出配置窗，可指定数据类型（`int8`~`float64`）、字节序、交错/分段排布、通道数、采样率与偏移 |
 
-- **零依赖、零构建**：整个应用就是一个 `index.html`，`file://` 直接打开就能跑。
-- **支持三种格式**：`RG01` / `RG02` / `RG03`，覆盖 DS1000Z、MSO5000、DS7000、DHO800、DHO1000、DS8000、MSO8000 等系列，支持最多 16 通道与自定义探头标签（如 `VOUT`、`SW`、`IL`）。
-- **百万点流畅**：用 LTTB（Largest-Triangle-Three-Buckets）降采样，保留尖峰和波形形状，不会把毛刺抹平。
-- **多通道同步**：所有通道共享同一个时间窗口，缩放 / 平移完全对齐，可以直接做通道间时延对比。
-- **纵轴范围锁定**：点击顶栏「锁定纵轴」或按 `L` 冻结各通道当前 Y 轴刻度，在平移或缩放时对比幅值不再来回跳动。
-- **框选即测量**：左键拖一个区间 → 自动设成 T1/T2 光标；右键拖一个区间 → 放大到那块区域；点击启用光标默认落在当前可见窗口的 25% / 75% 处。
-- **统计跟着窗口走**：右侧的 min / max / 峰峰 / 均值 / σ 统计的是**当前可见窗口**，不是整段记录 —— 放大到毛刺上看噪声，这个数才是有意义的。
-- **逐通道光标读数**：T1/T2 处每个通道的电压值和 ΔV 一览。
-- **光标频率读数**：测量卡里直接给出 1/ΔT（两游标跨度的频率），游标卡在两个同相位边沿上时即为信号的实际频率。
-- **剪切另存为 `.bin` / `.csv`**：按 T1/T2 光标区间、当前可见窗口或自定义起止采样点裁剪波形，并可勾选保留通道；支持原格式无损导出为新的 `.bin`（至少 64 点）或导出为 `.csv` 表格（至少 2 点，便于 Excel / Python / MATLAB 进一步分析）。
-- **可调异常值过滤**：默认将 `|V| ≥ 100 V` 的异常点置为 `NaN`，可在左侧「采集」面板随时切换为 `±500 V`、`±1000 V` 或「关闭（高压）」实时重解析，兼容高压信号。
-- **自适应时间轴**：放大之后刻度的小数位会自动变细，不会出现五个一模一样的 `0.00 ms`。
-- **通道显隐**：点底部图例即可开关某个通道。
-- **完全本地**：所有解析都在浏览器里完成，`.bin` 不会被上传到任何地方。
+## 核心特性
 
-## 快速开始
-
-```bash
-git clone https://github.com/miaoxiaohu/rigol-waveform-viewer.git
-cd rigol-waveform-viewer
-```
-
-直接用浏览器打开 `index.html`，把 `.bin` 拖进去就行。
-
-没有示波器也想先看看效果？仓库里带了一个生成器，可以造一个格式完全正确的合成波形：
-
-```bash
-node tools/make-sample-bin.js        # 生成 sample/DHO814_demo.bin
-node tools/verify-sample.js          # 用 index.html 里的解析器验证它能被正确读取
-```
-
-> `tools/verify-sample.js` 是把 `index.html` 里的解析器原样抠出来跑的 —— 所以「生成器」和「查看器」对格式的理解一定是一致的，改了一个忘了改另一个，测试会立刻报错。
+- **零依赖单文件分发**：`index.html` 可直接 `file://` 双击打开或直接部署 GitHub Pages；源码按模块拆在 `src/` 下，通过零依赖 `node tools/build.js` 一键拼接。
+- **百万点流畅**：模拟通道用 LTTB 降采样保留毛刺；数字通道用 min-max 包络降采样，窄脉冲不丢失。
+- **多通道同步 + 单轴叠加 (`O`)**：支持传统堆叠分图，也可一键切换「单轴叠加」对比相位与边沿。
+- **实时窗口 FFT 频谱 (`S`)**：纯 JS 基-2 Cooley-Tukey FFT，支持 Hann / Hamming / Blackman / 矩形窗、dB 与线性幅值切换、自动标出峰值频率。
+- **数学运算通道 (`M`)**：内置 `A - B`、`A + B`、`A × B`（自动推导 `V × A → W`）、`A ÷ B`（`V ÷ A → Ω`）、`dA/dt`、`∫A dt` 与 9 点滑动平均滤波。
+- **通道探头设置**：点击底部图例上的齿轮 `⚙`，可自定义每个通道的名称、单位、探头倍率（`×0.1` / `×1` / `×10` / `×100` 或任意系数）与垂直偏移。
+- **多文件追加对比**：打开波形后再次拖入文件或点击「+ 对比」，可选择替换或将新文件通道重采样后追加到当前视图。
+- **相对 / 绝对时间轴 (`T`)**：可在「窗口左端归零」与「相对采集起点绝对时间」之间一键切换。
+- **丰富导出 (`Ctrl/Cmd + S`)**：支持裁剪导出为无损 RIGOL `.bin`（当源文件为 RIGOL `.bin`）、`.csv`、`.json`，或导出当前视图为 `.png` 截图。
 
 ## 操作方式
 
@@ -62,7 +51,7 @@ node tools/verify-sample.js          # 用 index.html 里的解析器验证它�
 | 中键拖拽 / `Shift` + 左键 | 平移波形（所有通道同步） |
 | 滚轮 | 以鼠标光标位置为中心缩放 |
 | 拖拽顶部三角手柄 | 微调 T1 / T2 光标位置 |
-| 点击底部图例 | 显示 / 隐藏该通道 |
+| 点击底部图例 / 齿轮 `⚙` | 开关通道显示 / 配置探头倍率、偏移与单位 |
 
 ### 键盘
 
@@ -70,81 +59,49 @@ node tools/verify-sample.js          # 用 index.html 里的解析器验证它�
 | --- | --- |
 | `F` | 恢复完整波形显示 |
 | `C` | 启用 / 关闭 T1-T2 光标 |
-| `L` | 锁定 / 解锁各通道纵轴范围 |
-| `Ctrl` / `Cmd` + `S` | 打开「剪切并导出」弹窗，导出 `.bin` 或 `.csv` |
-| `Esc` | 关闭弹窗 |
+| `L` | 锁定 / 解锁纵轴范围 |
+| `O` | 切换堆叠分图 / 单轴叠加模式 |
+| `T` | 切换相对时间 / 绝对时间轴 |
+| `S` | 显示 / 隐藏窗口 FFT 频谱 |
+| `M` | 打开新建数学通道弹窗 |
+| `Ctrl` / `Cmd` + `S` | 打开剪切导出弹窗（`.bin` / `.csv` / `.json` / `.png`） |
+| `Esc` | 关闭当前弹窗 |
 
-> 统计与测量都基于**当前可见窗口**。时间轴是相对时间，可见窗口的最左端恒为 `0`。
-
-## 支持的文件格式
-
-`.bin` 是私有格式，没有公开文档。下面的布局是逆向出来的，也是本工具解析所依赖的全部信息：
-
-**文件头（常规 16 字节，旧格式 128 字节）**
-
-| 偏移 | 长度 | 含义 |
-| --- | --- | --- |
-| `0x00` | 4 B | 文件标识 cookie：`RG01` / `RG02` / `RG03` |
-| `0x04` | 4 B | uint32，文件总长度 |
-| `0x0C` | 4 B | uint32，通道数 |
-| `0x10` | 4 B | uint32，通道头部长度字段（RG03 写 140，实测头长 156） |
-| `0x1C` | 4 B | uint32，每通道采样点数 |
-| `0x30` | 8 B | float64，`x_increment`，采样间隔（秒/点） |
-| `0x00`–`0xFF` | ASCII | 型号、序列号、日期、时间等元信息（用正则提取） |
-
-**通道块**
-
-解析器优先按文件几何结构（`stride = (fileSize - fileHdr) / nWaveforms`、`chHdr = stride - nPoints × 4`）推导每个通道块与公共标签偏移，因此最多可识别 16 个通道并保留自定义探头名称（如 `VOUT`、`SW`、`IL`）；仅在非标准布局下回退到从 `0x80` 扫描 `CH1\0` … `CH4\0` 标记。每个通道数据长度为 `每通道点数 × 4` 字节，float32 小端。
-
-**格式代号对应机型**
-
-| 代号 | 机型 |
-| --- | --- |
-| `RG01` | DS1000Z / MSO5000 / DS7000 |
-| `RG03` | DHO800 / DHO1000 |
-| `RG02` | DS8000 / MSO8000 |
-
-## 已知限制
-
-说清楚比藏着好：
-
-- **默认异常值阈值为 `±100 V`**：通道块之间的头部/尾部 ASCII 字节偶尔会被当成 float32 电压读出来，默认会将幅值 `≥ 100 V` 的点置为 `NaN`。如测量高压信号，可在左侧面板「异常值过滤」中切到 `±500 V`、`±1000 V` 或「关闭（高压）」。
-- **不做垂直偏移和探头倍率换算**：显示的就是文件里存的原始电压值。
-- **仅支持读取 `.bin`**：暂不支持直接打开 CSV、RTF 等格式（导出支持 `.bin` 与 `.csv`）。
-- **时间轴是相对时间**：可见窗口最左端恒为 0，不是整段记录里的绝对位置。
-
-## 项目结构
+## 项目结构与开发
 
 ```
-rigol-waveform-viewer/
-├── index.html            # 整个应用（解析 + 渲染 + 交互）
+waveform-viewer/
+├── index.html                # 构建产出的单文件版本（零依赖，双击即用）
+├── src/
+│   ├── template.html         # HTML 骨架与弹窗
+│   ├── styles.css            # 样式表
+│   ├── parsers/              # 各格式独立解析器 + 注册表
+│   │   ├── utils.js
+│   │   ├── rigol-bin.js
+│   │   ├── rigol-wfm.js
+│   │   ├── keysight-bin.js
+│   │   ├── siglent-bin.js
+│   │   ├── tektronix.js
+│   │   ├── csv.js
+│   │   ├── wav.js
+│   │   ├── vcd.js
+│   │   ├── raw.js
+│   │   └── registry.js
+│   ├── core/                 # LTTB、FFT、数学通道、多格式导出
+│   └── ui/                   # 画布渲染与交互控制
 ├── tools/
-│   ├── make-sample-bin.js    # 生成合成的 RIGOL .bin 测试文件
-│   └── verify-sample.js      # 用 index.html 的解析器校验生成的文件
-├── docs/
-│   └── screenshot.png
+│   ├── build.js              # 零依赖 Node 打包脚本 -> index.html
+│   ├── make-sample-bin.js    # 生成合成 RIGOL .bin 测试样本
+│   └── verify-sample.js      # 从 index.html 提取解析器做 12 项端到端校验
 └── LICENSE
 ```
 
-## 开发
-
-改完直接刷新浏览器即可，没有构建步骤。
-
 ```bash
-npm run sample     # 生成示例波形
-npm run verify     # 校验示例波形能被解析器正确读取
+npm run build      # 将 src/ 打包为单文件 index.html
+npm run sample     # 生成示例 RIGOL .bin 波形
+npm run verify     # 从 index.html 提取核心模块执行全部格式与功能自测
+npm test           # 一键执行 build + sample + verify
 ```
-
-## 贡献
-
-欢迎提 issue 和 PR，尤其是：
-
-- 更多机型 / 格式的实测样本（不同代际的 `.bin` 头布局可能有差异）
-- 上面「已知限制」里的坑，如果你有更好的解法
-
-## 致谢
-
-RIGOL 是普源科技（RIGOL Technologies）的注册商标。本项目与普源科技无关，只是一个第三方查看工具。
 
 ## License
 
