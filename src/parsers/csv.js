@@ -1,14 +1,13 @@
 // ============================================================
-// UNIVERSAL CSV / TSV / TXT WAVEFORM PARSER
-// Handles exports from RIGOL, Keysight, Tektronix, Siglent, Saleae,
-// Excel, Python/NumPy, MATLAB, etc.
+// UNIVERSAL STREAMING CSV / TSV / TXT WAVEFORM PARSER
+// Decodes in 1 MB chunks with growable Float32Array buffers to avoid
+// text.split() memory spikes on 100 MB+ oscilloscope CSV captures.
 // ============================================================
 
 function isCsvText(buffer, filename) {
   if (filename && /\.(csv|tsv|txt)$/i.test(filename)) return true;
   if (!buffer || buffer.byteLength < 8) return false;
   const u8 = new Uint8Array(buffer, 0, Math.min(512, buffer.byteLength));
-  // Reject binary files containing null bytes or excessive non-printable bytes
   let nonPrintable = 0;
   for (let i = 0; i < u8.length; i++) {
     const c = u8[i];
@@ -17,9 +16,7 @@ function isCsvText(buffer, filename) {
   }
   if (nonPrintable > u8.length * 0.05) return false;
   const sample = decodeTextBuffer(buffer.slice(0, Math.min(1024, buffer.byteLength)));
-  // Exclude VCD files
   if (sample.includes('$timescale') || sample.includes('$var')) return false;
-  // Must have at least 2 lines with delimiter-separated numbers
   const lines = sample.split(/\r?\n/).filter(l => l.trim().length > 0);
   return lines.length >= 2 && /[,;\t]/.test(sample);
 }
@@ -29,49 +26,36 @@ function detectTimeUnitFactor(headerText) {
   if (/\bns\b|nanosec|\(ns\)|\[ns\]|_ns\b/.test(s)) return 1e-9;
   if (/\b(us|µs|μs)\b|microsec|\((us|µs|μs)\)|\[(us|µs|μs)\]|_us\b/.test(s)) return 1e-6;
   if (/\bms\b|millisec|\(ms\)|\[ms\]|_ms\b/.test(s)) return 1e-3;
-  return 1.0; // seconds
+  return 1.0;
 }
 
 function extractNameAndUnit(rawHeader, fallbackName) {
   const h = (rawHeader || '').trim().replace(/^["']|["']$/g, '');
   if (!h) return { name: fallbackName, unit: 'V' };
   const m = h.match(/^(.+?)\s*[\(\[]([^)\]]{1,12})[\)\]]\s*$/);
-  if (m) {
-    return { name: m[1].trim() || fallbackName, unit: m[2].trim() || 'V' };
-  }
+  if (m) return { name: m[1].trim() || fallbackName, unit: m[2].trim() || 'V' };
   const uMatch = h.match(/^(.+?)_(V|mV|A|mA|W|Hz|dB|C)$/i);
-  if (uMatch) {
-    return { name: uMatch[1].trim() || fallbackName, unit: uMatch[2] };
-  }
+  if (uMatch) return { name: uMatch[1].trim() || fallbackName, unit: uMatch[2] };
   return { name: h, unit: 'V' };
 }
 
 function parseCsvWaveform(buffer, options = {}) {
-  const text = decodeTextBuffer(buffer);
-  const rawLines = text.split(/\r?\n/);
+  const u8 = new Uint8Array(buffer);
+  let byteOffset = (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) ? 3 : 0;
 
-  // Extract optional RIGOL/Tek/Keysight metadata from top comment/key-value lines
-  let metaSampleInterval = 0;
-  let metaModel = null;
-  let delimiter = null;
-
-  // Find first numeric data line and preceding header line
   const splitLine = (line, delim) => {
     if (delim === 'ws') return line.trim().split(/\s+/);
     return line.split(delim).map(s => s.trim().replace(/^["']|["']$/g, ''));
   };
-
   const detectDelimiter = (line) => {
     if (line.includes('\t')) return '\t';
     if (line.includes(',')) return ',';
     if (line.includes(';')) return ';';
     return 'ws';
   };
-
   const isNumericRow = (parts) => {
     if (parts.length < 1) return false;
-    let numCount = 0;
-    let nonEmpty = 0;
+    let numCount = 0, nonEmpty = 0;
     for (const p of parts) {
       if (p === '') continue;
       nonEmpty++;
@@ -80,60 +64,53 @@ function parseCsvWaveform(buffer, options = {}) {
     return nonEmpty >= 1 && numCount >= Math.max(1, Math.ceil(nonEmpty * 0.7));
   };
 
-  let dataStartLine = -1;
-  let headerParts = null;
+  // Pass 1: inspect first 32 KB to detect header, delimiter, columns & metadata
+  const probeBytes = u8.subarray(byteOffset, Math.min(u8.length, byteOffset + 32768));
+  const probeText = decodeTextBuffer(probeBytes.buffer.slice(probeBytes.byteOffset, probeBytes.byteOffset + probeBytes.byteLength));
+  const probeLines = probeText.split(/\r?\n/);
 
-  for (let i = 0; i < Math.min(rawLines.length, 200); i++) {
-    const line = rawLines[i].trim();
+  let metaSampleInterval = 0;
+  let metaModel = null;
+  let delimiter = null;
+  let headerParts = null;
+  let dataStartLine = -1;
+
+  for (let i = 0; i < Math.min(probeLines.length, 200); i++) {
+    const line = probeLines[i].trim();
     if (!line || line.startsWith('#') || line.startsWith('//')) {
       const rateM = line.match(/sample\s*rate[^0-9]*([0-9.eE+-]+)/i);
-      if (rateM) {
-        const r = parseFloat(rateM[1]);
-        if (r > 0) metaSampleInterval = 1 / r;
-      }
+      if (rateM) { const r = parseFloat(rateM[1]); if (r > 0) metaSampleInterval = 1 / r; }
       const incM = line.match(/(increment|x_?incr|dt|interval)[^0-9]*([0-9.eE+-]+)/i);
-      if (incM) {
-        const dt = parseFloat(incM[2]);
-        if (dt > 0) metaSampleInterval = dt;
-      }
+      if (incM) { const dt = parseFloat(incM[2]); if (dt > 0) metaSampleInterval = dt; }
       continue;
     }
-
     const candDelim = delimiter || detectDelimiter(line);
     const parts = splitLine(line, candDelim);
 
-    // RIGOL CSV special second header row: "X,CH1,CH2,Start,Increment" followed by "Second,Volt,Volt,-0.001,1e-6"
-    if (parts.length >= 2 && /increment/i.test(line) && i + 1 < rawLines.length) {
-      const nextParts = splitLine(rawLines[i + 1].trim(), candDelim);
+    if (parts.length >= 2 && /increment/i.test(line) && i + 1 < probeLines.length) {
+      const nextParts = splitLine(probeLines[i + 1].trim(), candDelim);
       const incIdx = parts.findIndex(p => /^increment$/i.test(p));
       if (incIdx >= 0 && nextParts[incIdx]) {
         const dt = parseFloat(nextParts[incIdx]);
         if (Number.isFinite(dt) && dt > 0) metaSampleInterval = dt;
       }
     }
-
-    if (parts.length >= 2 && /^model/i.test(parts[0]) && parts[1]) {
-      metaModel = parts[1];
-    }
+    if (parts.length >= 2 && /^model/i.test(parts[0]) && parts[1]) metaModel = parts[1];
 
     if (isNumericRow(parts)) {
       delimiter = candDelim;
       dataStartLine = i;
       break;
-    } else {
-      // Candidate header line (prefer the last non-empty non-unit line before data)
-      if (parts.length >= 1 && !/^(second|volt|amp|s|v|a|ms|us|ns)$/i.test(parts[0])) {
-        headerParts = parts;
-      }
+    } else if (parts.length >= 1 && !/^(second|volt|amp|s|v|a|ms|us|ns)$/i.test(parts[0])) {
+      headerParts = parts;
     }
   }
 
   if (dataStartLine < 0) throw new Error('CSV/TSV 文件中未找到数值数据行');
 
-  const firstParts = splitLine(rawLines[dataStartLine].trim(), delimiter);
+  const firstParts = splitLine(probeLines[dataStartLine].trim(), delimiter);
   const nCols = firstParts.length;
 
-  // Decide if column 0 is a time / X axis
   let hasTimeCol = false;
   let timeFactor = 1.0;
   if (nCols >= 2) {
@@ -142,18 +119,13 @@ function parseCsvWaveform(buffer, options = {}) {
       hasTimeCol = true;
       timeFactor = detectTimeUnitFactor(h0);
     } else {
-      // Check if column 0 is strictly monotonic over the first few rows
-      let mono = true;
-      let prev = parseFloat(firstParts[0]);
-      let checked = 0;
-      for (let i = dataStartLine + 1; i < Math.min(rawLines.length, dataStartLine + 12); i++) {
-        const l = rawLines[i].trim();
+      let mono = true, prev = parseFloat(firstParts[0]), checked = 0;
+      for (let i = dataStartLine + 1; i < Math.min(probeLines.length, dataStartLine + 12); i++) {
+        const l = probeLines[i].trim();
         if (!l) continue;
-        const p = splitLine(l, delimiter);
-        const v = parseFloat(p[0]);
+        const v = parseFloat(splitLine(l, delimiter)[0]);
         if (!Number.isFinite(v) || v <= prev) { mono = false; break; }
-        prev = v;
-        checked++;
+        prev = v; checked++;
       }
       if (mono && checked >= 3) hasTimeCol = true;
     }
@@ -161,26 +133,36 @@ function parseCsvWaveform(buffer, options = {}) {
 
   const chColIndices = [];
   for (let c = hasTimeCol ? 1 : 0; c < nCols; c++) {
-    // Skip trailing empty/metadata columns (e.g. RIGOL CSV's Start/Increment columns that are empty on data rows)
     if (firstParts[c] === '' || firstParts[c] === undefined) continue;
     if (headerParts && headerParts[c] && /^(start|increment)$/i.test(headerParts[c])) continue;
     chColIndices.push(c);
   }
   if (chColIndices.length === 0) throw new Error('CSV/TSV 文件中未找到有效的波形数据列');
 
-  // Pre-count approximate valid rows
-  const estRows = Math.max(16, rawLines.length - dataStartLine);
-  const buffers = chColIndices.map(() => new Float32Array(estRows));
+  // Pass 2: streaming chunked UTF-8 decode + growable Float32Array
+  let capacity = Math.max(1024, Math.min(2000000, Math.ceil(buffer.byteLength / Math.max(12, nCols * 7))));
+  let buffers = chColIndices.map(() => new Float32Array(capacity));
   let rowCount = 0;
-  let tFirst = NaN;
-  let tSecond = NaN;
-  let tLast = NaN;
+  let lineIndex = 0;
+  let tFirst = NaN, tSecond = NaN, tLast = NaN;
 
-  for (let i = dataStartLine; i < rawLines.length; i++) {
-    const line = rawLines[i].trim();
-    if (!line || line.startsWith('#')) continue;
+  const ensureCapacity = () => {
+    if (rowCount < capacity) return;
+    capacity = Math.floor(capacity * 1.6) + 1024;
+    buffers = buffers.map(old => {
+      const next = new Float32Array(capacity);
+      next.set(old);
+      return next;
+    });
+  };
+
+  const processLine = (rawLine) => {
+    const idx = lineIndex++;
+    if (idx < dataStartLine) return;
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) return;
     const parts = splitLine(line, delimiter);
-    if (parts.length < chColIndices[0] + 1) continue;
+    if (parts.length < chColIndices[0] + 1) return;
 
     if (hasTimeCol) {
       const tv = parseFloat(parts[0]);
@@ -192,6 +174,7 @@ function parseCsvWaveform(buffer, options = {}) {
       }
     }
 
+    ensureCapacity();
     let anyValid = false;
     for (let k = 0; k < chColIndices.length; k++) {
       const rawStr = parts[chColIndices[k]];
@@ -200,7 +183,29 @@ function parseCsvWaveform(buffer, options = {}) {
       if (Number.isFinite(val)) anyValid = true;
     }
     if (anyValid) rowCount++;
+  };
+
+  const CHUNK_SIZE = 1024 * 1024; // 1 MB chunks
+  const decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: false }) : null;
+  let carry = '';
+
+  for (let pos = byteOffset; pos < u8.length; pos += CHUNK_SIZE) {
+    const end = Math.min(u8.length, pos + CHUNK_SIZE);
+    const slice = u8.subarray(pos, end);
+    const chunkStr = decoder
+      ? decoder.decode(slice, { stream: end < u8.length })
+      : String.fromCharCode.apply(null, slice);
+    const combined = carry + chunkStr;
+    let start = 0;
+    for (let p = 0; p < combined.length; p++) {
+      if (combined.charCodeAt(p) === 10) {
+        processLine(combined.slice(start, p));
+        start = p + 1;
+      }
+    }
+    carry = combined.slice(start);
   }
+  if (carry.length > 0) processLine(carry);
 
   if (rowCount < 2) throw new Error('CSV/TSV 有效采样点数不足（至少需要 2 点）');
 

@@ -1,19 +1,60 @@
 // ============================================================
-// WAVEFORM CHART (STACKED + OVERLAY + DIGITAL + SCALE/OFFSET)
-// & WINDOW-SCOPED FFT SPECTRUM CHART
+// WAVEFORM CHART (STACKED + OVERLAY + NORMALIZED + DIGITAL +
+// DARK THEME + SEARCH/MARKERS/PROTOCOL OVERLAYS) & FFT CHART
 // ============================================================
 
-const CHANNEL_PALETTE = [
-  '#EAB308', '#06B6D4', '#D946EF', '#2563EB',
-  '#8B5CF6', '#10B981', '#EF4444', '#F97316',
-  '#14B8A6', '#EC4899', '#6366F1', '#84CC16',
+const LIGHT_PALETTE = [
+  '#D97706', '#0891B2', '#C026D3', '#2563EB',
+  '#7C3AED', '#059669', '#DC2626', '#EA580C',
+  '#0D9488', '#DB2777', '#4F46E5', '#65A30D',
 ];
 
+const DARK_PALETTE = [
+  '#FFE600', '#00F0FF', '#FF4DFF', '#38BDF8',
+  '#A78BFA', '#34D399', '#FB7185', '#FB923C',
+  '#2DD4BF', '#F472B6', '#818CF8', '#A3E635',
+];
+
+function isDarkTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
 function getChColor(n) {
-  return CHANNEL_PALETTE[((n || 1) - 1) % CHANNEL_PALETTE.length];
+  const pal = isDarkTheme() ? DARK_PALETTE : LIGHT_PALETTE;
+  return pal[((n || 1) - 1) % pal.length];
+}
+
+function getChartTheme() {
+  if (isDarkTheme()) {
+    return {
+      grid: '#1c2433',
+      axisText: '#94a3b8',
+      zeroLine: 'rgba(255,255,255,0.18)',
+      badgeBg: 'rgba(13,17,23,0.88)',
+      badgeText: '#e6edf3',
+      bubbleBg: 'rgba(56, 189, 248, 0.22)',
+      bubbleStroke: '#38bdf8',
+      bubbleErrBg: 'rgba(239, 68, 68, 0.25)',
+      bubbleErrStroke: '#f87171',
+      bubbleText: '#f8fafc',
+    };
+  }
+  return {
+    grid: '#f1f1f4',
+    axisText: '#a1a1aa',
+    zeroLine: 'rgba(0,0,0,0.12)',
+    badgeBg: 'rgba(255,255,255,0.88)',
+    badgeText: '#3f3f46',
+    bubbleBg: 'rgba(59, 130, 246, 0.14)',
+    bubbleStroke: '#2563eb',
+    bubbleErrBg: 'rgba(239, 68, 68, 0.14)',
+    bubbleErrStroke: '#dc2626',
+    bubbleText: '#1e293b',
+  };
 }
 
 function formatAxisNumber(v) {
+  if (!Number.isFinite(v)) return '-';
   const a = Math.abs(v);
   if (a === 0) return '0';
   if (a >= 1000 || a < 0.001) return v.toExponential(2);
@@ -31,7 +72,6 @@ class WaveformChart {
     this.channel = this.channels[0];
     this.dpr = window.devicePixelRatio || 1;
     this.zoom = { tStart: 0, tEnd: this.channel ? this.channel.samples.length : 0 };
-    this.color = this.channel ? getChColor(this.channel.chNumber) : CHANNEL_PALETTE[0];
 
     this._lttbCaches = new Map();
     this._lastStatsRange = null;
@@ -136,12 +176,7 @@ class WaveformChart {
         const idx = Math.round(i0 + frac * (i1 - i0));
         boxStartIdx = idx;
         boxEndIdx = idx;
-        app.boxSelect.active = true;
-        app.boxSelect.startIdx = idx;
-        app.boxSelect.endIdx = idx;
-        app.boxSelect.startX = localX;
-        app.boxSelect.endX = localX;
-        app.boxSelect.mode = 'measure';
+        app.boxSelect = { active: true, startIdx: idx, endIdx: idx, startX: localX, endX: localX, mode: 'measure' };
         document.body.style.cursor = 'col-resize';
       } else if (e.button === 2 && dragMode === 'pan') {
         dragMode = 'zoombox';
@@ -154,12 +189,7 @@ class WaveformChart {
         const idx = Math.round(i0 + frac * (i1 - i0));
         boxStartIdx = idx;
         boxEndIdx = idx;
-        app.boxSelect.active = true;
-        app.boxSelect.startIdx = idx;
-        app.boxSelect.endIdx = idx;
-        app.boxSelect.startX = localX;
-        app.boxSelect.endX = localX;
-        app.boxSelect.mode = 'zoom';
+        app.boxSelect = { active: true, startIdx: idx, endIdx: idx, startX: localX, endX: localX, mode: 'zoom' };
         document.body.style.cursor = 'col-resize';
       }
 
@@ -257,23 +287,12 @@ class WaveformChart {
       const anchorIdx = z.tStart + anchorFrac * curSpan;
       let newStart = anchorIdx - anchorFrac * newSpan;
       let newEnd = newStart + newSpan;
-      if (newStart < 0) {
-        newStart = 0;
-        newEnd = Math.min(n, newSpan);
-      } else if (newEnd > n) {
-        newEnd = n;
-        newStart = Math.max(0, n - newSpan);
-      }
+      if (newStart < 0) { newStart = 0; newEnd = Math.min(n, newSpan); }
+      else if (newEnd > n) { newEnd = n; newStart = Math.max(0, n - newSpan); }
       if (app.waveform) syncGlobalZoom(newStart, newEnd);
     }, { passive: false, signal });
 
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
-  }
-
-  setZoom(tStart, tEnd) {
-    this.zoom.tStart = tStart;
-    this.zoom.tEnd = tEnd;
-    this.draw();
   }
 
   _getDownsampled(ch, i0, i1, targetPoints) {
@@ -316,10 +335,10 @@ class WaveformChart {
   draw() {
     this._setupCanvas();
     const ctx = this.ctx;
-    const w = this.width;
-    const h = this.height;
+    const w = this.width, h = this.height;
     ctx.clearRect(0, 0, w, h);
 
+    const theme = getChartTheme();
     const activeChannels = this.isOverlay
       ? (app.waveform ? app.waveform.channels.filter(c => c.enabled) : [])
       : (this.channel ? [this.channel] : []);
@@ -332,6 +351,7 @@ class WaveformChart {
 
     const sliceLen = i1 - i0;
     const targetPoints = Math.min(sliceLen, Math.max(200, Math.floor(w * 1.5)));
+    const isNormalized = this.isOverlay && app.overlayNormalized;
 
     let yMin = Infinity, yMax = -Infinity;
     const series = [];
@@ -344,15 +364,19 @@ class WaveformChart {
     if (!Number.isFinite(yMin)) return;
     if (yMin === yMax) { yMin -= 1; yMax += 1; }
 
-    this._lastYRange = { yMin, yMax };
-    if (app.yLocked && this.lockedYRange) {
-      yMin = this.lockedYRange.yMin;
-      yMax = this.lockedYRange.yMax;
+    if (isNormalized) {
+      yMin = 0;
+      yMax = 100;
+    } else {
+      this._lastYRange = { yMin, yMax };
+      if (app.yLocked && this.lockedYRange) {
+        yMin = this.lockedYRange.yMin;
+        yMax = this.lockedYRange.yMax;
+      }
+      const yPad = (yMax - yMin) * 0.08;
+      yMin -= yPad;
+      yMax += yPad;
     }
-
-    const yPad = (yMax - yMin) * 0.08;
-    yMin -= yPad;
-    yMax += yPad;
 
     const isLastVisible = this.isOverlay || (() => {
       if (!app.waveform) return true;
@@ -370,33 +394,31 @@ class WaveformChart {
     if (plotW <= 4 || plotH <= 4) return;
 
     // Grid
-    ctx.strokeStyle = '#f1f1f4';
+    ctx.strokeStyle = theme.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i <= 4; i++) {
       const y = padT + (plotH * i / 4);
-      ctx.moveTo(padL, y);
-      ctx.lineTo(padL + plotW, y);
+      ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y);
     }
     for (let i = 0; i <= 10; i++) {
       const x = padL + (plotW * i / 10);
-      ctx.moveTo(x, padT);
-      ctx.lineTo(x, padT + plotH);
+      ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH);
     }
     ctx.stroke();
 
-    // Y-axis labels
-    ctx.fillStyle = '#a1a1aa';
+    // Y labels
+    ctx.fillStyle = theme.axisText;
     ctx.font = '10px JetBrains Mono, monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    ctx.fillText(formatAxisNumber(yMax), padL - 5, padT + 2);
+    ctx.fillText(isNormalized ? '100%' : formatAxisNumber(yMax), padL - 5, padT + 2);
     ctx.textBaseline = 'middle';
-    ctx.fillText(formatAxisNumber((yMin + yMax) / 2), padL - 5, padT + plotH / 2);
+    ctx.fillText(isNormalized ? '50%' : formatAxisNumber((yMin + yMax) / 2), padL - 5, padT + plotH / 2);
     ctx.textBaseline = 'bottom';
-    ctx.fillText(formatAxisNumber(yMin), padL - 5, padT + plotH - 2);
+    ctx.fillText(isNormalized ? '0%' : formatAxisNumber(yMin), padL - 5, padT + plotH - 2);
 
-    // X-axis time labels on bottom chart
+    // X time labels on bottom chart
     if (isLastVisible) {
       const dt = activeChannels[0].sampleInterval;
       const tSpan = (i1 - i0) * dt;
@@ -416,52 +438,141 @@ class WaveformChart {
     const xScale = plotW / sliceLen;
     const yScale = plotH / (yMax - yMin);
 
-    // Zero line
-    if (yMin < 0 && yMax > 0) {
-      ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+    // Zero line (non-normalized only)
+    if (!isNormalized && yMin < 0 && yMax > 0) {
+      ctx.strokeStyle = theme.zeroLine;
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       const y0 = padT + (yMax - 0) * yScale;
-      ctx.moveTo(padL, y0);
-      ctx.lineTo(padL + plotW, y0);
+      ctx.moveTo(padL, y0); ctx.lineTo(padL + plotW, y0);
       ctx.stroke();
       ctx.setLineDash([]);
     }
 
-    // Plot each channel trace
+    // Plot traces
     for (const { ch, ds } of series) {
       const { xs, ys } = ds;
+      const chMin = ds.yMin;
+      const chSpan = (ds.yMax - ds.yMin) || 1;
       ctx.strokeStyle = getChColor(ch.chNumber);
-      ctx.lineWidth = this.isOverlay ? 1.35 : 1.25;
+      ctx.lineWidth = this.isOverlay ? 1.4 : 1.3;
       ctx.beginPath();
 
       const isDigital = ch.kind === 'digital';
       let started = false;
       let prevPy = 0;
       for (let i = 0; i < xs.length; i++) {
-        const yVal = ys[i];
-        if (!Number.isFinite(yVal)) {
-          started = false;
-          continue;
-        }
+        const rawY = ys[i];
+        if (!Number.isFinite(rawY)) { started = false; continue; }
+        const yVal = isNormalized ? (8 + ((rawY - chMin) / chSpan) * 84) : rawY;
         const px = padL + xs[i] * xScale;
         const py = padT + (yMax - yVal) * yScale;
-        if (!started) {
-          ctx.moveTo(px, py);
-          started = true;
-        } else if (isDigital) {
-          ctx.lineTo(px, prevPy);
-          ctx.lineTo(px, py);
-        } else {
-          ctx.lineTo(px, py);
-        }
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else if (isDigital) { ctx.lineTo(px, prevPy); ctx.lineTo(px, py); }
+        else { ctx.lineTo(px, py); }
         prevPy = py;
       }
       ctx.stroke();
     }
 
-    // Channel badge in top-left of plot
+    // Search event markers (if active on one of this chart's channels)
+    if (app.search && app.search.matches.length > 0) {
+      const sCh = app.waveform && app.waveform.channels[app.search.channelIdx];
+      if (sCh && activeChannels.some(c => c.chNumber === sCh.chNumber)) {
+        const matches = app.search.matches;
+        const curMatchIdx = app.search.currentIdx;
+        ctx.save();
+        for (let m = 0; m < matches.length; m++) {
+          const idx = matches[m];
+          if (idx < i0 || idx > i1) continue;
+          const px = padL + (idx - i0) * xScale;
+          const isCur = m === curMatchIdx;
+          ctx.strokeStyle = isCur ? '#ef4444' : 'rgba(245, 158, 11, 0.55)';
+          ctx.lineWidth = isCur ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+          if (isCur) {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(px, padT + 6, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Protocol decoder bubbles (UART / I2C / SPI)
+    if (app.decode && app.decode.frames.length > 0) {
+      const dCh = app.waveform && app.waveform.channels[app.decode.channelIdx];
+      if (dCh && activeChannels.some(c => c.chNumber === dCh.chNumber)) {
+        const frames = app.decode.frames;
+        const bh = 16;
+        const by = padT + plotH - bh - 3;
+        ctx.save();
+        ctx.font = '600 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const f of frames) {
+          if (f.endIdx < i0 || f.startIdx > i1) continue;
+          const x1 = Math.max(padL, padL + (f.startIdx - i0) * xScale);
+          const x2 = Math.min(padL + plotW, padL + (f.endIdx - i0) * xScale);
+          const bw = Math.max(6, x2 - x1);
+          ctx.fillStyle = f.ok ? theme.bubbleBg : theme.bubbleErrBg;
+          ctx.strokeStyle = f.ok ? theme.bubbleStroke : theme.bubbleErrStroke;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.rect(x1, by, bw, bh);
+          ctx.fill();
+          ctx.stroke();
+          if (bw >= 26) {
+            ctx.fillStyle = theme.bubbleText;
+            const tw = ctx.measureText(f.label).width;
+            if (tw + 6 <= bw) {
+              ctx.fillText(f.label, x1 + bw / 2, by + bh / 2);
+            } else if (f.value !== undefined) {
+              const shortHex = f.value.toString(16).toUpperCase().padStart(2, '0');
+              if (ctx.measureText(shortHex).width + 4 <= bw) {
+                ctx.fillText(shortHex, x1 + bw / 2, by + bh / 2);
+              }
+            }
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Timeline bookmarks / markers
+    if (app.markers && app.markers.length > 0) {
+      ctx.save();
+      ctx.font = '600 9px JetBrains Mono, monospace';
+      for (const mk of app.markers) {
+        if (mk.idx < i0 || mk.idx > i1) continue;
+        const px = padL + (mk.idx - i0) * xScale;
+        ctx.strokeStyle = '#8b5cf6';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const tw = ctx.measureText(mk.label).width;
+        const pw = tw + 8;
+        const pxBox = Math.min(padL + plotW - pw, Math.max(padL, px));
+        ctx.fillStyle = '#8b5cf6';
+        ctx.fillRect(pxBox, padT + 14, pw, 13);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(mk.label, pxBox + 4, padT + 20.5);
+      }
+      ctx.restore();
+    }
+
+    // Channel badge in top-left
     if (!this.isOverlay && this.channel) {
       const ch = this.channel;
       const scaleTag = (ch.scale !== 1 || ch.offset !== 0)
@@ -471,11 +582,11 @@ class WaveformChart {
       const badgeText = `${ch.name}${unitTag}${scaleTag}`;
       ctx.font = '600 10px JetBrains Mono, monospace';
       const tw = ctx.measureText(badgeText).width;
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillStyle = theme.badgeBg;
       ctx.fillRect(padL + 4, padT + 2, tw + 16, 16);
       ctx.fillStyle = getChColor(ch.chNumber);
       ctx.fillRect(padL + 6, padT + 5, 4, 10);
-      ctx.fillStyle = '#3f3f46';
+      ctx.fillStyle = theme.badgeText;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(badgeText, padL + 14, padT + 10);
@@ -483,7 +594,7 @@ class WaveformChart {
 
     // Cursor overlay
     if (app.cursors && app.cursors.enabled) {
-      drawCursorOverlay(ctx, activeChannels, i0, i1, padL, padT, plotW, plotH, yMin, yMax);
+      drawCursorOverlay(ctx, activeChannels, i0, i1, padL, padT, plotW, plotH, yMin, yMax, isNormalized ? series : null);
     }
 
     // Live box selection
@@ -497,7 +608,7 @@ class WaveformChart {
         const cx2 = Math.min(padL + plotW, x2);
         if (cx2 > cx1) {
           const isZoom = app.boxSelect.mode === 'zoom';
-          ctx.fillStyle = isZoom ? 'rgba(34, 197, 94, 0.12)' : 'rgba(59, 130, 246, 0.12)';
+          ctx.fillStyle = isZoom ? 'rgba(34, 197, 94, 0.14)' : 'rgba(59, 130, 246, 0.14)';
           ctx.fillRect(cx1, padT, cx2 - cx1, plotH);
           ctx.strokeStyle = isZoom ? '#22c55e' : '#3b82f6';
           ctx.lineWidth = 1;
@@ -511,7 +622,7 @@ class WaveformChart {
       }
     }
 
-    // Update visible-window stats
+    // Update visible-window auto measurements
     if (!this._lastStatsRange || this._lastStatsRange.i0 !== i0 || this._lastStatsRange.i1 !== i1) {
       this._lastStatsRange = { i0, i1 };
       for (const ch of activeChannels) updateStatsPanel(ch, i0, i1);
@@ -520,7 +631,7 @@ class WaveformChart {
   }
 }
 
-function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin, yMax) {
+function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin, yMax, normSeries) {
   const span = i1 - i0;
   if (span <= 0) return;
   const xScale = plotW / span;
@@ -537,8 +648,7 @@ function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.moveTo(x, padT);
-    ctx.lineTo(x, padT + plotH);
+    ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -557,13 +667,18 @@ function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin
     ctx.textBaseline = 'middle';
     ctx.fillText(label, x, padT + handleH / 2);
 
-    // Draw markers for channels (in overlay mode draw dot only; in single-channel draw pill)
     const samplePos = i0 + Math.round(offset);
-    for (const ch of chList) {
+    for (let k = 0; k < chList.length; k++) {
+      const ch = chList[k];
       if (samplePos < 0 || samplePos >= ch.samples.length) continue;
       const v = getChannelDisplayValue(ch, samplePos);
       if (!Number.isFinite(v)) continue;
-      const y = padT + (yMax - v) * yScale;
+      let yPlotVal = v;
+      if (normSeries && normSeries[k]) {
+        const ds = normSeries[k].ds;
+        yPlotVal = 8 + ((v - ds.yMin) / ((ds.yMax - ds.yMin) || 1)) * 84;
+      }
+      const y = padT + (yMax - yPlotVal) * yScale;
       ctx.fillStyle = chList.length > 1 ? getChColor(ch.chNumber) : color;
       ctx.beginPath();
       ctx.arc(x, y, 3, 0, Math.PI * 2);
@@ -595,9 +710,6 @@ function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin
   renderCursor(app.cursors.t2Idx, 'T2', '#f59e0b');
 }
 
-// ============================================================
-// WINDOW-SCOPED FFT SPECTRUM CHART
-// ============================================================
 class FFTChart {
   constructor(canvas) {
     this.canvas = canvas;
@@ -639,6 +751,7 @@ class FFTChart {
     });
     if (!fft) return null;
 
+    const theme = getChartTheme();
     const padL = 52, padR = 14, padT = 8, padB = 18;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
@@ -655,8 +768,7 @@ class FFTChart {
       yMax = Math.max(fft.peakMag * 1.15, 1e-6);
     }
 
-    // Grid
-    ctx.strokeStyle = '#f1f1f4';
+    ctx.strokeStyle = theme.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i <= 4; i++) {
@@ -669,8 +781,7 @@ class FFTChart {
     }
     ctx.stroke();
 
-    // Y labels
-    ctx.fillStyle = '#a1a1aa';
+    ctx.fillStyle = theme.axisText;
     ctx.font = '10px JetBrains Mono, monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
@@ -680,7 +791,6 @@ class FFTChart {
     ctx.textBaseline = 'bottom';
     ctx.fillText(isDb ? `${yMin.toFixed(0)} dB` : '0', padL - 5, padT + plotH);
 
-    // X frequency labels
     ctx.textBaseline = 'top';
     for (let i = 0; i <= 5; i++) {
       const f = (fft.nyquist * i) / 5;
@@ -689,11 +799,9 @@ class FFTChart {
       ctx.fillText(i === 0 ? '0 Hz' : formatFreq(f), x, padT + plotH + 4);
     }
 
-    // Spectrum curve (max-bucket downsampling across pixels so peaks are never missed)
     const bins = vals.length;
-    const color = getChColor(ch.chNumber);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = getChColor(ch.chNumber);
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
     const pxCount = Math.max(1, Math.floor(plotW));
     for (let px = 0; px < pxCount; px++) {
@@ -711,7 +819,6 @@ class FFTChart {
     }
     ctx.stroke();
 
-    // Peak marker dot
     if (fft.peakFreq > 0 && fft.nyquist > 0) {
       const peakX = padL + (fft.peakFreq / fft.nyquist) * plotW;
       const peakVal = Math.max(yMin, Math.min(yMax, isDb ? fft.peakDb : fft.peakMag));
@@ -727,47 +834,39 @@ class FFTChart {
 }
 
 function updateStatsPanel(ch, i0, i1) {
+  const m = computeWindowMeasurements(ch, i0, i1);
+  // 1. Amplitude stats row
   const row = document.querySelector(`#statsTbody tr[data-ch="${ch.chNumber}"]`);
-  if (!row) return;
-  const samples = ch.samples;
-  const scale = Number.isFinite(ch.scale) ? ch.scale : 1;
-  const offset = Number.isFinite(ch.offset) ? ch.offset : 0;
-  let sum = 0, sumSq = 0, n = 0, mn = Infinity, mx = -Infinity;
-  for (let i = i0; i < i1; i++) {
-    const raw = samples[i];
-    if (Number.isFinite(raw)) {
-      const v = raw * scale + offset;
-      if (v < mn) mn = v;
-      if (v > mx) mx = v;
-      sum += v;
-      sumSq += v * v;
-      n++;
+  if (row) {
+    const cells = ['s-min', 's-max', 's-p2p', 's-mean', 's-rms', 's-std'];
+    if (m) {
+      row.querySelector('.s-min').textContent = formatAxisNumber(m.min);
+      row.querySelector('.s-max').textContent = formatAxisNumber(m.max);
+      row.querySelector('.s-p2p').textContent = formatAxisNumber(m.p2p);
+      row.querySelector('.s-mean').textContent = formatAxisNumber(m.mean);
+      row.querySelector('.s-rms').textContent = formatAxisNumber(m.rms);
+      row.querySelector('.s-std').textContent = formatAxisNumber(m.std);
+      cells.forEach(c => row.querySelector('.' + c).classList.remove('s-empty'));
+    } else {
+      cells.forEach(c => {
+        const el = row.querySelector('.' + c);
+        el.textContent = '-';
+        el.classList.add('s-empty');
+      });
     }
   }
-  const minEl = row.querySelector('.s-min');
-  const maxEl = row.querySelector('.s-max');
-  const p2pEl = row.querySelector('.s-p2p');
-  const meanEl = row.querySelector('.s-mean');
-  const stdEl = row.querySelector('.s-std');
-  if (n > 0) {
-    const mean = sum / n;
-    const std = Math.sqrt(Math.max(0, sumSq / n - mean * mean));
-    const p2p = mx - mn;
-    minEl.textContent = formatAxisNumber(mn);
-    maxEl.textContent = formatAxisNumber(mx);
-    p2pEl.textContent = formatAxisNumber(p2p);
-    meanEl.textContent = formatAxisNumber(mean);
-    stdEl.textContent = formatAxisNumber(std);
-    [minEl, maxEl, p2pEl, meanEl, stdEl].forEach(el => el.classList.remove('s-empty'));
-  } else {
-    [minEl, maxEl, p2pEl, meanEl, stdEl].forEach(el => {
-      el.textContent = '-';
-      el.classList.add('s-empty');
-    });
+  // 2. Timing / AC auto-measurements row
+  const tRow = document.querySelector(`#timingTbody tr[data-ch="${ch.chNumber}"]`);
+  if (tRow) {
+    tRow.querySelector('.t-freq').textContent = (m && Number.isFinite(m.freq)) ? formatFreq(m.freq) : '-';
+    tRow.querySelector('.t-duty').textContent = (m && Number.isFinite(m.duty)) ? m.duty.toFixed(1) + '%' : '-';
+    tRow.querySelector('.t-rise').textContent = (m && Number.isFinite(m.riseTime)) ? formatTime(m.riseTime) : '-';
+    tRow.querySelector('.t-fall').textContent = (m && Number.isFinite(m.fallTime)) ? formatTime(m.fallTime) : '-';
   }
 }
 
 function formatTime(t) {
+  if (!Number.isFinite(t)) return '-';
   if (t === 0) return '0 s';
   const sign = t < 0 ? '-' : '';
   const a = Math.abs(t);

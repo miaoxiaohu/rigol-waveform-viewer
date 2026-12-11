@@ -1212,6 +1212,203 @@
     color: var(--muted);
   }
 
+  /* ============================================================
+     DARK OSCILLOSCOPE THEME & v2.1 FEATURE STYLES
+     ============================================================ */
+  [data-theme="dark"] {
+    --bg: #0b0e14;
+    --surface: #121722;
+    --line: #232b3a;
+    --line-soft: #1a2130;
+    --text: #e6edf3;
+    --muted: #94a3b8;
+    --subtle: #64748b;
+    --accent: #38bdf8;
+    --accent-soft: rgba(56, 189, 248, 0.12);
+    --accent-soft-2: rgba(56, 189, 248, 0.22);
+    --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.45);
+  }
+  [data-theme="dark"] .chart-container,
+  [data-theme="dark"] .fft-panel {
+    background: #0d1117;
+    border-color: #232b3a;
+  }
+  [data-theme="dark"] .crop-input,
+  [data-theme="dark"] .crop-select,
+  [data-theme="dark"] .setting-select,
+  [data-theme="dark"] .fft-select {
+    background: #0d1117;
+    color: var(--text);
+    border-color: var(--line);
+  }
+  [data-theme="dark"] .btn-secondary,
+  [data-theme="dark"] .crop-btn,
+  [data-theme="dark"] .zoom-btn,
+  [data-theme="dark"] .icon-btn,
+  [data-theme="dark"] .cursor-toggle {
+    background: #161c28;
+    color: var(--text);
+    border-color: var(--line);
+  }
+  [data-theme="dark"] .modal-card,
+  [data-theme="dark"] .loading-card,
+  [data-theme="dark"] .drop-overlay-box {
+    background: #121722;
+    border: 1px solid var(--line);
+  }
+  [data-theme="dark"] .stats-table th,
+  [data-theme="dark"] .cursor-table th {
+    color: var(--muted);
+    border-color: var(--line);
+  }
+  [data-theme="dark"] .stats-table td,
+  [data-theme="dark"] .cursor-table td {
+    border-color: var(--line-soft);
+  }
+  [data-theme="dark"] .toast {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #334155;
+  }
+
+  /* Drop-zone secondary demo button */
+  .drop-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .btn-demo {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .btn-demo:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  /* Search & Decode inline strip */
+  .action-bar {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .action-bar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .mini-input {
+    width: 78px;
+    padding: 3px 6px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  .mini-btn {
+    padding: 3px 8px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mini-btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .mini-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+  }
+
+  /* Auto measurements secondary row & markers list */
+  .stats-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 6px;
+  }
+  .stats-tab {
+    flex: 1;
+    padding: 4px 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+  }
+  .stats-tab.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .marker-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    max-height: 140px;
+    overflow-y: auto;
+  }
+  .marker-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    font-size: 11px;
+    cursor: pointer;
+  }
+  .marker-item:hover { border-color: #8b5cf6; }
+  .marker-time {
+    font-family: 'JetBrains Mono', monospace;
+    color: #8b5cf6;
+    font-size: 10px;
+  }
+  .marker-del {
+    border: 0;
+    background: transparent;
+    color: var(--subtle);
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .marker-del:hover { color: #ef4444; }
+
 </style>
 </head>
 <body>
@@ -1228,22 +1425,21 @@
     <div class="divider"></div>
     <div class="tool-group" id="viewToolbar" style="display:none">
       <button class="zoom-btn" id="btnFullZoom" title="恢复完整波形显示 (F)">全波形</button>
-      <button class="crop-btn" id="btnLockY" title="锁定 / 解锁各通道纵轴范围 (L)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        锁纵轴
-      </button>
+      <button class="crop-btn" id="btnLockY" title="锁定 / 解锁各通道纵轴范围 (L)">锁纵轴</button>
       <button class="crop-btn" id="btnOverlay" title="切换堆叠分图 / 单轴叠加模式 (O)">叠加</button>
+      <button class="crop-btn" id="btnNormalize" title="叠加模式下各通道归一化到 0–100% (N)" style="display:none">归一化</button>
       <button class="crop-btn" id="btnTimeMode" title="切换相对时间 / 绝对时间轴 (T)">相对时间</button>
       <button class="crop-btn" id="btnFft" title="显示 / 隐藏窗口 FFT 频谱 (S)">FFT</button>
       <button class="crop-btn" id="btnMath" title="新建数学运算通道 (M)">数学</button>
+      <button class="crop-btn" id="btnSearch" title="边沿 / 阈值毛刺搜索 (/)">搜索</button>
+      <button class="crop-btn" id="btnDecode" title="数字协议解码 UART / I2C / SPI (P)">解码</button>
+      <button class="crop-btn" id="btnMarker" title="在当前位置添加时间轴书签 (B)">标记</button>
       <button class="crop-btn" id="btnAppendFile" title="追加另一个文件的通道进行对比">+ 对比</button>
-      <button class="crop-btn" id="btnCropSave" title="剪切波形并导出为 .bin / .csv / .json / .png (Ctrl+S)">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>
-        导出
-      </button>
+      <button class="crop-btn" id="btnCropSave" title="剪切波形并导出为 .bin / .csv / .json / .png (Ctrl+S)">导出</button>
     </div>
     <span class="time-readout" id="timeReadout" style="display:none">-</span>
     <div class="divider"></div>
+    <button class="icon-btn" id="btnTheme" title="切换亮色 / 暗黑示波器主题 (D)">☀</button>
     <button class="icon-btn" id="btnToggleLeft" title="显示 / 隐藏左侧面板">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
     </button>
@@ -1251,10 +1447,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
     </button>
     <div class="divider"></div>
-    <button class="file-btn" id="btnOpen">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-      打开波形
-    </button>
+    <button class="file-btn" id="btnOpen">打开波形</button>
     <input type="file" id="fileInput" accept=".bin,.wfm,.isf,.csv,.tsv,.txt,.wav,.vcd,.raw,*/*" hidden>
     <input type="file" id="appendFileInput" accept=".bin,.wfm,.isf,.csv,.tsv,.txt,.wav,.vcd,.raw,*/*" hidden>
   </div>
@@ -1286,7 +1479,7 @@
           <dt>总时长</dt><dd id="acqDuration" class="placeholder">-</dd>
         </dl>
         <div class="setting-row" id="outlierRow">
-          <label for="outlierLimit" title="仅对 RIGOL .bin 生效：将超出该幅值的点置为 NaN；测高压信号时可调高或关闭">异常值过滤</label>
+          <label for="outlierLimit" title="仅对 RIGOL .bin 生效">异常值过滤</label>
           <select id="outlierLimit" class="setting-select">
             <option value="100" selected>±100 V</option>
             <option value="500">±500 V</option>
@@ -1298,43 +1491,37 @@
     </div>
 
     <div>
-      <div class="section-title">
-        操作与快捷键
-      </div>
+      <div class="section-title">操作与快捷键</div>
       <div class="card">
         <div class="hint-list">
           <div class="hint-row">
             <div class="hint-keys"><span class="kbd k-blue">左键拖拽</span></div>
-            <div class="hint-text">框选时间区间 → 设 T1/T2 光标</div>
+            <div class="hint-text">框选设 T1/T2 光标</div>
           </div>
           <div class="hint-row">
             <div class="hint-keys"><span class="kbd k-green">右键拖拽</span></div>
-            <div class="hint-text">框选矩形 → 放大到该区域</div>
+            <div class="hint-text">框选区域放大</div>
           </div>
           <div class="hint-row">
-            <div class="hint-keys"><span class="kbd">Shift</span><span class="kbd">左键</span><span class="kbd">中键</span></div>
-            <div class="hint-text">拖拽平移波形（全通道同步）</div>
+            <div class="hint-keys"><span class="kbd">Shift</span><span class="kbd">左键</span></div>
+            <div class="hint-text">平移波形（滚轮缩放）</div>
           </div>
           <div class="hint-row">
-            <div class="hint-keys"><span class="kbd">滚轮</span></div>
-            <div class="hint-text">以光标位置为中心缩放</div>
+            <div class="hint-keys"><span class="kbd k-violet">F</span><span class="kbd k-violet">C</span><span class="kbd k-violet">L</span><span class="kbd k-violet">D</span></div>
+            <div class="hint-text">全波形 / 光标 / 锁轴 / 暗黑</div>
           </div>
           <div class="hint-row">
-            <div class="hint-keys"><span class="kbd k-violet">F</span><span class="kbd k-violet">C</span><span class="kbd k-violet">L</span></div>
-            <div class="hint-text">全波形 / 光标 / 锁纵轴</div>
+            <div class="hint-keys"><span class="kbd k-orange">O</span><span class="kbd k-orange">N</span><span class="kbd k-orange">T</span><span class="kbd k-orange">S</span></div>
+            <div class="hint-text">叠加 / 归一化 / 时间 / FFT</div>
           </div>
           <div class="hint-row">
-            <div class="hint-keys"><span class="kbd k-orange">O</span><span class="kbd k-orange">T</span><span class="kbd k-orange">S</span><span class="kbd k-orange">M</span></div>
-            <div class="hint-text">叠加 / 时间轴 / FFT / 数学</div>
-          </div>
-          <div class="hint-row">
-            <div class="hint-keys"><span class="kbd">Ctrl</span><span class="kbd">S</span></div>
-            <div class="hint-text">剪切导出 .bin / .csv / .json / .png</div>
+            <div class="hint-keys"><span class="kbd">M</span><span class="kbd">/</span><span class="kbd">P</span><span class="kbd">B</span></div>
+            <div class="hint-text">数学 / 搜索 / 解码 / 书签</div>
           </div>
         </div>
         <div class="hint-sep"></div>
         <div class="hint-note">
-          点击底部图例开关通道，点齿轮可设探头倍率 / 偏移 / 单位；拖入第二个文件可选择替换或追加对比。
+          点底部图例齿轮 ⚙ 配探头倍率/偏移/单位；拖入第二个文件可替换或追加对比。
         </div>
       </div>
     </div>
@@ -1347,7 +1534,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
         </div>
         <h2>将波形文件拖到此处</h2>
-        <p>单文件、零依赖、完全本地解析。支持多品牌示波器二进制、通用表格、音频传感器与数字逻辑波形。</p>
+        <p>单文件、零依赖、纯本地解析（大文件后台 Worker 加速）。支持多品牌示波器、通用表格、音频传感器与数字逻辑。</p>
         <div class="format-pills">
           <span class="format-pill">RIGOL .bin/.wfm</span>
           <span class="format-pill">Keysight .bin</span>
@@ -1358,14 +1545,61 @@
           <span class="format-pill">VCD Logic</span>
           <span class="format-pill">Raw Binary</span>
         </div>
-        <button class="file-btn" id="btnOpen2">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg>
-          选择波形文件
-        </button>
+        <div class="drop-actions">
+          <button class="file-btn" id="btnOpen2">选择波形文件</button>
+          <button class="btn-demo" id="btnLoadDemo">⚡ 加载演示波形</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Inline Event Search Bar -->
+    <div class="action-bar" id="searchBar">
+      <div class="action-bar-group">
+        <strong>搜索</strong>
+        <select id="searchChSelect" class="fft-select"></select>
+        <select id="searchModeSelect" class="fft-select">
+          <option value="rising">上升沿</option>
+          <option value="falling">下降沿</option>
+          <option value="above">高于阈值 (过冲)</option>
+          <option value="below">低于阈值 (跌落)</option>
+        </select>
+        <label style="color:var(--muted)">阈值</label>
+        <input type="number" id="searchThreshold" class="mini-input" step="any">
+        <button type="button" class="mini-btn primary" id="btnRunSearch">查找</button>
+      </div>
+      <div class="action-bar-group">
+        <span class="mini-badge" id="searchCount">0 处</span>
+        <button type="button" class="mini-btn" id="btnSearchPrev">◀ 上一处</button>
+        <button type="button" class="mini-btn" id="btnSearchNext">下一处 ▶</button>
+        <button type="button" class="mini-btn" id="btnSearchClear">清除</button>
+      </div>
+    </div>
+
+    <!-- Inline Protocol Decode Bar -->
+    <div class="action-bar" id="decodeBar">
+      <div class="action-bar-group">
+        <strong>协议解码</strong>
+        <select id="decodeProto" class="fft-select">
+          <option value="uart">UART</option>
+          <option value="i2c">I2C</option>
+          <option value="spi">SPI</option>
+        </select>
+        <select id="decodeCh1" class="fft-select" title="TX / SCL / SCLK"></select>
+        <select id="decodeCh2" class="fft-select" style="display:none" title="SDA / MOSI"></select>
+        <span id="decodeBaudWrap" style="display:inline-flex;align-items:center;gap:4px">
+          <label style="color:var(--muted)">波特率</label>
+          <input type="number" id="decodeBaud" class="mini-input" value="115200">
+        </span>
+        <button type="button" class="mini-btn primary" id="btnRunDecode">解码</button>
+      </div>
+      <div class="action-bar-group">
+        <span class="mini-badge" id="decodeSummary">未解码</span>
+        <button type="button" class="mini-btn" id="btnDecodeClear">清除</button>
       </div>
     </div>
 
     <div id="chartsContainer" style="display:none"></div>
+
     <div class="fft-panel" id="fftPanel" style="display:none">
       <div class="fft-header">
         <div class="fft-header-left">
@@ -1396,30 +1630,37 @@
   <aside class="right-aside" id="statsAside">
     <div>
       <div class="section-title">
-        统计
+        自动测量
         <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;color:var(--subtle);font-size:10px">可见窗口</span>
       </div>
       <div class="card stats-card">
+        <div class="stats-tabs">
+          <button type="button" class="stats-tab active" id="tabAmpStats">幅值 / RMS</button>
+          <button type="button" class="stats-tab" id="tabTimingStats">频率 / 边沿</button>
+        </div>
         <table class="stats-table" id="statsTable">
           <thead>
             <tr>
-              <th>通道</th>
-              <th>最小</th>
-              <th>最大</th>
-              <th>峰峰</th>
-              <th>均值</th>
-              <th>σ</th>
+              <th>通道</th><th>最小</th><th>最大</th><th>峰峰</th><th>均值</th><th>RMS</th><th>σ</th>
             </tr>
           </thead>
           <tbody id="statsTbody"></tbody>
+        </table>
+        <table class="stats-table" id="timingTable" style="display:none">
+          <thead>
+            <tr>
+              <th>通道</th><th>频率</th><th>占空比</th><th>上升沿</th><th>下降沿</th>
+            </tr>
+          </thead>
+          <tbody id="timingTbody"></tbody>
         </table>
       </div>
     </div>
 
     <div>
       <div class="section-title">
-        测量
-        <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;color:var(--subtle);font-size:10px">T1 / T2 光标</span>
+        游标测量
+        <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;color:var(--subtle);font-size:10px">T1 / T2</span>
       </div>
       <div class="card stats-card">
         <button class="cursor-toggle" id="btnToggleCursors">启用光标</button>
@@ -1428,7 +1669,7 @@
             <dt>T1</dt><dd id="curT1" class="cur-dim">-</dd>
             <dt>T2</dt><dd id="curT2" class="cur-dim">-</dd>
             <dt>ΔT</dt><dd id="curDt" class="cur-delta">-</dd>
-            <dt title="两游标时间差换算：1 / ΔT">频率</dt><dd id="curFreq" class="cur-delta">-</dd>
+            <dt>频率</dt><dd id="curFreq" class="cur-delta">-</dd>
           </dl>
           <table class="cursor-table">
             <thead>
@@ -1437,6 +1678,13 @@
             <tbody id="cursorTbody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <div id="markersSection" style="display:none">
+      <div class="section-title">时间轴书签</div>
+      <div class="card stats-card">
+        <div class="marker-list" id="markerList"></div>
       </div>
     </div>
   </aside>
@@ -1484,7 +1732,7 @@
           </button>
           <button type="button" class="crop-preset-btn" id="cropFmtJson">
             JSON 数据 (.json)
-            <span class="crop-preset-sub">含元信息与采样数组</span>
+            <span class="crop-preset-sub">含元信息、书签与采样数组</span>
           </button>
           <button type="button" class="crop-preset-btn" id="cropFmtPng">
             视图截图 (.png)
@@ -1505,7 +1753,6 @@
             <span class="crop-preset-sub" id="cropPresetViewSub">-</span>
           </button>
         </div>
-
         <div class="crop-range-grid" style="margin-top:10px">
           <div>
             <div class="crop-field-label">起始采样点</div>
@@ -1518,7 +1765,6 @@
             <div class="crop-sub-hint" id="cropEndTime">t = 0</div>
           </div>
         </div>
-
         <div style="margin-top:10px">
           <div class="crop-field-label">
             <span>包含通道</span>
@@ -1539,19 +1785,16 @@
         <div class="crop-summary-item"><span>通道数</span><span id="cropSumChannels">-</span></div>
         <div class="crop-summary-item"><span>预计大小</span><span id="cropSumSize">-</span></div>
       </div>
-
       <div class="crop-error" id="cropError"></div>
     </div>
     <div class="modal-footer">
       <button type="button" class="btn-secondary" id="btnCropCancel">取消</button>
-      <button type="button" class="file-btn" id="btnCropConfirm">
-        <span id="btnCropConfirmText">另存为 .csv</span>
-      </button>
+      <button type="button" class="file-btn" id="btnCropConfirm"><span id="btnCropConfirmText">另存为 .csv</span></button>
     </div>
   </div>
 </div>
 
-<!-- Channel Settings Modal (Probe scale / offset / unit / name) -->
+<!-- Channel Settings Modal -->
 <div class="modal-backdrop" id="chCfgModal" style="display:none">
   <div class="modal-card" role="dialog" aria-modal="true">
     <div class="modal-header">
@@ -1560,18 +1803,12 @@
     </div>
     <div class="modal-body">
       <div class="form-grid-2">
-        <div>
-          <div class="crop-field-label">通道名称</div>
-          <input type="text" class="crop-input" id="chCfgName">
-        </div>
-        <div>
-          <div class="crop-field-label">单位</div>
-          <input type="text" class="crop-input" id="chCfgUnit" placeholder="V / A / mV / W / logic">
-        </div>
+        <div><div class="crop-field-label">通道名称</div><input type="text" class="crop-input" id="chCfgName"></div>
+        <div><div class="crop-field-label">单位</div><input type="text" class="crop-input" id="chCfgUnit" placeholder="V / A / mV / W / logic"></div>
       </div>
       <div class="form-grid-2">
         <div>
-          <div class="crop-field-label">倍率 / 探头缩放 (Scale)</div>
+          <div class="crop-field-label">倍率 / 探头缩放</div>
           <input type="number" class="crop-input" id="chCfgScale" step="any" value="1">
           <div class="probe-presets">
             <button type="button" class="probe-chip" data-scale="0.1">×0.1</button>
@@ -1581,14 +1818,14 @@
           </div>
         </div>
         <div>
-          <div class="crop-field-label">垂直偏移 (Offset)</div>
+          <div class="crop-field-label">垂直偏移</div>
           <input type="number" class="crop-input" id="chCfgOffset" step="any" value="0">
           <div class="crop-sub-hint">显示值 = 原始值 × 倍率 + 偏移</div>
         </div>
       </div>
     </div>
     <div class="modal-footer">
-      <button type="button" class="btn-secondary" id="btnChCfgReset">重置为原始值</button>
+      <button type="button" class="btn-secondary" id="btnChCfgReset">重置</button>
       <button type="button" class="file-btn" id="btnChCfgSave">应用</button>
     </div>
   </div>
@@ -1615,24 +1852,12 @@
         </select>
       </div>
       <div class="form-grid-2">
-        <div>
-          <div class="crop-field-label">通道 A</div>
-          <select id="mathChA" class="crop-select"></select>
-        </div>
-        <div id="mathChBWrap">
-          <div class="crop-field-label">通道 B</div>
-          <select id="mathChB" class="crop-select"></select>
-        </div>
+        <div><div class="crop-field-label">通道 A</div><select id="mathChA" class="crop-select"></select></div>
+        <div id="mathChBWrap"><div class="crop-field-label">通道 B</div><select id="mathChB" class="crop-select"></select></div>
       </div>
       <div class="form-grid-2">
-        <div>
-          <div class="crop-field-label">新通道名称（留空自动生成）</div>
-          <input type="text" class="crop-input" id="mathName" placeholder="例如 Power">
-        </div>
-        <div>
-          <div class="crop-field-label">单位（留空自动推导）</div>
-          <input type="text" class="crop-input" id="mathUnit" placeholder="例如 W">
-        </div>
+        <div><div class="crop-field-label">新通道名称（可选）</div><input type="text" class="crop-input" id="mathName" placeholder="例如 Power"></div>
+        <div><div class="crop-field-label">单位（留空自动推导）</div><input type="text" class="crop-input" id="mathUnit" placeholder="例如 W"></div>
       </div>
     </div>
     <div class="modal-footer">
@@ -1655,58 +1880,24 @@
         <div>
           <div class="crop-field-label">数据类型</div>
           <select id="rawDtype" class="crop-select">
-            <option value="float32" selected>float32</option>
-            <option value="float64">float64</option>
-            <option value="int16">int16</option>
-            <option value="uint16">uint16</option>
-            <option value="int8">int8</option>
-            <option value="uint8">uint8</option>
-            <option value="int32">int32</option>
-            <option value="uint32">uint32</option>
+            <option value="float32" selected>float32</option><option value="float64">float64</option>
+            <option value="int16">int16</option><option value="uint16">uint16</option>
+            <option value="int8">int8</option><option value="uint8">uint8</option>
+            <option value="int32">int32</option><option value="uint32">uint32</option>
           </select>
         </div>
-        <div>
-          <div class="crop-field-label">字节序</div>
-          <select id="rawEndian" class="crop-select">
-            <option value="le" selected>小端 (LE)</option>
-            <option value="be">大端 (BE)</option>
-          </select>
-        </div>
-        <div>
-          <div class="crop-field-label">通道排布</div>
-          <select id="rawLayout" class="crop-select">
-            <option value="interleaved" selected>交错 (Interleaved)</option>
-            <option value="planar">分段 (Planar)</option>
-          </select>
-        </div>
+        <div><div class="crop-field-label">字节序</div><select id="rawEndian" class="crop-select"><option value="le" selected>小端 (LE)</option><option value="be">大端 (BE)</option></select></div>
+        <div><div class="crop-field-label">通道排布</div><select id="rawLayout" class="crop-select"><option value="interleaved" selected>交错</option><option value="planar">分段</option></select></div>
       </div>
       <div class="form-grid-3">
-        <div>
-          <div class="crop-field-label">通道数</div>
-          <input type="number" class="crop-input" id="rawChannels" value="1" min="1" max="32">
-        </div>
-        <div>
-          <div class="crop-field-label">采样率 (Sa/s)</div>
-          <input type="number" class="crop-input" id="rawSampleRate" value="1000000" step="any">
-        </div>
-        <div>
-          <div class="crop-field-label">跳过文件头 (Bytes)</div>
-          <input type="number" class="crop-input" id="rawHeaderBytes" value="0" min="0">
-        </div>
+        <div><div class="crop-field-label">通道数</div><input type="number" class="crop-input" id="rawChannels" value="1" min="1" max="32"></div>
+        <div><div class="crop-field-label">采样率 (Sa/s)</div><input type="number" class="crop-input" id="rawSampleRate" value="1000000" step="any"></div>
+        <div><div class="crop-field-label">跳过头部 (Bytes)</div><input type="number" class="crop-input" id="rawHeaderBytes" value="0" min="0"></div>
       </div>
       <div class="form-grid-3">
-        <div>
-          <div class="crop-field-label">缩放系数</div>
-          <input type="number" class="crop-input" id="rawScale" value="1" step="any">
-        </div>
-        <div>
-          <div class="crop-field-label">偏移量</div>
-          <input type="number" class="crop-input" id="rawOffset" value="0" step="any">
-        </div>
-        <div>
-          <div class="crop-field-label">单位</div>
-          <input type="text" class="crop-input" id="rawUnit" value="V">
-        </div>
+        <div><div class="crop-field-label">缩放系数</div><input type="number" class="crop-input" id="rawScale" value="1" step="any"></div>
+        <div><div class="crop-field-label">偏移量</div><input type="number" class="crop-input" id="rawOffset" value="0" step="any"></div>
+        <div><div class="crop-field-label">单位</div><input type="text" class="crop-input" id="rawUnit" value="V"></div>
       </div>
     </div>
     <div class="modal-footer">
@@ -2863,16 +3054,15 @@ function parseTektronixWfm(buffer) {
 
 // ---- MODULE: src/parsers/csv.js ----
 // ============================================================
-// UNIVERSAL CSV / TSV / TXT WAVEFORM PARSER
-// Handles exports from RIGOL, Keysight, Tektronix, Siglent, Saleae,
-// Excel, Python/NumPy, MATLAB, etc.
+// UNIVERSAL STREAMING CSV / TSV / TXT WAVEFORM PARSER
+// Decodes in 1 MB chunks with growable Float32Array buffers to avoid
+// text.split() memory spikes on 100 MB+ oscilloscope CSV captures.
 // ============================================================
 
 function isCsvText(buffer, filename) {
   if (filename && /\.(csv|tsv|txt)$/i.test(filename)) return true;
   if (!buffer || buffer.byteLength < 8) return false;
   const u8 = new Uint8Array(buffer, 0, Math.min(512, buffer.byteLength));
-  // Reject binary files containing null bytes or excessive non-printable bytes
   let nonPrintable = 0;
   for (let i = 0; i < u8.length; i++) {
     const c = u8[i];
@@ -2881,9 +3071,7 @@ function isCsvText(buffer, filename) {
   }
   if (nonPrintable > u8.length * 0.05) return false;
   const sample = decodeTextBuffer(buffer.slice(0, Math.min(1024, buffer.byteLength)));
-  // Exclude VCD files
   if (sample.includes('$timescale') || sample.includes('$var')) return false;
-  // Must have at least 2 lines with delimiter-separated numbers
   const lines = sample.split(/\r?\n/).filter(l => l.trim().length > 0);
   return lines.length >= 2 && /[,;\t]/.test(sample);
 }
@@ -2893,49 +3081,36 @@ function detectTimeUnitFactor(headerText) {
   if (/\bns\b|nanosec|\(ns\)|\[ns\]|_ns\b/.test(s)) return 1e-9;
   if (/\b(us|µs|μs)\b|microsec|\((us|µs|μs)\)|\[(us|µs|μs)\]|_us\b/.test(s)) return 1e-6;
   if (/\bms\b|millisec|\(ms\)|\[ms\]|_ms\b/.test(s)) return 1e-3;
-  return 1.0; // seconds
+  return 1.0;
 }
 
 function extractNameAndUnit(rawHeader, fallbackName) {
   const h = (rawHeader || '').trim().replace(/^["']|["']$/g, '');
   if (!h) return { name: fallbackName, unit: 'V' };
   const m = h.match(/^(.+?)\s*[\(\[]([^)\]]{1,12})[\)\]]\s*$/);
-  if (m) {
-    return { name: m[1].trim() || fallbackName, unit: m[2].trim() || 'V' };
-  }
+  if (m) return { name: m[1].trim() || fallbackName, unit: m[2].trim() || 'V' };
   const uMatch = h.match(/^(.+?)_(V|mV|A|mA|W|Hz|dB|C)$/i);
-  if (uMatch) {
-    return { name: uMatch[1].trim() || fallbackName, unit: uMatch[2] };
-  }
+  if (uMatch) return { name: uMatch[1].trim() || fallbackName, unit: uMatch[2] };
   return { name: h, unit: 'V' };
 }
 
 function parseCsvWaveform(buffer, options = {}) {
-  const text = decodeTextBuffer(buffer);
-  const rawLines = text.split(/\r?\n/);
+  const u8 = new Uint8Array(buffer);
+  let byteOffset = (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) ? 3 : 0;
 
-  // Extract optional RIGOL/Tek/Keysight metadata from top comment/key-value lines
-  let metaSampleInterval = 0;
-  let metaModel = null;
-  let delimiter = null;
-
-  // Find first numeric data line and preceding header line
   const splitLine = (line, delim) => {
     if (delim === 'ws') return line.trim().split(/\s+/);
     return line.split(delim).map(s => s.trim().replace(/^["']|["']$/g, ''));
   };
-
   const detectDelimiter = (line) => {
     if (line.includes('\t')) return '\t';
     if (line.includes(',')) return ',';
     if (line.includes(';')) return ';';
     return 'ws';
   };
-
   const isNumericRow = (parts) => {
     if (parts.length < 1) return false;
-    let numCount = 0;
-    let nonEmpty = 0;
+    let numCount = 0, nonEmpty = 0;
     for (const p of parts) {
       if (p === '') continue;
       nonEmpty++;
@@ -2944,60 +3119,53 @@ function parseCsvWaveform(buffer, options = {}) {
     return nonEmpty >= 1 && numCount >= Math.max(1, Math.ceil(nonEmpty * 0.7));
   };
 
-  let dataStartLine = -1;
-  let headerParts = null;
+  // Pass 1: inspect first 32 KB to detect header, delimiter, columns & metadata
+  const probeBytes = u8.subarray(byteOffset, Math.min(u8.length, byteOffset + 32768));
+  const probeText = decodeTextBuffer(probeBytes.buffer.slice(probeBytes.byteOffset, probeBytes.byteOffset + probeBytes.byteLength));
+  const probeLines = probeText.split(/\r?\n/);
 
-  for (let i = 0; i < Math.min(rawLines.length, 200); i++) {
-    const line = rawLines[i].trim();
+  let metaSampleInterval = 0;
+  let metaModel = null;
+  let delimiter = null;
+  let headerParts = null;
+  let dataStartLine = -1;
+
+  for (let i = 0; i < Math.min(probeLines.length, 200); i++) {
+    const line = probeLines[i].trim();
     if (!line || line.startsWith('#') || line.startsWith('//')) {
       const rateM = line.match(/sample\s*rate[^0-9]*([0-9.eE+-]+)/i);
-      if (rateM) {
-        const r = parseFloat(rateM[1]);
-        if (r > 0) metaSampleInterval = 1 / r;
-      }
+      if (rateM) { const r = parseFloat(rateM[1]); if (r > 0) metaSampleInterval = 1 / r; }
       const incM = line.match(/(increment|x_?incr|dt|interval)[^0-9]*([0-9.eE+-]+)/i);
-      if (incM) {
-        const dt = parseFloat(incM[2]);
-        if (dt > 0) metaSampleInterval = dt;
-      }
+      if (incM) { const dt = parseFloat(incM[2]); if (dt > 0) metaSampleInterval = dt; }
       continue;
     }
-
     const candDelim = delimiter || detectDelimiter(line);
     const parts = splitLine(line, candDelim);
 
-    // RIGOL CSV special second header row: "X,CH1,CH2,Start,Increment" followed by "Second,Volt,Volt,-0.001,1e-6"
-    if (parts.length >= 2 && /increment/i.test(line) && i + 1 < rawLines.length) {
-      const nextParts = splitLine(rawLines[i + 1].trim(), candDelim);
+    if (parts.length >= 2 && /increment/i.test(line) && i + 1 < probeLines.length) {
+      const nextParts = splitLine(probeLines[i + 1].trim(), candDelim);
       const incIdx = parts.findIndex(p => /^increment$/i.test(p));
       if (incIdx >= 0 && nextParts[incIdx]) {
         const dt = parseFloat(nextParts[incIdx]);
         if (Number.isFinite(dt) && dt > 0) metaSampleInterval = dt;
       }
     }
-
-    if (parts.length >= 2 && /^model/i.test(parts[0]) && parts[1]) {
-      metaModel = parts[1];
-    }
+    if (parts.length >= 2 && /^model/i.test(parts[0]) && parts[1]) metaModel = parts[1];
 
     if (isNumericRow(parts)) {
       delimiter = candDelim;
       dataStartLine = i;
       break;
-    } else {
-      // Candidate header line (prefer the last non-empty non-unit line before data)
-      if (parts.length >= 1 && !/^(second|volt|amp|s|v|a|ms|us|ns)$/i.test(parts[0])) {
-        headerParts = parts;
-      }
+    } else if (parts.length >= 1 && !/^(second|volt|amp|s|v|a|ms|us|ns)$/i.test(parts[0])) {
+      headerParts = parts;
     }
   }
 
   if (dataStartLine < 0) throw new Error('CSV/TSV 文件中未找到数值数据行');
 
-  const firstParts = splitLine(rawLines[dataStartLine].trim(), delimiter);
+  const firstParts = splitLine(probeLines[dataStartLine].trim(), delimiter);
   const nCols = firstParts.length;
 
-  // Decide if column 0 is a time / X axis
   let hasTimeCol = false;
   let timeFactor = 1.0;
   if (nCols >= 2) {
@@ -3006,18 +3174,13 @@ function parseCsvWaveform(buffer, options = {}) {
       hasTimeCol = true;
       timeFactor = detectTimeUnitFactor(h0);
     } else {
-      // Check if column 0 is strictly monotonic over the first few rows
-      let mono = true;
-      let prev = parseFloat(firstParts[0]);
-      let checked = 0;
-      for (let i = dataStartLine + 1; i < Math.min(rawLines.length, dataStartLine + 12); i++) {
-        const l = rawLines[i].trim();
+      let mono = true, prev = parseFloat(firstParts[0]), checked = 0;
+      for (let i = dataStartLine + 1; i < Math.min(probeLines.length, dataStartLine + 12); i++) {
+        const l = probeLines[i].trim();
         if (!l) continue;
-        const p = splitLine(l, delimiter);
-        const v = parseFloat(p[0]);
+        const v = parseFloat(splitLine(l, delimiter)[0]);
         if (!Number.isFinite(v) || v <= prev) { mono = false; break; }
-        prev = v;
-        checked++;
+        prev = v; checked++;
       }
       if (mono && checked >= 3) hasTimeCol = true;
     }
@@ -3025,26 +3188,36 @@ function parseCsvWaveform(buffer, options = {}) {
 
   const chColIndices = [];
   for (let c = hasTimeCol ? 1 : 0; c < nCols; c++) {
-    // Skip trailing empty/metadata columns (e.g. RIGOL CSV's Start/Increment columns that are empty on data rows)
     if (firstParts[c] === '' || firstParts[c] === undefined) continue;
     if (headerParts && headerParts[c] && /^(start|increment)$/i.test(headerParts[c])) continue;
     chColIndices.push(c);
   }
   if (chColIndices.length === 0) throw new Error('CSV/TSV 文件中未找到有效的波形数据列');
 
-  // Pre-count approximate valid rows
-  const estRows = Math.max(16, rawLines.length - dataStartLine);
-  const buffers = chColIndices.map(() => new Float32Array(estRows));
+  // Pass 2: streaming chunked UTF-8 decode + growable Float32Array
+  let capacity = Math.max(1024, Math.min(2000000, Math.ceil(buffer.byteLength / Math.max(12, nCols * 7))));
+  let buffers = chColIndices.map(() => new Float32Array(capacity));
   let rowCount = 0;
-  let tFirst = NaN;
-  let tSecond = NaN;
-  let tLast = NaN;
+  let lineIndex = 0;
+  let tFirst = NaN, tSecond = NaN, tLast = NaN;
 
-  for (let i = dataStartLine; i < rawLines.length; i++) {
-    const line = rawLines[i].trim();
-    if (!line || line.startsWith('#')) continue;
+  const ensureCapacity = () => {
+    if (rowCount < capacity) return;
+    capacity = Math.floor(capacity * 1.6) + 1024;
+    buffers = buffers.map(old => {
+      const next = new Float32Array(capacity);
+      next.set(old);
+      return next;
+    });
+  };
+
+  const processLine = (rawLine) => {
+    const idx = lineIndex++;
+    if (idx < dataStartLine) return;
+    const line = rawLine.trim();
+    if (!line || line.startsWith('#')) return;
     const parts = splitLine(line, delimiter);
-    if (parts.length < chColIndices[0] + 1) continue;
+    if (parts.length < chColIndices[0] + 1) return;
 
     if (hasTimeCol) {
       const tv = parseFloat(parts[0]);
@@ -3056,6 +3229,7 @@ function parseCsvWaveform(buffer, options = {}) {
       }
     }
 
+    ensureCapacity();
     let anyValid = false;
     for (let k = 0; k < chColIndices.length; k++) {
       const rawStr = parts[chColIndices[k]];
@@ -3064,7 +3238,29 @@ function parseCsvWaveform(buffer, options = {}) {
       if (Number.isFinite(val)) anyValid = true;
     }
     if (anyValid) rowCount++;
+  };
+
+  const CHUNK_SIZE = 1024 * 1024; // 1 MB chunks
+  const decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: false }) : null;
+  let carry = '';
+
+  for (let pos = byteOffset; pos < u8.length; pos += CHUNK_SIZE) {
+    const end = Math.min(u8.length, pos + CHUNK_SIZE);
+    const slice = u8.subarray(pos, end);
+    const chunkStr = decoder
+      ? decoder.decode(slice, { stream: end < u8.length })
+      : String.fromCharCode.apply(null, slice);
+    const combined = carry + chunkStr;
+    let start = 0;
+    for (let p = 0; p < combined.length; p++) {
+      if (combined.charCodeAt(p) === 10) {
+        processLine(combined.slice(start, p));
+        start = p + 1;
+      }
+    }
+    carry = combined.slice(start);
   }
+  if (carry.length > 0) processLine(carry);
 
   if (rowCount < 2) throw new Error('CSV/TSV 有效采样点数不足（至少需要 2 点）');
 
@@ -3872,6 +4068,127 @@ function computeWindowFFT(samples, startIdx, endIdx, sampleRate, options = {}) {
   };
 }
 
+// ---- MODULE: src/core/measure.js ----
+// ============================================================
+// AUTOMATIC WAVEFORM PARAMETER MEASUREMENTS
+// Computes window-scoped Min, Max, Vpp, Mean, RMS, Std,
+// Frequency, Period, Duty Cycle, Rise Time (10-90%), Fall Time (90-10%).
+// ============================================================
+
+function computeWindowMeasurements(ch, i0, i1) {
+  const samples = ch.samples;
+  const start = Math.max(0, i0);
+  const end = Math.min(samples.length, i1);
+  const scale = Number.isFinite(ch.scale) ? ch.scale : 1;
+  const offset = Number.isFinite(ch.offset) ? ch.offset : 0;
+  const dt = ch.sampleInterval || 1;
+
+  let sum = 0, sumSq = 0, n = 0, mn = Infinity, mx = -Infinity;
+  for (let i = start; i < end; i++) {
+    const raw = samples[i];
+    if (!Number.isFinite(raw)) continue;
+    const v = raw * scale + offset;
+    if (v < mn) mn = v;
+    if (v > mx) mx = v;
+    sum += v;
+    sumSq += v * v;
+    n++;
+  }
+
+  if (n === 0) return null;
+
+  const mean = sum / n;
+  const rms = Math.sqrt(sumSq / n);
+  const std = Math.sqrt(Math.max(0, sumSq / n - mean * mean));
+  const p2p = mx - mn;
+
+  let freq = NaN, period = NaN, duty = NaN, riseTime = NaN, fallTime = NaN;
+
+  if (n >= 8 && p2p > 1e-9) {
+    const mid = (mn + mx) * 0.5;
+    const hyst = p2p * 0.08;
+    const hiThr = mid + hyst;
+    const loThr = mid - hyst;
+    const v10 = mn + p2p * 0.1;
+    const v90 = mn + p2p * 0.9;
+
+    // Limit edge scan stride on multi-million-point views so stats stay instant
+    const span = end - start;
+    const step = span > 200000 ? Math.floor(span / 200000) : 1;
+
+    let state = 0; // -1 = low, +1 = high
+    let risingEdges = [];
+    let highCount = 0;
+    let totalCount = 0;
+
+    for (let i = start; i < end; i += step) {
+      const raw = samples[i];
+      if (!Number.isFinite(raw)) continue;
+      const v = raw * scale + offset;
+      totalCount++;
+      if (v >= mid) highCount++;
+
+      if (state <= 0 && v >= hiThr) {
+        if (state === -1) risingEdges.push(i);
+        state = 1;
+      } else if (state >= 0 && v <= loThr) {
+        state = -1;
+      }
+    }
+
+    if (totalCount > 0) {
+      duty = (highCount / totalCount) * 100;
+    }
+
+    if (risingEdges.length >= 2) {
+      const totalSpanIdx = risingEdges[risingEdges.length - 1] - risingEdges[0];
+      const avgPeriodIdx = totalSpanIdx / (risingEdges.length - 1);
+      if (avgPeriodIdx > 0) {
+        period = avgPeriodIdx * dt;
+        freq = 1.0 / period;
+      }
+    }
+
+    // Measure 10%->90% rise time & 90%->10% fall time (scan up to 50k points for precision)
+    const edgeScanEnd = Math.min(end, start + 50000);
+    let riseStart = -1;
+    let fallStart = -1;
+    let riseSum = 0, riseN = 0;
+    let fallSum = 0, fallN = 0;
+
+    for (let i = start; i < edgeScanEnd; i++) {
+      const raw = samples[i];
+      if (!Number.isFinite(raw)) continue;
+      const v = raw * scale + offset;
+
+      if (v <= v10) {
+        riseStart = i;
+        if (fallStart >= 0 && i > fallStart) {
+          fallSum += (i - fallStart) * dt;
+          fallN++;
+          fallStart = -1;
+        }
+      } else if (v >= v90) {
+        fallStart = i;
+        if (riseStart >= 0 && i > riseStart) {
+          riseSum += (i - riseStart) * dt;
+          riseN++;
+          riseStart = -1;
+        }
+      }
+      if (riseN >= 16 && fallN >= 16) break;
+    }
+
+    if (riseN > 0) riseTime = riseSum / riseN;
+    if (fallN > 0) fallTime = fallSum / fallN;
+  }
+
+  return {
+    n, min: mn, max: mx, p2p, mean, rms, std,
+    freq, period, duty, riseTime, fallTime,
+  };
+}
+
 // ---- MODULE: src/core/math.js ----
 // ============================================================
 // VIRTUAL MATH CHANNELS (A-B, A+B, A*B, A/B, dA/dt, ∫A dt, Smooth)
@@ -3980,6 +4297,464 @@ function createMathChannel(wf, config) {
     enabled: true,
     isMath: true,
   };
+}
+
+// ---- MODULE: src/core/search.js ----
+// ============================================================
+// EVENT / EDGE / GLITCH SEARCH ENGINE
+// Finds rising edges, falling edges, or threshold excursions
+// across millions of samples with hysteresis & dead-time debounce.
+// ============================================================
+
+function searchWaveformEvents(ch, options = {}) {
+  if (!ch || !ch.samples || ch.samples.length < 2) return [];
+  const mode = options.mode || 'rising'; // 'rising' | 'falling' | 'above' | 'below'
+  const threshold = Number.isFinite(options.threshold) ? options.threshold : ((ch.min + ch.max) * 0.5);
+  const maxResults = options.maxResults || 2000;
+  const scale = Number.isFinite(ch.scale) ? ch.scale : 1;
+  const offset = Number.isFinite(ch.offset) ? ch.offset : 0;
+
+  const spanY = Math.abs((ch.max - ch.min) * scale) || 1;
+  const hyst = Number.isFinite(options.hysteresis) ? options.hysteresis : spanY * 0.03;
+  const samples = ch.samples;
+  const n = samples.length;
+  const matches = [];
+
+  if (mode === 'rising' || mode === 'falling') {
+    const hi = threshold + hyst * 0.5;
+    const lo = threshold - hyst * 0.5;
+    let armed = false;
+    for (let i = 0; i < n; i++) {
+      const raw = samples[i];
+      if (!Number.isFinite(raw)) continue;
+      const v = raw * scale + offset;
+      if (mode === 'rising') {
+        if (!armed && v <= lo) armed = true;
+        else if (armed && v >= hi) {
+          matches.push(i);
+          armed = false;
+          if (matches.length >= maxResults) break;
+        }
+      } else {
+        if (!armed && v >= hi) armed = true;
+        else if (armed && v <= lo) {
+          matches.push(i);
+          armed = false;
+          if (matches.length >= maxResults) break;
+        }
+      }
+    }
+  } else if (mode === 'above' || mode === 'below') {
+    let inside = false;
+    for (let i = 0; i < n; i++) {
+      const raw = samples[i];
+      if (!Number.isFinite(raw)) continue;
+      const v = raw * scale + offset;
+      const hit = mode === 'above' ? (v > threshold) : (v < threshold);
+      if (hit && !inside) {
+        matches.push(i);
+        inside = true;
+        if (matches.length >= maxResults) break;
+      } else if (!hit) {
+        inside = false;
+      }
+    }
+  }
+
+  return matches;
+}
+
+// ---- MODULE: src/core/decode.js ----
+// ============================================================
+// DIGITAL PROTOCOL DECODER (UART / I2C / SPI)
+// Works on both digital (VCD) and analog oscilloscope channels
+// via configurable logic threshold binarization.
+// ============================================================
+
+function formatDecodedByte(val) {
+  const hex = '0x' + val.toString(16).toUpperCase().padStart(2, '0');
+  if (val >= 0x20 && val <= 0x7E) {
+    return `${hex} '${String.fromCharCode(val)}'`;
+  }
+  return hex;
+}
+
+function getLogicBit(ch, idx, threshold) {
+  const v = getChannelDisplayValue(ch, idx);
+  if (!Number.isFinite(v)) return 0;
+  return v >= threshold ? 1 : 0;
+}
+
+function autoChannelThreshold(ch) {
+  const scale = Number.isFinite(ch.scale) ? ch.scale : 1;
+  const offset = Number.isFinite(ch.offset) ? ch.offset : 0;
+  const lo = ch.min * scale + offset;
+  const hi = ch.max * scale + offset;
+  return (lo + hi) * 0.5;
+}
+
+function decodeUART(ch, options = {}) {
+  if (!ch || !ch.samples || ch.samples.length < 16) return [];
+  const baud = Number(options.baudRate) > 0 ? Number(options.baudRate) : 115200;
+  const dataBits = parseInt(options.dataBits, 10) || 8;
+  const threshold = Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(ch);
+  const dt = ch.sampleInterval;
+  const samplesPerBit = 1.0 / (baud * dt);
+  if (samplesPerBit < 2) return [];
+
+  const n = ch.samples.length;
+  const frames = [];
+  let i = 1;
+
+  while (i < n - Math.ceil(samplesPerBit * (dataBits + 1.5)) && frames.length < 500) {
+    const prev = getLogicBit(ch, i - 1, threshold);
+    const cur = getLogicBit(ch, i, threshold);
+    // Start bit: falling edge 1 -> 0
+    if (prev === 1 && cur === 0) {
+      const startIdx = i;
+      // Verify start bit is still low at 0.5 bit time
+      const midStart = Math.round(startIdx + samplesPerBit * 0.5);
+      if (getLogicBit(ch, midStart, threshold) === 0) {
+        let byteVal = 0;
+        for (let b = 0; b < dataBits; b++) {
+          const sampleIdx = Math.round(startIdx + samplesPerBit * (1.5 + b));
+          if (sampleIdx >= n) break;
+          if (getLogicBit(ch, sampleIdx, threshold)) byteVal |= (1 << b);
+        }
+        const stopIdx = Math.round(startIdx + samplesPerBit * (1.5 + dataBits));
+        const stopOk = stopIdx < n && getLogicBit(ch, stopIdx, threshold) === 1;
+        const endIdx = Math.min(n - 1, Math.round(startIdx + samplesPerBit * (2 + dataBits)));
+        frames.push({
+          protocol: 'UART',
+          startIdx,
+          endIdx,
+          value: byteVal,
+          ok: stopOk,
+          label: formatDecodedByte(byteVal) + (stopOk ? '' : ' !ERR'),
+        });
+        i = Math.max(i + 1, Math.round(startIdx + samplesPerBit * (1.5 + dataBits)));
+        continue;
+      }
+    }
+    i++;
+  }
+  return frames;
+}
+
+function decodeI2C(sclCh, sdaCh, options = {}) {
+  if (!sclCh || !sdaCh) return [];
+  const n = Math.min(sclCh.samples.length, sdaCh.samples.length);
+  const thrScl = Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(sclCh);
+  const thrSda = Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(sdaCh);
+
+  const frames = [];
+  let inTx = false;
+  let expectAddr = false;
+  let bitCount = 0;
+  let curByte = 0;
+  let byteStart = 0;
+
+  let prevScl = getLogicBit(sclCh, 0, thrScl);
+  let prevSda = getLogicBit(sdaCh, 0, thrSda);
+
+  for (let i = 1; i < n && frames.length < 500; i++) {
+    const scl = getLogicBit(sclCh, i, thrScl);
+    const sda = getLogicBit(sdaCh, i, thrSda);
+
+    // START: SDA falls while SCL is high
+    if (scl === 1 && prevScl === 1 && prevSda === 1 && sda === 0) {
+      inTx = true;
+      expectAddr = true;
+      bitCount = 0;
+      curByte = 0;
+      byteStart = i;
+      frames.push({ protocol: 'I2C', startIdx: i, endIdx: i + 1, label: 'START', ok: true, kind: 'ctrl' });
+    }
+    // STOP: SDA rises while SCL is high
+    else if (scl === 1 && prevScl === 1 && prevSda === 0 && sda === 1) {
+      inTx = false;
+      frames.push({ protocol: 'I2C', startIdx: i, endIdx: i + 1, label: 'STOP', ok: true, kind: 'ctrl' });
+    }
+    // Data bit on SCL rising edge
+    else if (inTx && prevScl === 0 && scl === 1) {
+      if (bitCount === 0) byteStart = i;
+      if (bitCount < 8) {
+        curByte = (curByte << 1) | sda;
+        bitCount++;
+      } else {
+        // 9th clock = ACK (0) / NACK (1)
+        const ack = sda === 0;
+        let label;
+        if (expectAddr) {
+          const addr = curByte >> 1;
+          const rw = (curByte & 1) ? 'R' : 'W';
+          label = `0x${addr.toString(16).toUpperCase().padStart(2, '0')}:${rw} ${ack ? 'ACK' : 'NACK'}`;
+          expectAddr = false;
+        } else {
+          label = `${formatDecodedByte(curByte)} ${ack ? 'ACK' : 'NACK'}`;
+        }
+        frames.push({
+          protocol: 'I2C',
+          startIdx: byteStart,
+          endIdx: i,
+          value: curByte,
+          ok: ack,
+          label,
+        });
+        bitCount = 0;
+        curByte = 0;
+      }
+    }
+
+    prevScl = scl;
+    prevSda = sda;
+  }
+  return frames;
+}
+
+function decodeSPI(sclkCh, mosiCh, csCh, options = {}) {
+  if (!sclkCh || !mosiCh) return [];
+  const n = Math.min(sclkCh.samples.length, mosiCh.samples.length, csCh ? csCh.samples.length : Infinity);
+  const thrClk = Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(sclkCh);
+  const thrMosi = Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(mosiCh);
+  const thrCs = csCh ? (Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(csCh)) : 0.5;
+  const sampleOnFalling = Boolean(options.cpha);
+
+  const frames = [];
+  let bitCount = 0;
+  let curByte = 0;
+  let byteStart = 0;
+  let prevClk = getLogicBit(sclkCh, 0, thrClk);
+
+  for (let i = 1; i < n && frames.length < 500; i++) {
+    if (csCh && getLogicBit(csCh, i, thrCs) === 1) {
+      bitCount = 0;
+      curByte = 0;
+      prevClk = getLogicBit(sclkCh, i, thrClk);
+      continue;
+    }
+    const clk = getLogicBit(sclkCh, i, thrClk);
+    const edge = sampleOnFalling ? (prevClk === 1 && clk === 0) : (prevClk === 0 && clk === 1);
+    if (edge) {
+      if (bitCount === 0) byteStart = i;
+      curByte = (curByte << 1) | getLogicBit(mosiCh, i, thrMosi);
+      bitCount++;
+      if (bitCount === 8) {
+        frames.push({
+          protocol: 'SPI',
+          startIdx: byteStart,
+          endIdx: i,
+          value: curByte,
+          ok: true,
+          label: formatDecodedByte(curByte),
+        });
+        bitCount = 0;
+        curByte = 0;
+      }
+    }
+    prevClk = clk;
+  }
+  return frames;
+}
+
+// ---- MODULE: src/core/demo.js ----
+// ============================================================
+// BUILT-IN DEMO WAVEFORM GENERATOR (ZERO ASSET OVERHEAD)
+// Generates a realistic 4-channel mixed-signal capture:
+//   1. SW      (0-12V 50kHz buck converter switching node w/ ringing)
+//   2. VOUT    (5.0V rail w/ switching ripple + 2 transient glitches)
+//   3. IL      (1.2A ± 0.35A inductor current triangle wave)
+//   4. UART_TX (115200 bps 8N1 digital frame: "OK\r\n")
+// ============================================================
+
+function generateDemoWaveform() {
+  const sampleRate = 10e6; // 10 MSa/s
+  const dt = 1.0 / sampleRate;
+  const n = 50000;         // 5 ms total capture
+
+  const sw = new Float32Array(n);
+  const vout = new Float32Array(n);
+  const il = new Float32Array(n);
+  const uart = new Float32Array(n);
+
+  const fSw = 50000; // 50 kHz switching frequency
+  const period = 1 / fSw;
+  const duty = 0.42;
+
+  for (let i = 0; i < n; i++) {
+    const t = i * dt;
+    const phase = (t % period) / period;
+
+    // 1. SW switching node: 0 -> 12V with realistic rise/fall edges & damped LC ringing
+    let vSw = 0;
+    const edgeFrac = 0.015;
+    if (phase < edgeFrac) {
+      vSw = 12 * (phase / edgeFrac);
+    } else if (phase < duty) {
+      const dtEdge = (phase - edgeFrac) * period;
+      const ring = 1.6 * Math.exp(-dtEdge / 4.5e-7) * Math.sin(2 * Math.PI * 3.5e6 * dtEdge);
+      vSw = 12 + ring;
+    } else if (phase < duty + edgeFrac) {
+      vSw = 12 * (1 - (phase - duty) / edgeFrac);
+    } else {
+      const dtEdge = (phase - duty - edgeFrac) * period;
+      vSw = -0.6 * Math.exp(-dtEdge / 3e-7) * Math.sin(2 * Math.PI * 4.2e6 * dtEdge);
+    }
+    sw[i] = vSw + 0.04 * Math.sin(2 * Math.PI * 1.13e6 * t);
+
+    // 2. VOUT: 5.0V + 45mVpp ripple + two deterministic load-step / EMI glitches
+    let vOut = 5.0 + 0.022 * Math.sin(2 * Math.PI * fSw * t - 0.6) + 0.005 * Math.sin(2 * Math.PI * 3 * fSw * t);
+    if (i > 14200 && i < 14260) {
+      vOut += 0.42 * Math.exp(-Math.pow((i - 14230) / 10, 2));
+    }
+    if (i > 36800 && i < 36860) {
+      vOut -= 0.38 * Math.exp(-Math.pow((i - 36830) / 10, 2));
+    }
+    vout[i] = vOut;
+
+    // 3. IL: 1.2A triangular inductor current synchronized with SW
+    const tri = phase < duty
+      ? (-0.35 + 0.70 * (phase / duty))
+      : (0.35 - 0.70 * ((phase - duty) / (1 - duty)));
+    il[i] = 1.2 + tri + 0.01 * Math.sin(2 * Math.PI * 910e3 * t);
+  }
+
+  // 4. UART_TX: 115200 bps 8N1 idle high (3.3V), sending "OK\r\n" twice
+  uart.fill(3.3);
+  const baud = 115200;
+  const spb = sampleRate / baud;
+  const msg = 'OK\r\n';
+  const bursts = [6000, 28000];
+  for (const base of bursts) {
+    let cursor = base;
+    for (let c = 0; c < msg.length; c++) {
+      const code = msg.charCodeAt(c);
+      // 1 start bit (0), 8 data bits LSB-first, 1 stop bit (1)
+      const bits = [0];
+      for (let b = 0; b < 8; b++) bits.push((code >> b) & 1);
+      bits.push(1);
+      for (let b = 0; b < bits.length; b++) {
+        const s0 = Math.round(cursor + b * spb);
+        const s1 = Math.min(n, Math.round(cursor + (b + 1) * spb));
+        const lvl = bits[b] ? 3.3 : 0.0;
+        for (let k = s0; k < s1; k++) uart[k] = lvl;
+      }
+      cursor += (bits.length + 2) * spb;
+    }
+  }
+
+  const mkCh = (name, chNumber, unit, kind, samples) => {
+    const st = computeStatsFromArray(samples);
+    return {
+      name, chNumber, unit, kind,
+      scale: 1, offset: 0,
+      samples,
+      min: st.min, max: st.max, mean: st.mean, std: st.std,
+      xIncrement: dt, sampleInterval: dt,
+      enabled: true,
+    };
+  };
+
+  return normalizeWaveform({
+    format: { name: 'DEMO', desc: '内置电源 + UART 混合信号演示波形' },
+    parserId: 'demo',
+    model: 'Buck + UART Demo',
+    serial: 'SIM-2026',
+    date: '2026-12-11',
+    time: '09:00:00',
+    fileSize: n * 4 * 4,
+    sampleInterval: dt,
+    supportsBinaryCrop: false,
+    supportsOutlierFilter: false,
+    channels: [
+      mkCh('SW', 1, 'V', 'analog', sw),
+      mkCh('VOUT', 2, 'V', 'analog', vout),
+      mkCh('IL', 3, 'A', 'analog', il),
+      mkCh('UART_TX', 4, 'V', 'digital', uart),
+    ],
+  });
+}
+
+// ---- MODULE: src/core/worker.js ----
+// ============================================================
+// INLINE WEB WORKER PARSER RUNNER (ZERO-DEPENDENCY BLOB WORKER)
+// Keeps the UI responsive when parsing large (>1 MB) captures.
+// Automatically falls back to main thread if Worker/Blob is blocked.
+// ============================================================
+
+const WORKER_PARSER_SOURCE = "// ============================================================\n// PARSER UTILITIES & UNIFIED WAVEFORM IR\n// ============================================================\n\nfunction clipOutliers(arr, maxAbsVolt = 100) {\n  const hasLimit = Number.isFinite(maxAbsVolt) && maxAbsVolt > 0;\n  const out = new Float32Array(arr.length);\n  let nOut = 0;\n  let sum = 0, sumSq = 0;\n  let mn = Infinity, mx = -Infinity;\n  for (let i = 0; i < arr.length; i++) {\n    const v = arr[i];\n    if (Number.isFinite(v) && (!hasLimit || Math.abs(v) < maxAbsVolt)) {\n      out[i] = v;\n      sum += v;\n      sumSq += v * v;\n      if (v < mn) mn = v;\n      if (v > mx) mx = v;\n    } else {\n      out[i] = NaN;\n      nOut++;\n    }\n  }\n  const nValid = arr.length - nOut;\n  if (nValid === 0) {\n    return { values: out, originalCount: arr.length, nOutliers: nOut, min: 0, max: 0, mean: 0, std: 0 };\n  }\n  const mean = sum / nValid;\n  const variance = sumSq / nValid - mean * mean;\n  const std = Math.sqrt(Math.max(0, variance));\n  return {\n    values: out,\n    originalCount: arr.length,\n    nOutliers: nOut,\n    min: mn,\n    max: mx,\n    mean,\n    std,\n  };\n}\n\nfunction computeStatsFromArray(arr) {\n  let sum = 0, sumSq = 0, n = 0, mn = Infinity, mx = -Infinity;\n  for (let i = 0; i < arr.length; i++) {\n    const v = arr[i];\n    if (Number.isFinite(v)) {\n      if (v < mn) mn = v;\n      if (v > mx) mx = v;\n      sum += v;\n      sumSq += v * v;\n      n++;\n    }\n  }\n  if (n === 0) return { min: 0, max: 0, mean: 0, std: 0, nValid: 0 };\n  const mean = sum / n;\n  const std = Math.sqrt(Math.max(0, sumSq / n - mean * mean));\n  return { min: mn, max: mx, mean, std, nValid: n };\n}\n\nfunction getChannelDisplayValue(ch, idx) {\n  const raw = ch.samples[idx];\n  if (!Number.isFinite(raw)) return NaN;\n  const scale = Number.isFinite(ch.scale) ? ch.scale : 1;\n  const offset = Number.isFinite(ch.offset) ? ch.offset : 0;\n  return raw * scale + offset;\n}\n\nfunction readAsciiString(u8, start, len) {\n  let end = Math.min(u8.length, start + len);\n  let out = '';\n  for (let i = start; i < end; i++) {\n    const c = u8[i];\n    if (c === 0) break;\n    if (c >= 0x20 && c <= 0x7E) out += String.fromCharCode(c);\n  }\n  return out.trim();\n}\n\nfunction decodeTextBuffer(buffer) {\n  const u8 = new Uint8Array(buffer);\n  // Strip UTF-8 BOM if present\n  let offset = 0;\n  if (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) {\n    offset = 3;\n  }\n  if (typeof TextDecoder !== 'undefined') {\n    return new TextDecoder('utf-8', { fatal: false }).decode(u8.subarray(offset));\n  }\n  let s = '';\n  for (let i = offset; i < u8.length; i++) s += String.fromCharCode(u8[i]);\n  return s;\n}\n\nfunction normalizeWaveform(wf) {\n  if (!wf || !Array.isArray(wf.channels) || wf.channels.length === 0) {\n    throw new Error('未在文件中找到有效通道数据');\n  }\n  let minN = wf.channels[0].samples.length;\n  for (const ch of wf.channels) {\n    if (ch.samples.length < minN) minN = ch.samples.length;\n  }\n  if (minN <= 0) throw new Error('通道采样点数为 0');\n\n  for (let i = 0; i < wf.channels.length; i++) {\n    const ch = wf.channels[i];\n    if (ch.samples.length > minN) {\n      ch.samples = ch.samples.subarray ? ch.samples.subarray(0, minN) : ch.samples.slice(0, minN);\n    }\n    if (!ch.chNumber) ch.chNumber = i + 1;\n    if (!ch.name) ch.name = 'CH' + ch.chNumber;\n    if (!ch.unit) ch.unit = ch.kind === 'digital' ? 'logic' : 'V';\n    if (!ch.kind) ch.kind = 'analog';\n    if (!Number.isFinite(ch.scale)) ch.scale = 1;\n    if (!Number.isFinite(ch.offset)) ch.offset = 0;\n    if (ch.enabled === undefined) ch.enabled = true;\n    if (!Number.isFinite(ch.sampleInterval) || ch.sampleInterval <= 0) {\n      ch.sampleInterval = wf.sampleInterval > 0 ? wf.sampleInterval : 1.0;\n    }\n    if (!Number.isFinite(ch.xIncrement) || ch.xIncrement <= 0) {\n      ch.xIncrement = ch.sampleInterval;\n    }\n    if (!Number.isFinite(ch.min) || !Number.isFinite(ch.max)) {\n      const st = computeStatsFromArray(ch.samples);\n      ch.min = st.min;\n      ch.max = st.max;\n      ch.mean = st.mean;\n      ch.std = st.std;\n    }\n  }\n\n  const sampleInterval = (wf.sampleInterval && wf.sampleInterval > 0)\n    ? wf.sampleInterval\n    : (wf.channels[0].sampleInterval > 0 ? wf.channels[0].sampleInterval : 1.0);\n  wf.sampleInterval = sampleInterval;\n  wf.sampleRate = 1.0 / sampleInterval;\n  wf.nSamples = minN;\n  wf.nPoints = wf.nPoints || minN;\n  wf.nWaveforms = wf.channels.length;\n  wf.duration = minN * sampleInterval;\n  wf.tOrigin = Number.isFinite(wf.tOrigin) ? wf.tOrigin : 0;\n  wf.supportsBinaryCrop = Boolean(wf.supportsBinaryCrop);\n  wf.supportsOutlierFilter = Boolean(wf.supportsOutlierFilter);\n  return wf;\n}\n\n// ============================================================\n// RIGOL BINARY PARSER (.bin: RG01 / RG02 / RG03)\n// ============================================================\n\nconst RIGOL_FORMATS = {\n  'RG01': { name: 'RG01', desc: 'RIGOL DS1000Z / MSO5000 / DS7000' },\n  'RG03': { name: 'RG03', desc: 'RIGOL DHO800 / DHO1000' },\n  'RG02': { name: 'RG02', desc: 'RIGOL DS8000 / MSO8000' },\n};\n\nconst FILE_HDR_SIZE = 128; // legacy fallback path only\nconst CH_HDR_SIZE = 140;   // legacy fallback path only\n\nconst FILE_HDR_CANDIDATES = [16, 8, 12, 20, 24, 28, 32, 48, 64, 104, 128];\nconst LABEL_SCAN_FROM = 32;\nconst MAX_FIELD = 16;\n\nfunction readLabel(u8, off) {\n  let len = 0;\n  while (len < MAX_FIELD && off + len < u8.length && u8[off + len] !== 0) len++;\n  if (len === 0 || len > MAX_FIELD - 1) return null;\n  for (let i = 0; i < len; i++) {\n    const c = u8[off + i];\n    if (c < 0x21 || c > 0x7E) return null;\n    const ch = String.fromCharCode(c);\n    if (ch === ':' || ch === '/' || ch === '\\\\') return null;\n  }\n  return u8.slice(off, off + len);\n}\n\nfunction labelCandidates(u8, blockStart, chHdr) {\n  const out = [];\n  for (let off = blockStart + LABEL_SCAN_FROM; off <= blockStart + chHdr - 1; off += 4) {\n    const bytes = readLabel(u8, off);\n    if (bytes) out.push({ off, len: bytes.length });\n  }\n  return out;\n}\n\nfunction cleanliness(buffer, dataStart, samples) {\n  const n = Math.min(samples, Math.floor((buffer.byteLength - dataStart) / 4));\n  if (n < 16) return -1;\n  const view = new Float32Array(buffer, dataStart, n);\n  let good = 0;\n  for (let i = 0; i < n; i++) {\n    const v = view[i];\n    if (Number.isFinite(v) && Math.abs(v) > 1e-30 && Math.abs(v) < 1e7) good++;\n  }\n  return good / n;\n}\n\nfunction locateChannelBlocks(buffer, nWaveforms, nPoints) {\n  if (!Number.isInteger(nWaveforms) || nWaveforms < 1 || nWaveforms > 16) return null;\n  if (!Number.isInteger(nPoints) || nPoints < 64 || nPoints > (1 << 28)) return null;\n\n  const u8 = new Uint8Array(buffer);\n  const dataBytes = nPoints * 4;\n  const labelled = [];\n  let bestPlain = null;\n\n  for (const fileHdr of FILE_HDR_CANDIDATES) {\n    if (fileHdr % 4 !== 0) continue;\n    const total = buffer.byteLength - fileHdr;\n    if (total <= 0 || total % nWaveforms !== 0) continue;\n    const stride = total / nWaveforms;\n    const chHdr = stride - dataBytes;\n    if (chHdr < 32 || chHdr > 4096) continue;\n    if (chHdr % 4 !== 0 || stride % 4 !== 0) continue;\n\n    let ok = true;\n    for (let k = 0; k < nWaveforms; k++) {\n      const ds = fileHdr + k * stride + chHdr;\n      if (ds < 0 || ds + dataBytes > buffer.byteLength) { ok = false; break; }\n    }\n    if (!ok) continue;\n\n    const perCh = [];\n    let score = 0;\n    for (let k = 0; k < nWaveforms; k++) {\n      const bs = fileHdr + k * stride;\n      perCh.push(labelCandidates(u8, bs, chHdr));\n      score += cleanliness(buffer, bs + chHdr, 20000);\n    }\n\n    const common = new Set(perCh[0].map(c => c.off - fileHdr));\n    for (let k = 1; k < nWaveforms; k++) {\n      const rel = new Set(perCh[k].map(c => c.off - (fileHdr + k * stride)));\n      for (const v of Array.from(common)) if (!rel.has(v)) common.delete(v);\n    }\n    const labelRel = common.size ? Math.max(...common) : null;\n\n    const build = (rel) => {\n      const metas = [];\n      for (let k = 0; k < nWaveforms; k++) {\n        const bs = fileHdr + k * stride;\n        let name = null;\n        if (rel !== null) {\n          const b = readLabel(u8, bs + rel);\n          if (b) name = String.fromCharCode.apply(null, b);\n        } else if (perCh[k].length) {\n          const pick = perCh[k][perCh[k].length - 1];\n          const b = readLabel(u8, pick.off);\n          if (b) name = String.fromCharCode.apply(null, b);\n        }\n        metas.push({\n          name: name || ('CH' + (k + 1)),\n          chNumber: k + 1,\n          dataStart: bs + chHdr,\n        });\n      }\n      return { fileHdrSize: fileHdr, chHdrSize: chHdr, stride, labelRel, channels: metas };\n    };\n\n    if (labelRel !== null) {\n      labelled.push({ r: build(labelRel), score });\n    } else if (!bestPlain || score > bestPlain.score) {\n      bestPlain = { r: build(null), score };\n    }\n  }\n\n  if (labelled.length) {\n    labelled.sort((a, b) => b.score - a.score);\n    return labelled[0].r;\n  }\n  return bestPlain ? bestPlain.r : null;\n}\n\nfunction isRigolBin(buffer) {\n  if (!buffer || buffer.byteLength < 24) return false;\n  const u8 = new Uint8Array(buffer, 0, 4);\n  const cookie = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);\n  return Boolean(RIGOL_FORMATS[cookie]);\n}\n\nfunction parseRigolBin(buffer, options = {}) {\n  const maxAbsVolt = (options && options.maxAbsVolt !== undefined) ? options.maxAbsVolt : 100;\n  if (buffer.byteLength < 24) throw new Error('文件过小，无法解析');\n  const dv = new DataView(buffer);\n  const u8 = new Uint8Array(buffer);\n\n  const cookie = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);\n  const fmt = RIGOL_FORMATS[cookie];\n  if (!fmt) throw new Error('不是 RIGOL 二进制文件（文件标识：' + cookie + '）');\n\n  const declaredSize = dv.getUint32(4, true);\n  const nWaveforms = dv.getUint32(0x0C, true);\n  const chHdrField = dv.getUint32(0x10, true);\n  const nPoints = dv.getUint32(0x1C, true);\n\n  let xIncrement = 0;\n  if (0x38 <= buffer.byteLength) {\n    const xv = dv.getFloat64(0x30, true);\n    if (xv > 1e-15 && xv < 1 && Number.isFinite(xv)) {\n      xIncrement = xv;\n    }\n  }\n  if (xIncrement <= 0) xIncrement = 1.0;\n\n  let model = null, serial = null, date = null, time = null;\n  const headerBytes = u8.slice(0, Math.min(256, u8.length));\n  const headerStr = String.fromCharCode.apply(null, headerBytes);\n  const m = headerStr.match(/([A-Z]{2,5}\\d{3,4}):([A-Z][A-Z0-9]+)/);\n  if (m) { model = m[1]; serial = m[2]; }\n  const dMatch = headerStr.match(/(\\d{4}-\\d+-\\d+)/);\n  if (dMatch) date = dMatch[1];\n  const tMatch = headerStr.match(/(\\d+:\\d+:\\d+)/);\n  if (tMatch) time = tMatch[1];\n\n  let channels = [];\n  let perChHdr = CH_HDR_SIZE;\n  const layout = locateChannelBlocks(buffer, nWaveforms, nPoints);\n\n  if (layout) {\n    perChHdr = layout.chHdrSize;\n    for (let k = 0; k < layout.channels.length; k++) {\n      const meta = layout.channels[k];\n      const view = new Float32Array(buffer, meta.dataStart, nPoints);\n      const clean = clipOutliers(view, maxAbsVolt);\n      channels.push({\n        name: meta.name,\n        chNumber: meta.chNumber,\n        unit: 'V',\n        kind: 'analog',\n        scale: 1,\n        offset: 0,\n        samples: clean.values,\n        originalCount: clean.originalCount,\n        nOutliers: clean.nOutliers,\n        min: clean.min,\n        max: clean.max,\n        mean: clean.mean,\n        std: clean.std,\n        xIncrement: xIncrement,\n        sampleInterval: xIncrement,\n        enabled: true,\n        rawBlockStart: layout.fileHdrSize + k * layout.stride,\n        rawChHdrSize: layout.chHdrSize,\n        rawDataStart: meta.dataStart,\n      });\n    }\n  } else {\n    const fileHdrSize = FILE_HDR_SIZE;\n    perChHdr = chHdrField || CH_HDR_SIZE;\n    const searchLimit = Math.min(buffer.byteLength, fileHdrSize + (perChHdr + nPoints * 4 + 256) * nWaveforms);\n\n    const findOffsets = [];\n    for (let i = fileHdrSize; i < searchLimit - 4; i++) {\n      if (u8[i] === 0x43 && u8[i + 1] === 0x48 && u8[i + 3] === 0x00 &&\n          u8[i + 2] >= 0x31 && u8[i + 2] <= 0x34) {\n        findOffsets.push({ ch: u8[i + 2] - 0x31 + 1, headerStart: i });\n      }\n    }\n\n    for (let i = 0; i < findOffsets.length; i++) {\n      const { ch, headerStart } = findOffsets[i];\n      const dataStart = headerStart + perChHdr;\n      const dataEnd = dataStart + nPoints * 4;\n      const safeEnd = Math.min(dataEnd, buffer.byteLength);\n      const nAvail = Math.floor((safeEnd - dataStart) / 4);\n      if (nAvail <= 0) continue;\n\n      const view = new Float32Array(buffer, dataStart, nAvail);\n      const clean = clipOutliers(view, maxAbsVolt);\n\n      channels.push({\n        name: 'CH' + ch,\n        chNumber: ch,\n        unit: 'V',\n        kind: 'analog',\n        scale: 1,\n        offset: 0,\n        samples: clean.values,\n        originalCount: clean.originalCount,\n        nOutliers: clean.nOutliers,\n        min: clean.min,\n        max: clean.max,\n        mean: clean.mean,\n        std: clean.std,\n        xIncrement: xIncrement,\n        sampleInterval: xIncrement,\n        enabled: true,\n        rawBlockStart: headerStart,\n        rawChHdrSize: perChHdr,\n        rawDataStart: dataStart,\n      });\n    }\n  }\n\n  return normalizeWaveform({\n    format: fmt,\n    parserId: 'rigol-bin',\n    model, serial, date, time,\n    fileSize: buffer.byteLength,\n    declaredSize,\n    fileHdrSize: layout ? layout.fileHdrSize : FILE_HDR_SIZE,\n    chHdrSize: perChHdr,\n    nPoints,\n    sampleInterval: xIncrement,\n    supportsBinaryCrop: true,\n    supportsOutlierFilter: true,\n    channels,\n  });\n}\n\n// ============================================================\n// RIGOL .WFM PARSER (DS1000Z / MSO1000Z & DS1000E/D)\n// Supports:\n//   - DS1000Z / MSO1000Z: magic 0x01FFFFFF at 0x00, 0xA5A5 at 0x04\n//   - DS1000E / DS1000D:  magic 0xA5A5 at 0x00 (uint16 LE)\n// ============================================================\n\nfunction isRigolWfm(buffer, filename) {\n  if (!buffer || buffer.byteLength < 300) return false;\n  const dv = new DataView(buffer);\n  const m0 = dv.getUint32(0, true);\n  const m4 = dv.getUint16(4, true);\n  // DS1000Z / MSO1000Z: 0x01FFFFFF + 0xA5A5\n  if (m0 === 0x01FFFFFF && m4 === 0xA5A5) return true;\n  // DS1000E / DS1000D: 0xA5A5 at offset 0 and .wfm extension\n  if (dv.getUint16(0, true) === 0xA5A5 && filename && /\\.wfm$/i.test(filename)) return true;\n  return false;\n}\n\nfunction parseRigolWfm(buffer) {\n  if (buffer.byteLength < 300) throw new Error('RIGOL .wfm 文件过小');\n  const dv = new DataView(buffer);\n  const u8 = new Uint8Array(buffer);\n\n  // ---- Branch 1: DS1000Z / MSO1000Z (0x01FFFFFF + 0xA5A5) ----\n  if (dv.getUint32(0, true) === 0x01FFFFFF && dv.getUint16(4, true) === 0xA5A5) {\n    const model = readAsciiString(u8, 0x10, 20) || 'RIGOL DS1000Z';\n    const fwVer = readAsciiString(u8, 0x24, 20);\n    // WFM header starts at 0x40 (64 bytes):\n    //   0x40 + 0x08 (0x48): uint32 points\n    //   0x40 + 0x10 (0x50): uint8 chMask (bits 0..3)\n    //   0x40 + 0x18 (0x58): float64 timeScale (s/div) or sampleRate at 0x40 + 0x20\n    //   Data typically starts at 0x0C00 (3072) or header-specified dataOffset\n    const hdrOffset = 0x40;\n    const points = dv.getUint32(hdrOffset + 0x08, true);\n    const chMask = u8[hdrOffset + 0x10] || 0x01;\n    let sampleRate = dv.getFloat32(hdrOffset + 0x14, true);\n    if (!Number.isFinite(sampleRate) || sampleRate <= 0) {\n      sampleRate = dv.getFloat64(hdrOffset + 0x18, true);\n    }\n    if (!Number.isFinite(sampleRate) || sampleRate <= 0) sampleRate = 1e9;\n    const sampleInterval = 1.0 / sampleRate;\n\n    const dataOffset = dv.getUint32(hdrOffset + 0x28, true);\n    const actualDataStart = (dataOffset >= 256 && dataOffset < buffer.byteLength) ? dataOffset : 0x0C00;\n\n    const enabledIndices = [];\n    for (let c = 0; c < 4; c++) {\n      if (chMask & (1 << c)) enabledIndices.push(c);\n    }\n    if (enabledIndices.length === 0) enabledIndices.push(0);\n\n    const nAvail = Math.min(\n      points > 0 ? points : Infinity,\n      Math.floor((buffer.byteLength - actualDataStart) / enabledIndices.length)\n    );\n    if (nAvail <= 0) throw new Error('RIGOL .wfm 中无有效采样数据');\n\n    const channels = [];\n    for (let idx = 0; idx < enabledIndices.length; idx++) {\n      const c = enabledIndices[idx];\n      // Per-channel scale/offset table at 0x80 + c*24 (fallback to 1V/div, 0 offset)\n      const chCfg = 0x80 + c * 24;\n      let vScale = (chCfg + 8 <= buffer.byteLength) ? dv.getFloat32(chCfg, true) : 1.0;\n      let vOffset = (chCfg + 8 <= buffer.byteLength) ? dv.getFloat32(chCfg + 4, true) : 0.0;\n      if (!Number.isFinite(vScale) || vScale <= 0 || vScale > 1e5) vScale = 1.0;\n      if (!Number.isFinite(vOffset) || Math.abs(vOffset) > 1e5) vOffset = 0.0;\n\n      const samples = new Float32Array(nAvail);\n      // DS1000Z stores interleaved uint8 samples across enabled channels\n      const stride = enabledIndices.length;\n      for (let i = 0; i < nAvail; i++) {\n        const raw = u8[actualDataStart + i * stride + idx];\n        samples[i] = ((raw - 127) / 25.0) * vScale - vOffset;\n      }\n      const st = computeStatsFromArray(samples);\n      channels.push({\n        name: 'CH' + (c + 1),\n        chNumber: c + 1,\n        unit: 'V',\n        kind: 'analog',\n        scale: 1,\n        offset: 0,\n        samples,\n        min: st.min,\n        max: st.max,\n        mean: st.mean,\n        std: st.std,\n        xIncrement: sampleInterval,\n        sampleInterval,\n        enabled: true,\n      });\n    }\n\n    return normalizeWaveform({\n      format: { name: 'RIGOL WFM', desc: 'RIGOL DS1000Z / MSO1000Z .wfm' },\n      parserId: 'rigol-wfm',\n      model,\n      serial: fwVer || null,\n      date: null,\n      time: null,\n      fileSize: buffer.byteLength,\n      sampleInterval,\n      supportsBinaryCrop: false,\n      supportsOutlierFilter: false,\n      channels,\n    });\n  }\n\n  // ---- Branch 2: DS1000E / DS1000D (0xA5A5 at 0x00, 276-byte header) ----\n  if (dv.getUint16(0, true) === 0xA5A5) {\n    const ch1Points = dv.getUint32(28, true);\n    const ch1Enabled = u8[48] !== 0;\n    const ch2Enabled = u8[72] !== 0;\n    const ch1Scale = dv.getInt32(36, true) * 1e-6 || 1.0;\n    const ch1Shift = dv.getInt16(40, true);\n    const ch2Scale = dv.getInt32(60, true) * 1e-6 || 1.0;\n    const ch2Shift = dv.getInt16(64, true);\n    let sampleRate = dv.getFloat32(100, true);\n    if (!Number.isFinite(sampleRate) || sampleRate <= 0) sampleRate = 1e8;\n    const sampleInterval = 1.0 / sampleRate;\n\n    const dataStart = 276;\n    const channels = [];\n    let off = dataStart;\n\n    const defs = [\n      { enabled: ch1Enabled, name: 'CH1', chNumber: 1, scale: ch1Scale, shift: ch1Shift },\n      { enabled: ch2Enabled, name: 'CH2', chNumber: 2, scale: ch2Scale, shift: ch2Shift },\n    ];\n    if (!ch1Enabled && !ch2Enabled) defs[0].enabled = true;\n\n    for (const d of defs) {\n      if (!d.enabled) continue;\n      const n = Math.min(ch1Points > 0 ? ch1Points : buffer.byteLength - off, buffer.byteLength - off);\n      if (n <= 0) continue;\n      const samples = new Float32Array(n);\n      for (let i = 0; i < n; i++) {\n        samples[i] = ((125 - u8[off + i]) - d.shift) * (d.scale / 25.0);\n      }\n      off += n;\n      const st = computeStatsFromArray(samples);\n      channels.push({\n        name: d.name,\n        chNumber: d.chNumber,\n        unit: 'V',\n        kind: 'analog',\n        scale: 1,\n        offset: 0,\n        samples,\n        min: st.min,\n        max: st.max,\n        mean: st.mean,\n        std: st.std,\n        xIncrement: sampleInterval,\n        sampleInterval,\n        enabled: true,\n      });\n    }\n\n    return normalizeWaveform({\n      format: { name: 'RIGOL WFM-E', desc: 'RIGOL DS1000E/D .wfm' },\n      parserId: 'rigol-wfm',\n      model: 'RIGOL DS1000E',\n      serial: null,\n      date: null,\n      time: null,\n      fileSize: buffer.byteLength,\n      sampleInterval,\n      supportsBinaryCrop: false,\n      supportsOutlierFilter: false,\n      channels,\n    });\n  }\n\n  throw new Error('不支持的 RIGOL .wfm 版本');\n}\n\n// ============================================================\n// KEYSIGHT / AGILENT BINARY PARSER (.bin: \"AG\" magic)\n// Official Keysight InfiniiVision / Infiniium Binary Format:\n//   File Header (12 bytes):\n//     0x00: \"AG\" (2 bytes)\n//     0x02: version (2 bytes, e.g. \"10\" or \"01\")\n//     0x04: int32 fileSize\n//     0x08: int32 nWaveforms\n//   Per Waveform:\n//     Waveform Header (headerSize, typically 140 bytes):\n//       +0x00: int32 headerSize\n//       +0x04: int32 waveformType (1=normal, 2=peak, 3=avg, 6=logic)\n//       +0x08: int32 nWaveformBuffers\n//       +0x0C: int32 nPoints\n//       +0x10: int32 count\n//       +0x14: float32 xDisplayRange\n//       +0x18: float64 xDisplayOrigin\n//       +0x20: float64 xIncrement\n//       +0x28: float64 xOrigin\n//       +0x30: int32 xUnits (0=unknown, 1=V, 2=s, 3=const, 4=A, 5=dB, 6=Hz)\n//       +0x34: int32 yUnits\n//       +0x38: char[16] date\n//       +0x48: char[16] time\n//       +0x58: char[24] frameModel (MODEL:SERIAL)\n//       +0x70: char[16] waveformLabel\n//     Per Buffer:\n//       Buffer Header (headerSize, typically 16 bytes):\n//         +0x00: int32 headerSize\n//         +0x04: int16 bufferType (1=float32, 2=float32 max, 3=float32 min, 4=float32, 5=int16, 6=uint8 logic)\n//         +0x06: int16 bytesPerPoint\n//         +0x08: int32 bufferSize (bytes)\n//       Raw Data (bufferSize bytes)\n// ============================================================\n\nconst KEYSIGHT_UNITS = {\n  0: '', 1: 'V', 2: 's', 3: '', 4: 'A', 5: 'dB', 6: 'Hz', 7: 'W',\n};\n\nfunction isKeysightBin(buffer) {\n  if (!buffer || buffer.byteLength < 168) return false;\n  const u8 = new Uint8Array(buffer, 0, 4);\n  if (u8[0] !== 0x41 || u8[1] !== 0x47) return false; // 'A', 'G'\n  const dv = new DataView(buffer);\n  const nWaveforms = dv.getInt32(8, true);\n  return nWaveforms >= 1 && nWaveforms <= 64;\n}\n\nfunction parseKeysightBin(buffer) {\n  if (!isKeysightBin(buffer)) throw new Error('不是有效的 Keysight / Agilent .bin 文件');\n  const dv = new DataView(buffer);\n  const u8 = new Uint8Array(buffer);\n\n  const version = readAsciiString(u8, 2, 2) || '10';\n  const fileSize = dv.getInt32(4, true);\n  const nWaveforms = dv.getInt32(8, true);\n\n  let offset = 12;\n  let model = null, serial = null, date = null, time = null;\n  let globalXIncrement = 0;\n  let globalXOrigin = 0;\n  const channels = [];\n\n  for (let w = 0; w < nWaveforms; w++) {\n    if (offset + 140 > buffer.byteLength) break;\n    const wHdrSize = dv.getInt32(offset, true);\n    if (wHdrSize < 120 || offset + wHdrSize > buffer.byteLength) {\n      throw new Error(`Keysight 波形头长度异常 (${wHdrSize})`);\n    }\n    const wfType = dv.getInt32(offset + 4, true);\n    const nBuffers = Math.max(1, dv.getInt32(offset + 8, true));\n    const nPoints = dv.getInt32(offset + 12, true);\n    const xInc = dv.getFloat64(offset + 32, true);\n    const xOrig = dv.getFloat64(offset + 40, true);\n    const yUnitsCode = dv.getInt32(offset + 52, true);\n    const wDate = readAsciiString(u8, offset + 56, 16);\n    const wTime = readAsciiString(u8, offset + 72, 16);\n    const frameStr = readAsciiString(u8, offset + 88, 24);\n    const label = readAsciiString(u8, offset + 112, 16) || ('CH' + (w + 1));\n\n    if (!date && wDate) date = wDate;\n    if (!time && wTime) time = wTime;\n    if (!model && frameStr) {\n      const parts = frameStr.split(':');\n      model = parts[0] || frameStr;\n      serial = parts[1] || null;\n    }\n    if (globalXIncrement <= 0 && Number.isFinite(xInc) && xInc > 0) {\n      globalXIncrement = xInc;\n      globalXOrigin = Number.isFinite(xOrig) ? xOrig : 0;\n    }\n\n    offset += wHdrSize;\n\n    for (let b = 0; b < nBuffers; b++) {\n      if (offset + 16 > buffer.byteLength) break;\n      const bHdrSize = dv.getInt32(offset, true);\n      const bufferType = dv.getInt16(offset + 4, true);\n      const bytesPerPoint = dv.getInt16(offset + 6, true);\n      const bufferSize = dv.getInt32(offset + 8, true);\n      offset += bHdrSize;\n\n      const safeBytes = Math.min(bufferSize, buffer.byteLength - offset);\n      if (b === 0 && safeBytes > 0 && bytesPerPoint > 0) {\n        const count = Math.min(nPoints > 0 ? nPoints : Infinity, Math.floor(safeBytes / bytesPerPoint));\n        const samples = new Float32Array(count);\n        const isLogic = wfType === 6 || bufferType === 6;\n\n        if (bytesPerPoint === 4 && (bufferType >= 1 && bufferType <= 4)) {\n          for (let i = 0; i < count; i++) {\n            samples[i] = dv.getFloat32(offset + i * 4, true);\n          }\n        } else if (bytesPerPoint === 2) {\n          for (let i = 0; i < count; i++) {\n            samples[i] = dv.getInt16(offset + i * 2, true);\n          }\n        } else if (bytesPerPoint === 1) {\n          for (let i = 0; i < count; i++) {\n            samples[i] = u8[offset + i];\n          }\n        } else if (bytesPerPoint === 8) {\n          for (let i = 0; i < count; i++) {\n            samples[i] = dv.getFloat64(offset + i * 8, true);\n          }\n        }\n\n        const st = computeStatsFromArray(samples);\n        channels.push({\n          name: label,\n          chNumber: channels.length + 1,\n          unit: isLogic ? 'logic' : (KEYSIGHT_UNITS[yUnitsCode] || 'V'),\n          kind: isLogic ? 'digital' : 'analog',\n          scale: 1,\n          offset: 0,\n          samples,\n          min: st.min,\n          max: st.max,\n          mean: st.mean,\n          std: st.std,\n          xIncrement: xInc > 0 ? xInc : (globalXIncrement || 1e-6),\n          sampleInterval: xInc > 0 ? xInc : (globalXIncrement || 1e-6),\n          enabled: true,\n        });\n      }\n      offset += bufferSize;\n    }\n  }\n\n  return normalizeWaveform({\n    format: { name: 'AG' + version, desc: 'Keysight / Agilent .bin' },\n    parserId: 'keysight-bin',\n    model: model || 'Keysight',\n    serial,\n    date,\n    time,\n    fileSize: buffer.byteLength,\n    declaredSize: fileSize,\n    sampleInterval: globalXIncrement > 0 ? globalXIncrement : 1e-6,\n    tOrigin: globalXOrigin,\n    supportsBinaryCrop: false,\n    supportsOutlierFilter: false,\n    channels,\n  });\n}\n\n// ============================================================\n// SIGLENT BINARY PARSER (.bin: SDS1000X-E / SDS2000X Plus / SDS800X HD)\n// Supports standard Siglent V1.0 / V2.0 / V3.0 / V4.0 binary header layout:\n//   0x00: uint32 version (1, 2, 3, 4 or 0x01000000..0x04000000)\n//   0x04: uint32 headerBytes (typically 0x800 = 2048 bytes, or 0x1000 = 4096 bytes)\n//   0x08..0x17: int32[4] chOn (1 = enabled)\n//   0x18..0x57: data_with_unit[4] chVoltDiv (float64 value + int32 unit + int32 pad = 16B each)\n//   0x58..0x97: data_with_unit[4] chVoltOffset (16B each)\n//   ...\n//   data_width (1=int8, 2=int16), code_per_div (typically 25 for 8-bit, 30 or 256*25 for 12/16-bit)\n//   wave_length (uint32), sample_rate (float64 + unit)\n// ============================================================\n\nconst SIGLENT_UNIT_MAG = [\n  1e-24, 1e-21, 1e-18, 1e-15, 1e-12, 1e-9, 1e-6, 1e-3,\n  1, 1e3, 1e6, 1e9, 1e12, 1e15, 1e18, 1e21, 1e24,\n];\n\nfunction readSiglentDataWithUnit(dv, offset) {\n  if (offset + 12 > dv.byteLength) return 0;\n  const val = dv.getFloat64(offset, true);\n  const magIdx = dv.getInt32(offset + 8, true);\n  const scale = (magIdx >= 0 && magIdx < SIGLENT_UNIT_MAG.length) ? SIGLENT_UNIT_MAG[magIdx] : 1;\n  return val * scale;\n}\n\nfunction isSiglentBin(buffer, filename) {\n  if (!buffer || buffer.byteLength < 2048) return false;\n  const dv = new DataView(buffer);\n  const u8 = new Uint8Array(buffer, 0, 4);\n  // Exclude RIGOL and Keysight magics\n  const magic4 = String.fromCharCode(u8[0], u8[1], u8[2], u8[3]);\n  if (magic4.startsWith('RG') || magic4.startsWith('AG') || magic4 === 'RIFF') return false;\n\n  const ver = dv.getUint32(0, true);\n  const hdrLen = dv.getUint32(4, true);\n  // Siglent V1/V2/V3/V4 binary files have version 1..4 (or 0x00010000..0x00040000) and header 0x800 or 0x1000\n  const validVer = (ver >= 1 && ver <= 5) || (ver >= 0x00010000 && ver <= 0x00050000);\n  const validHdr = hdrLen === 0x800 || hdrLen === 0x1000 || (hdrLen >= 512 && hdrLen <= 8192 && hdrLen % 4 === 0);\n  if (!validVer || !validHdr) return false;\n\n  // Check 4 channel enable flags at 0x08..0x17: must be 0 or 1, at least one enabled\n  let enabledCount = 0;\n  for (let i = 0; i < 4; i++) {\n    const flag = dv.getUint32(8 + i * 4, true);\n    if (flag !== 0 && flag !== 1) return false;\n    enabledCount += flag;\n  }\n  return enabledCount >= 1;\n}\n\nfunction parseSiglentBin(buffer) {\n  if (!isSiglentBin(buffer)) throw new Error('不是有效的 Siglent .bin 文件');\n  const dv = new DataView(buffer);\n  const u8 = new Uint8Array(buffer);\n\n  const ver = dv.getUint32(0, true);\n  const hdrLen = dv.getUint32(4, true);\n  const verMajor = ver >= 0x10000 ? (ver >> 16) : ver;\n\n  const chEnabled = [];\n  for (let i = 0; i < 4; i++) chEnabled.push(dv.getUint32(8 + i * 4, true) === 1);\n\n  const vDiv = [];\n  const vOff = [];\n  for (let i = 0; i < 4; i++) {\n    vDiv.push(readSiglentDataWithUnit(dv, 0x18 + i * 16));\n    vOff.push(readSiglentDataWithUnit(dv, 0x58 + i * 16));\n  }\n\n  // Standard Siglent V2/V3/V4 fields:\n  // 0x98..0xD7: digital flags / info\n  // 0xD8: time_div (16B) or at 0xFC depending on version\n  // Let's robustly locate waveLength, sampleRate, dataWidth from known offsets with fallback\n  let waveLen = 0;\n  let sampleRate = 0;\n  let dataWidth = 1; // 1 = int8, 2 = int16\n  let codePerDiv = 25;\n\n  const enabledChCount = chEnabled.filter(Boolean).length;\n  const payloadBytes = buffer.byteLength - hdrLen;\n\n  // Try standard V2/V3/V4 offsets first (0xE8=wave_length, 0xEC=sample_rate_val, 0x104=data_width, 0x108=code_per_div)\n  const candWaveLen = dv.getUint32(0xE8, true);\n  const candSampleRate = readSiglentDataWithUnit(dv, 0xEC);\n  const candWidth = dv.getUint32(0x104, true);\n  const candCode = dv.getFloat64(0x108, true);\n\n  if (candWaveLen > 0 && (candWidth === 1 || candWidth === 2) &&\n      candWaveLen * candWidth * enabledChCount <= payloadBytes) {\n    waveLen = candWaveLen;\n    dataWidth = candWidth;\n    if (Number.isFinite(candSampleRate) && candSampleRate > 0) sampleRate = candSampleRate;\n    if (Number.isFinite(candCode) && candCode > 0 && candCode < 1e6) codePerDiv = candCode;\n  } else {\n    // Fallback: derive waveLen from payload size\n    dataWidth = (verMajor >= 4 && payloadBytes % (enabledChCount * 2) === 0) ? 2 : 1;\n    waveLen = Math.floor(payloadBytes / (enabledChCount * dataWidth));\n    codePerDiv = dataWidth === 2 ? 4096 : 25;\n  }\n\n  if (sampleRate <= 0 || !Number.isFinite(sampleRate)) sampleRate = 1e6;\n  const sampleInterval = 1.0 / sampleRate;\n\n  // Try to scrape model string from header if present\n  const hdrText = readAsciiString(u8, 0x120, Math.min(256, hdrLen - 0x120));\n  const modelMatch = hdrText.match(/(SDS\\w+|SHS\\w+)/);\n  const model = modelMatch ? modelMatch[1] : 'Siglent SDS';\n\n  const channels = [];\n  let offset = hdrLen;\n\n  for (let c = 0; c < 4; c++) {\n    if (!chEnabled[c]) continue;\n    const vd = (Number.isFinite(vDiv[c]) && vDiv[c] > 0) ? vDiv[c] : 1.0;\n    const vo = Number.isFinite(vOff[c]) ? vOff[c] : 0.0;\n    const avail = Math.min(waveLen, Math.floor((buffer.byteLength - offset) / dataWidth));\n    const samples = new Float32Array(avail);\n\n    if (dataWidth === 2) {\n      for (let i = 0; i < avail; i++) {\n        const adc = dv.getInt16(offset + i * 2, true);\n        samples[i] = (adc / codePerDiv) * vd - vo;\n      }\n    } else {\n      for (let i = 0; i < avail; i++) {\n        const raw = u8[offset + i];\n        const adc = raw > 127 ? raw - 256 : raw;\n        samples[i] = (adc / codePerDiv) * vd - vo;\n      }\n    }\n    offset += avail * dataWidth;\n\n    const st = computeStatsFromArray(samples);\n    channels.push({\n      name: 'CH' + (c + 1),\n      chNumber: channels.length + 1,\n      unit: 'V',\n      kind: 'analog',\n      scale: 1,\n      offset: 0,\n      samples,\n      min: st.min,\n      max: st.max,\n      mean: st.mean,\n      std: st.std,\n      xIncrement: sampleInterval,\n      sampleInterval,\n      enabled: true,\n    });\n  }\n\n  return normalizeWaveform({\n    format: { name: `Siglent V${verMajor}`, desc: 'Siglent SDS .bin' },\n    parserId: 'siglent-bin',\n    model,\n    serial: null,\n    date: null,\n    time: null,\n    fileSize: buffer.byteLength,\n    sampleInterval,\n    supportsBinaryCrop: false,\n    supportsOutlierFilter: false,\n    channels,\n  });\n}\n\n// ============================================================\n// TEKTRONIX PARSER (.isf & .wfm WFM#001/002/003)\n// ============================================================\n\nfunction isTektronixIsf(buffer, filename) {\n  if (!buffer || buffer.byteLength < 40) return false;\n  const head = readAsciiString(new Uint8Array(buffer, 0, Math.min(256, buffer.byteLength)), 0, 256);\n  return (head.includes(':WFMPRE:') || head.includes(':WFMP:') || (head.includes('NR_PT') && head.includes('CURVE #')));\n}\n\nfunction parseTektronixIsf(buffer) {\n  const u8 = new Uint8Array(buffer);\n  const dv = new DataView(buffer);\n\n  // Locate \"CURVE #\" marker in ASCII header\n  const scanLimit = Math.min(u8.length, 4096);\n  const headStr = String.fromCharCode.apply(null, u8.subarray(0, scanLimit));\n  const curvePos = headStr.indexOf('CURVE #');\n  if (curvePos < 0) throw new Error('Tektronix .isf 中未找到 CURVE # 数据段');\n\n  const headerPart = headStr.slice(0, curvePos);\n  const meta = {};\n  for (const token of headerPart.split(';')) {\n    const trimmed = token.trim();\n    if (!trimmed) continue;\n    const sp = trimmed.indexOf(' ');\n    if (sp < 0) continue;\n    let key = trimmed.slice(0, sp).trim().toUpperCase();\n    // Strip leading \":WFMPRE:\" or \":WFMP:\" prefix\n    const lastColon = key.lastIndexOf(':');\n    if (lastColon >= 0) key = key.slice(lastColon + 1);\n    const val = trimmed.slice(sp + 1).trim().replace(/^\"|\"$/g, '');\n    meta[key] = val;\n  }\n\n  const hashPos = curvePos + 6; // index of '#'\n  const numDigits = parseInt(String.fromCharCode(u8[hashPos + 1]), 10);\n  if (!Number.isInteger(numDigits) || numDigits < 1 || numDigits > 9) {\n    throw new Error('Tektronix .isf CURVE 长度前缀无效');\n  }\n  const lenStr = String.fromCharCode.apply(null, u8.subarray(hashPos + 2, hashPos + 2 + numDigits));\n  const byteLen = parseInt(lenStr, 10);\n  const dataStart = hashPos + 2 + numDigits;\n\n  const bytNr = parseInt(meta.BYT_NR || '2', 10) || 2;\n  const littleEndian = (meta.BYT_OR || 'MSB').toUpperCase() === 'LSB';\n  const isUnsigned = (meta.BN_FMT || 'RI').toUpperCase() === 'RP';\n  const xIncr = parseFloat(meta.XINCR) || 1e-6;\n  const xZero = parseFloat(meta.XZERO) || 0;\n  const yMult = parseFloat(meta.YMULT) || 1.0;\n  const yZero = parseFloat(meta.YZERO) || 0.0;\n  const yOff = parseFloat(meta.YOFF) || 0.0;\n  const yUnit = (meta.YUNIT || 'V').replace(/^\"|\"$/g, '') || 'V';\n  const wfid = meta.WFID || '';\n  const chName = (wfid.split(',')[0] || 'CH1').trim() || 'CH1';\n\n  const availBytes = Math.min(byteLen, buffer.byteLength - dataStart);\n  const nPts = Math.floor(availBytes / bytNr);\n  if (nPts <= 0) throw new Error('Tektronix .isf 采样点数为 0');\n\n  const samples = new Float32Array(nPts);\n  for (let i = 0; i < nPts; i++) {\n    let raw;\n    if (bytNr === 1) {\n      raw = isUnsigned ? u8[dataStart + i] : dv.getInt8(dataStart + i);\n    } else if (bytNr === 2) {\n      raw = isUnsigned ? dv.getUint16(dataStart + i * 2, littleEndian) : dv.getInt16(dataStart + i * 2, littleEndian);\n    } else if (bytNr === 4) {\n      raw = dv.getFloat32(dataStart + i * 4, littleEndian);\n    } else {\n      raw = dv.getInt16(dataStart + i * 2, littleEndian);\n    }\n    samples[i] = yZero + yMult * (raw - yOff);\n  }\n\n  const st = computeStatsFromArray(samples);\n  return normalizeWaveform({\n    format: { name: 'Tek ISF', desc: 'Tektronix .isf 内部存储格式' },\n    parserId: 'tektronix-isf',\n    model: 'Tektronix',\n    serial: null,\n    date: null,\n    time: null,\n    fileSize: buffer.byteLength,\n    sampleInterval: xIncr,\n    tOrigin: xZero,\n    supportsBinaryCrop: false,\n    supportsOutlierFilter: false,\n    channels: [{\n      name: chName,\n      chNumber: 1,\n      unit: yUnit,\n      kind: 'analog',\n      scale: 1,\n      offset: 0,\n      samples,\n      min: st.min,\n      max: st.max,\n      mean: st.mean,\n      std: st.std,\n      xIncrement: xIncr,\n      sampleInterval: xIncr,\n      enabled: true,\n    }],\n  });\n}\n\nfunction isTektronixWfm(buffer) {\n  if (!buffer || buffer.byteLength < 838) return false;\n  const dv = new DataView(buffer);\n  const bom = dv.getUint16(0, true);\n  if (bom !== 0x0F0F && bom !== 0xF0F0) return false;\n  const ver = readAsciiString(new Uint8Array(buffer, 2, 8), 0, 8);\n  return ver.startsWith(':WFM#00');\n}\n\nfunction parseTektronixWfm(buffer) {\n  const dv = new DataView(buffer);\n  const u8 = new Uint8Array(buffer);\n  const le = dv.getUint16(0, true) === 0x0F0F;\n  const ver = readAsciiString(u8, 2, 8); // e.g. \":WFM#003\"\n  const numBytesPerPoint = u8[15] || 2;\n  const byteOffsetToCurve = dv.getInt32(16, le);\n  const label = readAsciiString(u8, 40, 32) || 'CH1';\n\n  // Explicit dimension 1 (vertical) starts around offset 168 in WFM#001/002/003\n  const dim1Off = 168;\n  const yScale = dv.getFloat64(dim1Off, le);\n  const yOffset = dv.getFloat64(dim1Off + 8, le);\n  const yUnit = readAsciiString(u8, dim1Off + 20, 20) || 'V';\n  const formatCode = dv.getInt32(dim1Off + 72, le); // 0=int16, 1=int32, 2=uint32, 3=uint64, 4=fp32, 5=fp64, 6=uint8, 7=int8\n\n  // Implicit dimension 1 (horizontal time) starts at offset 488\n  const imp1Off = 488;\n  const xScale = dv.getFloat64(imp1Off, le);\n  const xOffset = dv.getFloat64(imp1Off + 8, le);\n  const dimSize = dv.getUint32(imp1Off + 16, le);\n\n  const startOff = (byteOffsetToCurve >= 512 && byteOffsetToCurve < buffer.byteLength) ? byteOffsetToCurve : 838;\n  const nAvail = Math.min(\n    dimSize > 0 ? dimSize : Infinity,\n    Math.floor((buffer.byteLength - startOff) / numBytesPerPoint)\n  );\n  if (nAvail <= 0) throw new Error('Tektronix .wfm 中无有效采样点');\n\n  const samples = new Float32Array(nAvail);\n  const useScale = Number.isFinite(yScale) && yScale !== 0 ? yScale : 1;\n  const useOff = Number.isFinite(yOffset) ? yOffset : 0;\n\n  for (let i = 0; i < nAvail; i++) {\n    let raw;\n    if (formatCode === 4 || (numBytesPerPoint === 4 && formatCode !== 1 && formatCode !== 2)) {\n      raw = dv.getFloat32(startOff + i * 4, le);\n      samples[i] = raw;\n    } else if (numBytesPerPoint === 1) {\n      raw = formatCode === 6 ? u8[startOff + i] : dv.getInt8(startOff + i);\n      samples[i] = raw * useScale + useOff;\n    } else if (numBytesPerPoint === 2) {\n      raw = dv.getInt16(startOff + i * 2, le);\n      samples[i] = raw * useScale + useOff;\n    } else {\n      raw = dv.getInt32(startOff + i * 4, le);\n      samples[i] = raw * useScale + useOff;\n    }\n  }\n\n  const dt = (Number.isFinite(xScale) && xScale > 0) ? xScale : 1e-6;\n  const st = computeStatsFromArray(samples);\n  return normalizeWaveform({\n    format: { name: ver.replace(':', ''), desc: 'Tektronix .wfm 波形文件' },\n    parserId: 'tektronix-wfm',\n    model: 'Tektronix',\n    serial: null,\n    date: null,\n    time: null,\n    fileSize: buffer.byteLength,\n    sampleInterval: dt,\n    tOrigin: Number.isFinite(xOffset) ? xOffset : 0,\n    supportsBinaryCrop: false,\n    supportsOutlierFilter: false,\n    channels: [{\n      name: label,\n      chNumber: 1,\n      unit: yUnit,\n      kind: 'analog',\n      scale: 1,\n      offset: 0,\n      samples,\n      min: st.min,\n      max: st.max,\n      mean: st.mean,\n      std: st.std,\n      xIncrement: dt,\n      sampleInterval: dt,\n      enabled: true,\n    }],\n  });\n}\n\n// ============================================================\n// UNIVERSAL STREAMING CSV / TSV / TXT WAVEFORM PARSER\n// Decodes in 1 MB chunks with growable Float32Array buffers to avoid\n// text.split() memory spikes on 100 MB+ oscilloscope CSV captures.\n// ============================================================\n\nfunction isCsvText(buffer, filename) {\n  if (filename && /\\.(csv|tsv|txt)$/i.test(filename)) return true;\n  if (!buffer || buffer.byteLength < 8) return false;\n  const u8 = new Uint8Array(buffer, 0, Math.min(512, buffer.byteLength));\n  let nonPrintable = 0;\n  for (let i = 0; i < u8.length; i++) {\n    const c = u8[i];\n    if (c === 0) return false;\n    if (c < 9 || (c > 13 && c < 32)) nonPrintable++;\n  }\n  if (nonPrintable > u8.length * 0.05) return false;\n  const sample = decodeTextBuffer(buffer.slice(0, Math.min(1024, buffer.byteLength)));\n  if (sample.includes('$timescale') || sample.includes('$var')) return false;\n  const lines = sample.split(/\\r?\\n/).filter(l => l.trim().length > 0);\n  return lines.length >= 2 && /[,;\\t]/.test(sample);\n}\n\nfunction detectTimeUnitFactor(headerText) {\n  const s = (headerText || '').toLowerCase();\n  if (/\\bns\\b|nanosec|\\(ns\\)|\\[ns\\]|_ns\\b/.test(s)) return 1e-9;\n  if (/\\b(us|µs|μs)\\b|microsec|\\((us|µs|μs)\\)|\\[(us|µs|μs)\\]|_us\\b/.test(s)) return 1e-6;\n  if (/\\bms\\b|millisec|\\(ms\\)|\\[ms\\]|_ms\\b/.test(s)) return 1e-3;\n  return 1.0;\n}\n\nfunction extractNameAndUnit(rawHeader, fallbackName) {\n  const h = (rawHeader || '').trim().replace(/^[\"']|[\"']$/g, '');\n  if (!h) return { name: fallbackName, unit: 'V' };\n  const m = h.match(/^(.+?)\\s*[\\(\\[]([^)\\]]{1,12})[\\)\\]]\\s*$/);\n  if (m) return { name: m[1].trim() || fallbackName, unit: m[2].trim() || 'V' };\n  const uMatch = h.match(/^(.+?)_(V|mV|A|mA|W|Hz|dB|C)$/i);\n  if (uMatch) return { name: uMatch[1].trim() || fallbackName, unit: uMatch[2] };\n  return { name: h, unit: 'V' };\n}\n\nfunction parseCsvWaveform(buffer, options = {}) {\n  const u8 = new Uint8Array(buffer);\n  let byteOffset = (u8.length >= 3 && u8[0] === 0xEF && u8[1] === 0xBB && u8[2] === 0xBF) ? 3 : 0;\n\n  const splitLine = (line, delim) => {\n    if (delim === 'ws') return line.trim().split(/\\s+/);\n    return line.split(delim).map(s => s.trim().replace(/^[\"']|[\"']$/g, ''));\n  };\n  const detectDelimiter = (line) => {\n    if (line.includes('\\t')) return '\\t';\n    if (line.includes(',')) return ',';\n    if (line.includes(';')) return ';';\n    return 'ws';\n  };\n  const isNumericRow = (parts) => {\n    if (parts.length < 1) return false;\n    let numCount = 0, nonEmpty = 0;\n    for (const p of parts) {\n      if (p === '') continue;\n      nonEmpty++;\n      if (Number.isFinite(Number(p))) numCount++;\n    }\n    return nonEmpty >= 1 && numCount >= Math.max(1, Math.ceil(nonEmpty * 0.7));\n  };\n\n  // Pass 1: inspect first 32 KB to detect header, delimiter, columns & metadata\n  const probeBytes = u8.subarray(byteOffset, Math.min(u8.length, byteOffset + 32768));\n  const probeText = decodeTextBuffer(probeBytes.buffer.slice(probeBytes.byteOffset, probeBytes.byteOffset + probeBytes.byteLength));\n  const probeLines = probeText.split(/\\r?\\n/);\n\n  let metaSampleInterval = 0;\n  let metaModel = null;\n  let delimiter = null;\n  let headerParts = null;\n  let dataStartLine = -1;\n\n  for (let i = 0; i < Math.min(probeLines.length, 200); i++) {\n    const line = probeLines[i].trim();\n    if (!line || line.startsWith('#') || line.startsWith('//')) {\n      const rateM = line.match(/sample\\s*rate[^0-9]*([0-9.eE+-]+)/i);\n      if (rateM) { const r = parseFloat(rateM[1]); if (r > 0) metaSampleInterval = 1 / r; }\n      const incM = line.match(/(increment|x_?incr|dt|interval)[^0-9]*([0-9.eE+-]+)/i);\n      if (incM) { const dt = parseFloat(incM[2]); if (dt > 0) metaSampleInterval = dt; }\n      continue;\n    }\n    const candDelim = delimiter || detectDelimiter(line);\n    const parts = splitLine(line, candDelim);\n\n    if (parts.length >= 2 && /increment/i.test(line) && i + 1 < probeLines.length) {\n      const nextParts = splitLine(probeLines[i + 1].trim(), candDelim);\n      const incIdx = parts.findIndex(p => /^increment$/i.test(p));\n      if (incIdx >= 0 && nextParts[incIdx]) {\n        const dt = parseFloat(nextParts[incIdx]);\n        if (Number.isFinite(dt) && dt > 0) metaSampleInterval = dt;\n      }\n    }\n    if (parts.length >= 2 && /^model/i.test(parts[0]) && parts[1]) metaModel = parts[1];\n\n    if (isNumericRow(parts)) {\n      delimiter = candDelim;\n      dataStartLine = i;\n      break;\n    } else if (parts.length >= 1 && !/^(second|volt|amp|s|v|a|ms|us|ns)$/i.test(parts[0])) {\n      headerParts = parts;\n    }\n  }\n\n  if (dataStartLine < 0) throw new Error('CSV/TSV 文件中未找到数值数据行');\n\n  const firstParts = splitLine(probeLines[dataStartLine].trim(), delimiter);\n  const nCols = firstParts.length;\n\n  let hasTimeCol = false;\n  let timeFactor = 1.0;\n  if (nCols >= 2) {\n    const h0 = headerParts && headerParts[0] ? headerParts[0] : '';\n    if (/^(t|time|time_s|time_ms|time_us|time_ns|x|second|sec|timestamp)/i.test(h0)) {\n      hasTimeCol = true;\n      timeFactor = detectTimeUnitFactor(h0);\n    } else {\n      let mono = true, prev = parseFloat(firstParts[0]), checked = 0;\n      for (let i = dataStartLine + 1; i < Math.min(probeLines.length, dataStartLine + 12); i++) {\n        const l = probeLines[i].trim();\n        if (!l) continue;\n        const v = parseFloat(splitLine(l, delimiter)[0]);\n        if (!Number.isFinite(v) || v <= prev) { mono = false; break; }\n        prev = v; checked++;\n      }\n      if (mono && checked >= 3) hasTimeCol = true;\n    }\n  }\n\n  const chColIndices = [];\n  for (let c = hasTimeCol ? 1 : 0; c < nCols; c++) {\n    if (firstParts[c] === '' || firstParts[c] === undefined) continue;\n    if (headerParts && headerParts[c] && /^(start|increment)$/i.test(headerParts[c])) continue;\n    chColIndices.push(c);\n  }\n  if (chColIndices.length === 0) throw new Error('CSV/TSV 文件中未找到有效的波形数据列');\n\n  // Pass 2: streaming chunked UTF-8 decode + growable Float32Array\n  let capacity = Math.max(1024, Math.min(2000000, Math.ceil(buffer.byteLength / Math.max(12, nCols * 7))));\n  let buffers = chColIndices.map(() => new Float32Array(capacity));\n  let rowCount = 0;\n  let lineIndex = 0;\n  let tFirst = NaN, tSecond = NaN, tLast = NaN;\n\n  const ensureCapacity = () => {\n    if (rowCount < capacity) return;\n    capacity = Math.floor(capacity * 1.6) + 1024;\n    buffers = buffers.map(old => {\n      const next = new Float32Array(capacity);\n      next.set(old);\n      return next;\n    });\n  };\n\n  const processLine = (rawLine) => {\n    const idx = lineIndex++;\n    if (idx < dataStartLine) return;\n    const line = rawLine.trim();\n    if (!line || line.startsWith('#')) return;\n    const parts = splitLine(line, delimiter);\n    if (parts.length < chColIndices[0] + 1) return;\n\n    if (hasTimeCol) {\n      const tv = parseFloat(parts[0]);\n      if (Number.isFinite(tv)) {\n        const tSec = tv * timeFactor;\n        if (!Number.isFinite(tFirst)) tFirst = tSec;\n        else if (!Number.isFinite(tSecond)) tSecond = tSec;\n        tLast = tSec;\n      }\n    }\n\n    ensureCapacity();\n    let anyValid = false;\n    for (let k = 0; k < chColIndices.length; k++) {\n      const rawStr = parts[chColIndices[k]];\n      const val = (rawStr === '' || rawStr === undefined) ? NaN : parseFloat(rawStr);\n      buffers[k][rowCount] = Number.isFinite(val) ? val : NaN;\n      if (Number.isFinite(val)) anyValid = true;\n    }\n    if (anyValid) rowCount++;\n  };\n\n  const CHUNK_SIZE = 1024 * 1024; // 1 MB chunks\n  const decoder = typeof TextDecoder !== 'undefined' ? new TextDecoder('utf-8', { fatal: false }) : null;\n  let carry = '';\n\n  for (let pos = byteOffset; pos < u8.length; pos += CHUNK_SIZE) {\n    const end = Math.min(u8.length, pos + CHUNK_SIZE);\n    const slice = u8.subarray(pos, end);\n    const chunkStr = decoder\n      ? decoder.decode(slice, { stream: end < u8.length })\n      : String.fromCharCode.apply(null, slice);\n    const combined = carry + chunkStr;\n    let start = 0;\n    for (let p = 0; p < combined.length; p++) {\n      if (combined.charCodeAt(p) === 10) {\n        processLine(combined.slice(start, p));\n        start = p + 1;\n      }\n    }\n    carry = combined.slice(start);\n  }\n  if (carry.length > 0) processLine(carry);\n\n  if (rowCount < 2) throw new Error('CSV/TSV 有效采样点数不足（至少需要 2 点）');\n\n  let sampleInterval = metaSampleInterval;\n  if (!(sampleInterval > 0) && hasTimeCol && Number.isFinite(tFirst) && Number.isFinite(tLast) && rowCount > 1) {\n    const avgDt = (tLast - tFirst) / (rowCount - 1);\n    if (Number.isFinite(avgDt) && avgDt > 0) sampleInterval = avgDt;\n    else if (Number.isFinite(tSecond) && tSecond > tFirst) sampleInterval = tSecond - tFirst;\n  }\n  if (!(sampleInterval > 0)) {\n    sampleInterval = (options && options.sampleRate > 0) ? (1 / options.sampleRate) : 1e-3;\n  }\n\n  const channels = chColIndices.map((colIdx, k) => {\n    const samples = buffers[k].subarray(0, rowCount);\n    const meta = extractNameAndUnit(headerParts && headerParts[colIdx], 'CH' + (k + 1));\n    const st = computeStatsFromArray(samples);\n    return {\n      name: meta.name,\n      chNumber: k + 1,\n      unit: meta.unit,\n      kind: 'analog',\n      scale: 1,\n      offset: 0,\n      samples,\n      min: st.min,\n      max: st.max,\n      mean: st.mean,\n      std: st.std,\n      xIncrement: sampleInterval,\n      sampleInterval,\n      enabled: true,\n    };\n  });\n\n  const delimName = delimiter === '\\t' ? 'TSV' : (delimiter === ';' ? 'CSV(;)' : 'CSV');\n  return normalizeWaveform({\n    format: { name: delimName, desc: '通用文本表格波形 (' + delimName + ')' },\n    parserId: 'csv',\n    model: metaModel || 'CSV/TSV',\n    serial: null,\n    date: null,\n    time: null,\n    fileSize: buffer.byteLength,\n    sampleInterval,\n    tOrigin: Number.isFinite(tFirst) ? tFirst : 0,\n    supportsBinaryCrop: false,\n    supportsOutlierFilter: false,\n    channels,\n  });\n}\n\n// ============================================================\n// WAV / PCM AUDIO & SENSOR WAVEFORM PARSER (.wav)\n// Supports PCM 8/16/24/32-bit and IEEE Float 32/64-bit, multi-channel.\n// ============================================================\n\nfunction isWavFile(buffer) {\n  if (!buffer || buffer.byteLength < 44) return false;\n  const u8 = new Uint8Array(buffer, 0, 12);\n  return (\n    u8[0] === 0x52 && u8[1] === 0x49 && u8[2] === 0x46 && u8[3] === 0x46 && // \"RIFF\"\n    u8[8] === 0x57 && u8[9] === 0x41 && u8[10] === 0x56 && u8[11] === 0x45  // \"WAVE\"\n  );\n}\n\nfunction parseWavFile(buffer) {\n  if (!isWavFile(buffer)) throw new Error('不是有效的 RIFF/WAVE (.wav) 文件');\n  const dv = new DataView(buffer);\n  const u8 = new Uint8Array(buffer);\n\n  let audioFormat = 1; // 1 = PCM, 3 = IEEE float, 0xFFFE = extensible\n  let numChannels = 1;\n  let sampleRate = 44100;\n  let bitsPerSample = 16;\n  let dataStart = -1;\n  let dataSize = 0;\n\n  let offset = 12;\n  while (offset + 8 <= buffer.byteLength) {\n    const chunkId = String.fromCharCode(u8[offset], u8[offset + 1], u8[offset + 2], u8[offset + 3]);\n    const chunkSize = dv.getUint32(offset + 4, true);\n    const body = offset + 8;\n\n    if (chunkId === 'fmt ' && body + 16 <= buffer.byteLength) {\n      audioFormat = dv.getUint16(body, true);\n      numChannels = dv.getUint16(body + 2, true);\n      sampleRate = dv.getUint32(body + 4, true);\n      bitsPerSample = dv.getUint16(body + 14, true);\n      if (audioFormat === 0xFFFE && chunkSize >= 40 && body + 26 <= buffer.byteLength) {\n        audioFormat = dv.getUint16(body + 24, true);\n      }\n    } else if (chunkId === 'data') {\n      dataStart = body;\n      dataSize = Math.min(chunkSize, buffer.byteLength - body);\n      break;\n    }\n    offset = body + chunkSize + (chunkSize & 1); // word-aligned chunks\n  }\n\n  if (dataStart < 0 || dataSize <= 0) throw new Error('WAV 文件中未找到 data 区块');\n  if (audioFormat !== 1 && audioFormat !== 3) {\n    throw new Error(`暂不支持压缩 WAV 编码格式 (format=${audioFormat})，仅支持 PCM / IEEE Float`);\n  }\n\n  const bytesPerSample = Math.max(1, bitsPerSample >> 3);\n  const blockAlign = bytesPerSample * numChannels;\n  const nFrames = Math.floor(dataSize / blockAlign);\n  if (nFrames <= 0) throw new Error('WAV 采样点数为 0');\n\n  const sampleInterval = 1.0 / sampleRate;\n  const chNames = numChannels === 1 ? ['Mono'] : (numChannels === 2 ? ['Left', 'Right'] : null);\n  const arrays = Array.from({ length: numChannels }, () => new Float32Array(nFrames));\n\n  for (let i = 0; i < nFrames; i++) {\n    const frameOff = dataStart + i * blockAlign;\n    for (let c = 0; c < numChannels; c++) {\n      const p = frameOff + c * bytesPerSample;\n      let val = 0;\n      if (audioFormat === 3) {\n        val = bitsPerSample === 64 ? dv.getFloat64(p, true) : dv.getFloat32(p, true);\n      } else if (bitsPerSample === 8) {\n        val = (u8[p] - 128) / 128.0;\n      } else if (bitsPerSample === 16) {\n        val = dv.getInt16(p, true) / 32768.0;\n      } else if (bitsPerSample === 24) {\n        let s = u8[p] | (u8[p + 1] << 8) | (u8[p + 2] << 16);\n        if (s & 0x800000) s |= ~0xFFFFFF;\n        val = s / 8388608.0;\n      } else if (bitsPerSample === 32) {\n        val = dv.getInt32(p, true) / 2147483648.0;\n      }\n      arrays[c][i] = val;\n    }\n  }\n\n  const channels = arrays.map((samples, c) => {\n    const st = computeStatsFromArray(samples);\n    return {\n      name: chNames ? chNames[c] : ('CH' + (c + 1)),\n      chNumber: c + 1,\n      unit: 'FS',\n      kind: 'analog',\n      scale: 1,\n      offset: 0,\n      samples,\n      min: st.min,\n      max: st.max,\n      mean: st.mean,\n      std: st.std,\n      xIncrement: sampleInterval,\n      sampleInterval,\n      enabled: true,\n    };\n  });\n\n  const encLabel = audioFormat === 3 ? `Float${bitsPerSample}` : `PCM${bitsPerSample}`;\n  return normalizeWaveform({\n    format: { name: 'WAV ' + encLabel, desc: `RIFF/WAVE (${encLabel}, ${numChannels}ch)` },\n    parserId: 'wav',\n    model: 'WAV Audio/Sensor',\n    serial: null,\n    date: null,\n    time: null,\n    fileSize: buffer.byteLength,\n    sampleInterval,\n    supportsBinaryCrop: false,\n    supportsOutlierFilter: false,\n    channels,\n  });\n}\n\n// ============================================================\n// VCD (Value Change Dump, IEEE 1364) DIGITAL WAVEFORM PARSER (.vcd)\n// Parses $timescale, $var, $dumpvars, #timestamps, scalar & vector changes\n// and resamples onto a uniform time grid for synchronized multi-channel viewing.\n// ============================================================\n\nfunction isVcdFile(buffer, filename) {\n  if (filename && /\\.vcd$/i.test(filename)) return true;\n  if (!buffer || buffer.byteLength < 20) return false;\n  const head = decodeTextBuffer(buffer.slice(0, Math.min(2048, buffer.byteLength)));\n  return head.includes('$var') && (head.includes('$enddefinitions') || head.includes('$timescale'));\n}\n\nfunction parseVcdTimescale(str) {\n  const m = (str || '').match(/(\\d+(?:\\.\\d+)?)\\s*(fs|ps|ns|us|ms|s)/i);\n  if (!m) return 1e-9;\n  const num = parseFloat(m[1]);\n  const map = { fs: 1e-15, ps: 1e-12, ns: 1e-9, us: 1e-6, ms: 1e-3, s: 1 };\n  return num * (map[m[2].toLowerCase()] || 1e-9);\n}\n\nfunction parseVcdFile(buffer) {\n  const text = decodeTextBuffer(buffer);\n  const lines = text.split(/\\r?\\n/);\n\n  let timescaleSec = 1e-9;\n  let version = null;\n  let date = null;\n  const signals = []; // { id, name, width, events: [{ t, v }] }\n  const idMap = new Map();\n  const scopeStack = [];\n\n  let i = 0;\n  let inDefs = true;\n\n  // Header parsing\n  while (i < lines.length && inDefs) {\n    const line = lines[i].trim();\n    i++;\n    if (!line) continue;\n\n    if (line.startsWith('$timescale')) {\n      let block = line.replace('$timescale', '');\n      while (!block.includes('$end') && i < lines.length) {\n        block += ' ' + lines[i++];\n      }\n      timescaleSec = parseVcdTimescale(block.replace('$end', ''));\n    } else if (line.startsWith('$date')) {\n      let block = line.replace('$date', '');\n      while (!block.includes('$end') && i < lines.length) block += ' ' + lines[i++];\n      date = block.replace('$end', '').trim() || null;\n    } else if (line.startsWith('$version')) {\n      let block = line.replace('$version', '');\n      while (!block.includes('$end') && i < lines.length) block += ' ' + lines[i++];\n      version = block.replace('$end', '').trim() || null;\n    } else if (line.startsWith('$scope')) {\n      const parts = line.split(/\\s+/);\n      if (parts[2]) scopeStack.push(parts[2]);\n    } else if (line.startsWith('$upscope')) {\n      scopeStack.pop();\n    } else if (line.startsWith('$var')) {\n      // $var wire 1 ! clk $end\n      const parts = line.split(/\\s+/);\n      if (parts.length >= 5) {\n        const width = parseInt(parts[2], 10) || 1;\n        const id = parts[3];\n        const rawName = parts[4];\n        const fullName = scopeStack.length ? `${scopeStack[scopeStack.length - 1]}.${rawName}` : rawName;\n        if (!idMap.has(id) && signals.length < 32) {\n          const sig = { id, name: fullName, width, events: [] };\n          signals.push(sig);\n          idMap.set(id, sig);\n        }\n      }\n    } else if (line.includes('$enddefinitions')) {\n      inDefs = false;\n    }\n  }\n\n  if (signals.length === 0) throw new Error('VCD 文件中未找到信号定义 ($var)');\n\n  // Value change section\n  let curT = 0;\n  let maxT = 0;\n  let minStep = Infinity;\n  let prevT = null;\n\n  for (; i < lines.length; i++) {\n    const line = lines[i].trim();\n    if (!line || line.startsWith('$')) continue;\n\n    if (line[0] === '#') {\n      const t = parseInt(line.slice(1), 10);\n      if (Number.isFinite(t)) {\n        if (prevT !== null && t > prevT && (t - prevT) < minStep) {\n          minStep = t - prevT;\n        }\n        prevT = t;\n        curT = t;\n        if (t > maxT) maxT = t;\n      }\n      continue;\n    }\n\n    const c0 = line[0];\n    if (c0 === '0' || c0 === '1' || c0 === 'x' || c0 === 'X' || c0 === 'z' || c0 === 'Z') {\n      const id = line.slice(1).trim();\n      const sig = idMap.get(id);\n      if (sig) {\n        const val = c0 === '1' ? 1 : (c0 === '0' ? 0 : NaN);\n        sig.events.push({ t: curT, v: val });\n      }\n    } else if (c0 === 'b' || c0 === 'B') {\n      const sp = line.indexOf(' ');\n      if (sp > 1) {\n        const bits = line.slice(1, sp);\n        const id = line.slice(sp + 1).trim();\n        const sig = idMap.get(id);\n        if (sig) {\n          const val = /^[01]+$/.test(bits) ? parseInt(bits, 2) : NaN;\n          sig.events.push({ t: curT, v: val });\n        }\n      }\n    } else if (c0 === 'r' || c0 === 'R') {\n      const sp = line.indexOf(' ');\n      if (sp > 1) {\n        const val = parseFloat(line.slice(1, sp));\n        const id = line.slice(sp + 1).trim();\n        const sig = idMap.get(id);\n        if (sig) sig.events.push({ t: curT, v: Number.isFinite(val) ? val : NaN });\n      }\n    }\n  }\n\n  // Choose a uniform resampling step so total samples stay bounded (<= 200,000 pts/ch)\n  const MAX_POINTS = 200000;\n  let stepTicks = Number.isFinite(minStep) && minStep > 0 ? minStep : 1;\n  if (maxT <= 0) maxT = 100;\n  let nSamples = Math.floor(maxT / stepTicks) + 1;\n  if (nSamples > MAX_POINTS) {\n    stepTicks = maxT / (MAX_POINTS - 1);\n    nSamples = MAX_POINTS;\n  } else if (nSamples < 64) {\n    stepTicks = maxT / 63;\n    nSamples = 64;\n  }\n\n  const sampleInterval = stepTicks * timescaleSec;\n  const channels = signals.map((sig, idx) => {\n    const samples = new Float32Array(nSamples);\n    let evIdx = 0;\n    let curVal = sig.events.length ? sig.events[0].v : 0;\n    for (let s = 0; s < nSamples; s++) {\n      const tTick = s * stepTicks;\n      while (evIdx < sig.events.length && sig.events[evIdx].t <= tTick) {\n        curVal = sig.events[evIdx].v;\n        evIdx++;\n      }\n      samples[s] = curVal;\n    }\n    const st = computeStatsFromArray(samples);\n    return {\n      name: sig.name,\n      chNumber: idx + 1,\n      unit: sig.width === 1 ? 'logic' : 'val',\n      kind: 'digital',\n      scale: 1,\n      offset: 0,\n      samples,\n      min: st.min,\n      max: st.max,\n      mean: st.mean,\n      std: st.std,\n      xIncrement: sampleInterval,\n      sampleInterval,\n      enabled: true,\n    };\n  });\n\n  return normalizeWaveform({\n    format: { name: 'VCD', desc: 'IEEE 1364 数字逻辑波形 (.vcd)' },\n    parserId: 'vcd',\n    model: version || 'Logic / VCD',\n    serial: null,\n    date,\n    time: null,\n    fileSize: buffer.byteLength,\n    sampleInterval,\n    supportsBinaryCrop: false,\n    supportsOutlierFilter: false,\n    channels,\n  });\n}\n\n// ============================================================\n// GENERIC RAW BINARY PARSER (.raw / custom binary fallback)\n// Lets users open ANY flat binary capture by specifying dtype,\n// endianness, channel count, layout (interleaved / planar),\n// header skip bytes, sample rate, scale, offset, and unit.\n// ============================================================\n\nconst RAW_DTYPE_SIZES = {\n  int8: 1,\n  uint8: 1,\n  int16: 2,\n  uint16: 2,\n  int32: 4,\n  uint32: 4,\n  float32: 4,\n  float64: 8,\n};\n\nfunction readRawSample(dv, u8, byteOffset, dtype, littleEndian) {\n  switch (dtype) {\n    case 'int8':    return dv.getInt8(byteOffset);\n    case 'uint8':   return u8[byteOffset];\n    case 'int16':   return dv.getInt16(byteOffset, littleEndian);\n    case 'uint16':  return dv.getUint16(byteOffset, littleEndian);\n    case 'int32':   return dv.getInt32(byteOffset, littleEndian);\n    case 'uint32':  return dv.getUint32(byteOffset, littleEndian);\n    case 'float32': return dv.getFloat32(byteOffset, littleEndian);\n    case 'float64': return dv.getFloat64(byteOffset, littleEndian);\n    default:        return dv.getFloat32(byteOffset, littleEndian);\n  }\n}\n\nfunction parseRawBinary(buffer, config = {}) {\n  const dtype = RAW_DTYPE_SIZES[config.dtype] ? config.dtype : 'float32';\n  const bps = RAW_DTYPE_SIZES[dtype];\n  const littleEndian = config.endian !== 'be';\n  const layout = config.layout === 'planar' ? 'planar' : 'interleaved';\n  const nChannels = Math.max(1, Math.min(32, parseInt(config.channels, 10) || 1));\n  const headerBytes = Math.max(0, parseInt(config.headerBytes, 10) || 0);\n  const sampleRate = (Number(config.sampleRate) > 0) ? Number(config.sampleRate) : 1e6;\n  const scale = Number.isFinite(Number(config.scale)) && Number(config.scale) !== 0 ? Number(config.scale) : 1;\n  const offsetVal = Number.isFinite(Number(config.offset)) ? Number(config.offset) : 0;\n  const unit = (config.unit || 'V').trim() || 'V';\n\n  if (headerBytes >= buffer.byteLength) {\n    throw new Error('跳过的头部字节数超出文件大小');\n  }\n  const availBytes = buffer.byteLength - headerBytes;\n  const nSamples = Math.floor(availBytes / (bps * nChannels));\n  if (nSamples < 2) {\n    throw new Error('按当前参数解析出的每通道采样点数不足 2 点');\n  }\n\n  const dv = new DataView(buffer);\n  const u8 = new Uint8Array(buffer);\n  const sampleInterval = 1.0 / sampleRate;\n  const channels = [];\n\n  for (let c = 0; c < nChannels; c++) {\n    const samples = new Float32Array(nSamples);\n    if (layout === 'interleaved') {\n      const frameBytes = bps * nChannels;\n      for (let i = 0; i < nSamples; i++) {\n        const raw = readRawSample(dv, u8, headerBytes + i * frameBytes + c * bps, dtype, littleEndian);\n        samples[i] = raw * scale + offsetVal;\n      }\n    } else {\n      const chBase = headerBytes + c * nSamples * bps;\n      for (let i = 0; i < nSamples; i++) {\n        const raw = readRawSample(dv, u8, chBase + i * bps, dtype, littleEndian);\n        samples[i] = raw * scale + offsetVal;\n      }\n    }\n    const st = computeStatsFromArray(samples);\n    channels.push({\n      name: 'CH' + (c + 1),\n      chNumber: c + 1,\n      unit,\n      kind: 'analog',\n      scale: 1,\n      offset: 0,\n      samples,\n      min: st.min,\n      max: st.max,\n      mean: st.mean,\n      std: st.std,\n      xIncrement: sampleInterval,\n      sampleInterval,\n      enabled: true,\n    });\n  }\n\n  return normalizeWaveform({\n    format: { name: `RAW ${dtype}`, desc: `自定义二进制 (${dtype}, ${littleEndian ? 'LE' : 'BE'}, ${layout})` },\n    parserId: 'raw',\n    model: 'Raw Binary',\n    serial: null,\n    date: null,\n    time: null,\n    fileSize: buffer.byteLength,\n    sampleInterval,\n    supportsBinaryCrop: false,\n    supportsOutlierFilter: false,\n    channels,\n  });\n}\n\n// ============================================================\n// PARSER REGISTRY & MULTI-FILE APPEND HELPER\n// ============================================================\n\nconst PARSER_REGISTRY = [\n  { id: 'rigol-bin',     label: 'RIGOL .bin (RG01/RG02/RG03)',   test: isRigolBin,     parse: parseRigolBin },\n  { id: 'keysight-bin',  label: 'Keysight / Agilent .bin',       test: isKeysightBin,  parse: parseKeysightBin },\n  { id: 'siglent-bin',   label: 'Siglent SDS .bin',              test: isSiglentBin,   parse: parseSiglentBin },\n  { id: 'rigol-wfm',     label: 'RIGOL .wfm (DS1000Z/E)',        test: isRigolWfm,     parse: parseRigolWfm },\n  { id: 'tektronix-wfm', label: 'Tektronix .wfm (WFM#001-003)',  test: isTektronixWfm, parse: parseTektronixWfm },\n  { id: 'tektronix-isf', label: 'Tektronix .isf',                test: isTektronixIsf, parse: parseTektronixIsf },\n  { id: 'wav',           label: 'WAV Audio / Sensor (.wav)',     test: isWavFile,      parse: parseWavFile },\n  { id: 'vcd',           label: 'VCD Digital Logic (.vcd)',      test: isVcdFile,      parse: parseVcdFile },\n  { id: 'csv',           label: 'CSV / TSV Text Table',          test: isCsvText,      parse: parseCsvWaveform },\n];\n\nfunction detectWaveformParser(buffer, filename) {\n  for (const entry of PARSER_REGISTRY) {\n    try {\n      if (entry.test(buffer, filename)) return entry;\n    } catch (_) {\n      // ignore probe errors\n    }\n  }\n  return null;\n}\n\nfunction parseWaveformFile(buffer, filename, options = {}) {\n  if (options && options.forceParser === 'raw') {\n    return parseRawBinary(buffer, options.rawConfig || {});\n  }\n  const parser = detectWaveformParser(buffer, filename);\n  if (!parser) {\n    const err = new Error('未识别的文件格式，可使用「原始二进制导入」手动指定参数');\n    err.code = 'UNKNOWN_FORMAT';\n    throw err;\n  }\n  return parser.parse(buffer, options);\n}\n\n/**\n * Append channels from a second waveform onto an existing waveform for side-by-side\n * or overlay comparison. Resamples incoming channels via linear interpolation if\n * sampleInterval differs, and pads/clips to the base length cleanly.\n */\nfunction mergeAppendWaveform(baseWf, incomingWf, sourceTag) {\n  const targetN = baseWf.nSamples;\n  const baseDt = baseWf.sampleInterval;\n  const inDt = incomingWf.sampleInterval;\n  const ratio = inDt > 0 ? (baseDt / inDt) : 1;\n  const tag = (sourceTag || 'F2').replace(/\\.[^.]+$/, '').slice(0, 12);\n\n  let nextChNum = baseWf.channels.reduce((mx, c) => Math.max(mx, c.chNumber || 0), 0) + 1;\n  const added = [];\n\n  for (const ch of incomingWf.channels) {\n    const src = ch.samples;\n    const dst = new Float32Array(targetN);\n    if (Math.abs(ratio - 1) < 1e-6 && src.length === targetN) {\n      dst.set(src);\n    } else {\n      for (let i = 0; i < targetN; i++) {\n        const fIdx = i * ratio;\n        if (fIdx >= src.length) {\n          dst[i] = NaN;\n        } else {\n          const i0 = Math.floor(fIdx);\n          const i1 = Math.min(src.length - 1, i0 + 1);\n          const frac = fIdx - i0;\n          const v0 = src[i0];\n          const v1 = src[i1];\n          if (ch.kind === 'digital' || !Number.isFinite(v1)) dst[i] = v0;\n          else if (!Number.isFinite(v0)) dst[i] = v1;\n          else dst[i] = v0 + (v1 - v0) * frac;\n        }\n      }\n    }\n    const st = computeStatsFromArray(dst);\n    const newCh = {\n      name: `${ch.name} (${tag})`,\n      chNumber: nextChNum++,\n      unit: ch.unit || 'V',\n      kind: ch.kind || 'analog',\n      scale: ch.scale || 1,\n      offset: ch.offset || 0,\n      samples: dst,\n      min: st.min,\n      max: st.max,\n      mean: st.mean,\n      std: st.std,\n      xIncrement: baseDt,\n      sampleInterval: baseDt,\n      enabled: true,\n      isAppended: true,\n    };\n    baseWf.channels.push(newCh);\n    added.push(newCh);\n  }\n  baseWf.nWaveforms = baseWf.channels.length;\n  // Once channels from another file are appended, lossless RIGOL .bin crop is disabled\n  baseWf.supportsBinaryCrop = false;\n  return added;\n}";
+
+let _parseWorker = null;
+let _workerFailed = false;
+let _workerReqId = 1;
+const _workerPending = new Map();
+
+function _getParseWorker() {
+  if (_workerFailed || typeof Worker === 'undefined' || typeof Blob === 'undefined' || !WORKER_PARSER_SOURCE) {
+    return null;
+  }
+  if (_parseWorker) return _parseWorker;
+  try {
+    const fullSrc = `'use strict';\n${WORKER_PARSER_SOURCE}\n` +
+      `self.onmessage = function(e) {\n` +
+      `  const { id, buffer, filename, options } = e.data;\n` +
+      `  try {\n` +
+      `    const wf = parseWaveformFile(buffer, filename, options);\n` +
+      `    const transfers = [];\n` +
+      `    const seen = new Set();\n` +
+      `    for (const ch of wf.channels) {\n` +
+      `      if (ch.samples && ch.samples.buffer && ch.samples.buffer !== buffer && !seen.has(ch.samples.buffer)) {\n` +
+      `        seen.add(ch.samples.buffer);\n` +
+      `        transfers.push(ch.samples.buffer);\n` +
+      `      }\n` +
+      `    }\n` +
+      `    self.postMessage({ id, ok: true, waveform: wf }, transfers);\n` +
+      `  } catch (err) {\n` +
+      `    self.postMessage({ id, ok: false, message: err.message || String(err), code: err.code || '' });\n` +
+      `  }\n` +
+      `};\n`;
+    const blob = new Blob([fullSrc], { type: 'application/javascript' });
+    const url = URL.createObjectURL(blob);
+    _parseWorker = new Worker(url);
+    _parseWorker.onmessage = (e) => {
+      const { id, ok, waveform, message, code } = e.data;
+      const p = _workerPending.get(id);
+      if (!p) return;
+      _workerPending.delete(id);
+      if (ok) p.resolve(waveform);
+      else {
+        const err = new Error(message || '解析失败');
+        if (code) err.code = code;
+        p.reject(err);
+      }
+    };
+    _parseWorker.onerror = () => {
+      _workerFailed = true;
+      _parseWorker = null;
+    };
+    return _parseWorker;
+  } catch (_) {
+    _workerFailed = true;
+    return null;
+  }
+}
+
+function parseWaveformAsync(buffer, filename, options = {}) {
+  // Small files (< 1 MB) parse instantaneously on main thread without copy overhead
+  if (!buffer || buffer.byteLength < 1024 * 1024) {
+    return Promise.resolve().then(() => parseWaveformFile(buffer, filename, options));
+  }
+  const worker = _getParseWorker();
+  if (!worker) {
+    return Promise.resolve().then(() => parseWaveformFile(buffer, filename, options));
+  }
+  return new Promise((resolve, reject) => {
+    const id = _workerReqId++;
+    _workerPending.set(id, { resolve, reject });
+    // Pass a copy so rawBuffer stays intact on main thread for lossless .bin crop & reparse
+    const copy = buffer.slice(0);
+    worker.postMessage({ id, buffer: copy, filename, options }, [copy]);
+  });
 }
 
 // ---- MODULE: src/core/export.js ----
@@ -4112,6 +4887,9 @@ function buildCroppedJson(wf, options) {
       nSamples: newPoints,
       duration: newPoints * wf.sampleInterval,
     },
+    markers: (options.markers || [])
+      .filter(m => m.idx >= startIdx && m.idx < endIdx)
+      .map(m => ({ idx: m.idx - startIdx, time_s: (m.idx - startIdx) * wf.sampleInterval, label: m.label })),
     channels: selected.map(ch => {
       const arr = new Array(newPoints);
       for (let i = 0; i < newPoints; i++) {
@@ -4174,21 +4952,62 @@ function compositeChartsToPngBlob(canvases, titleText) {
 
 // ---- MODULE: src/ui/chart.js ----
 // ============================================================
-// WAVEFORM CHART (STACKED + OVERLAY + DIGITAL + SCALE/OFFSET)
-// & WINDOW-SCOPED FFT SPECTRUM CHART
+// WAVEFORM CHART (STACKED + OVERLAY + NORMALIZED + DIGITAL +
+// DARK THEME + SEARCH/MARKERS/PROTOCOL OVERLAYS) & FFT CHART
 // ============================================================
 
-const CHANNEL_PALETTE = [
-  '#EAB308', '#06B6D4', '#D946EF', '#2563EB',
-  '#8B5CF6', '#10B981', '#EF4444', '#F97316',
-  '#14B8A6', '#EC4899', '#6366F1', '#84CC16',
+const LIGHT_PALETTE = [
+  '#D97706', '#0891B2', '#C026D3', '#2563EB',
+  '#7C3AED', '#059669', '#DC2626', '#EA580C',
+  '#0D9488', '#DB2777', '#4F46E5', '#65A30D',
 ];
 
+const DARK_PALETTE = [
+  '#FFE600', '#00F0FF', '#FF4DFF', '#38BDF8',
+  '#A78BFA', '#34D399', '#FB7185', '#FB923C',
+  '#2DD4BF', '#F472B6', '#818CF8', '#A3E635',
+];
+
+function isDarkTheme() {
+  return document.documentElement.getAttribute('data-theme') === 'dark';
+}
+
 function getChColor(n) {
-  return CHANNEL_PALETTE[((n || 1) - 1) % CHANNEL_PALETTE.length];
+  const pal = isDarkTheme() ? DARK_PALETTE : LIGHT_PALETTE;
+  return pal[((n || 1) - 1) % pal.length];
+}
+
+function getChartTheme() {
+  if (isDarkTheme()) {
+    return {
+      grid: '#1c2433',
+      axisText: '#94a3b8',
+      zeroLine: 'rgba(255,255,255,0.18)',
+      badgeBg: 'rgba(13,17,23,0.88)',
+      badgeText: '#e6edf3',
+      bubbleBg: 'rgba(56, 189, 248, 0.22)',
+      bubbleStroke: '#38bdf8',
+      bubbleErrBg: 'rgba(239, 68, 68, 0.25)',
+      bubbleErrStroke: '#f87171',
+      bubbleText: '#f8fafc',
+    };
+  }
+  return {
+    grid: '#f1f1f4',
+    axisText: '#a1a1aa',
+    zeroLine: 'rgba(0,0,0,0.12)',
+    badgeBg: 'rgba(255,255,255,0.88)',
+    badgeText: '#3f3f46',
+    bubbleBg: 'rgba(59, 130, 246, 0.14)',
+    bubbleStroke: '#2563eb',
+    bubbleErrBg: 'rgba(239, 68, 68, 0.14)',
+    bubbleErrStroke: '#dc2626',
+    bubbleText: '#1e293b',
+  };
 }
 
 function formatAxisNumber(v) {
+  if (!Number.isFinite(v)) return '-';
   const a = Math.abs(v);
   if (a === 0) return '0';
   if (a >= 1000 || a < 0.001) return v.toExponential(2);
@@ -4206,7 +5025,6 @@ class WaveformChart {
     this.channel = this.channels[0];
     this.dpr = window.devicePixelRatio || 1;
     this.zoom = { tStart: 0, tEnd: this.channel ? this.channel.samples.length : 0 };
-    this.color = this.channel ? getChColor(this.channel.chNumber) : CHANNEL_PALETTE[0];
 
     this._lttbCaches = new Map();
     this._lastStatsRange = null;
@@ -4311,12 +5129,7 @@ class WaveformChart {
         const idx = Math.round(i0 + frac * (i1 - i0));
         boxStartIdx = idx;
         boxEndIdx = idx;
-        app.boxSelect.active = true;
-        app.boxSelect.startIdx = idx;
-        app.boxSelect.endIdx = idx;
-        app.boxSelect.startX = localX;
-        app.boxSelect.endX = localX;
-        app.boxSelect.mode = 'measure';
+        app.boxSelect = { active: true, startIdx: idx, endIdx: idx, startX: localX, endX: localX, mode: 'measure' };
         document.body.style.cursor = 'col-resize';
       } else if (e.button === 2 && dragMode === 'pan') {
         dragMode = 'zoombox';
@@ -4329,12 +5142,7 @@ class WaveformChart {
         const idx = Math.round(i0 + frac * (i1 - i0));
         boxStartIdx = idx;
         boxEndIdx = idx;
-        app.boxSelect.active = true;
-        app.boxSelect.startIdx = idx;
-        app.boxSelect.endIdx = idx;
-        app.boxSelect.startX = localX;
-        app.boxSelect.endX = localX;
-        app.boxSelect.mode = 'zoom';
+        app.boxSelect = { active: true, startIdx: idx, endIdx: idx, startX: localX, endX: localX, mode: 'zoom' };
         document.body.style.cursor = 'col-resize';
       }
 
@@ -4432,23 +5240,12 @@ class WaveformChart {
       const anchorIdx = z.tStart + anchorFrac * curSpan;
       let newStart = anchorIdx - anchorFrac * newSpan;
       let newEnd = newStart + newSpan;
-      if (newStart < 0) {
-        newStart = 0;
-        newEnd = Math.min(n, newSpan);
-      } else if (newEnd > n) {
-        newEnd = n;
-        newStart = Math.max(0, n - newSpan);
-      }
+      if (newStart < 0) { newStart = 0; newEnd = Math.min(n, newSpan); }
+      else if (newEnd > n) { newEnd = n; newStart = Math.max(0, n - newSpan); }
       if (app.waveform) syncGlobalZoom(newStart, newEnd);
     }, { passive: false, signal });
 
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
-  }
-
-  setZoom(tStart, tEnd) {
-    this.zoom.tStart = tStart;
-    this.zoom.tEnd = tEnd;
-    this.draw();
   }
 
   _getDownsampled(ch, i0, i1, targetPoints) {
@@ -4491,10 +5288,10 @@ class WaveformChart {
   draw() {
     this._setupCanvas();
     const ctx = this.ctx;
-    const w = this.width;
-    const h = this.height;
+    const w = this.width, h = this.height;
     ctx.clearRect(0, 0, w, h);
 
+    const theme = getChartTheme();
     const activeChannels = this.isOverlay
       ? (app.waveform ? app.waveform.channels.filter(c => c.enabled) : [])
       : (this.channel ? [this.channel] : []);
@@ -4507,6 +5304,7 @@ class WaveformChart {
 
     const sliceLen = i1 - i0;
     const targetPoints = Math.min(sliceLen, Math.max(200, Math.floor(w * 1.5)));
+    const isNormalized = this.isOverlay && app.overlayNormalized;
 
     let yMin = Infinity, yMax = -Infinity;
     const series = [];
@@ -4519,15 +5317,19 @@ class WaveformChart {
     if (!Number.isFinite(yMin)) return;
     if (yMin === yMax) { yMin -= 1; yMax += 1; }
 
-    this._lastYRange = { yMin, yMax };
-    if (app.yLocked && this.lockedYRange) {
-      yMin = this.lockedYRange.yMin;
-      yMax = this.lockedYRange.yMax;
+    if (isNormalized) {
+      yMin = 0;
+      yMax = 100;
+    } else {
+      this._lastYRange = { yMin, yMax };
+      if (app.yLocked && this.lockedYRange) {
+        yMin = this.lockedYRange.yMin;
+        yMax = this.lockedYRange.yMax;
+      }
+      const yPad = (yMax - yMin) * 0.08;
+      yMin -= yPad;
+      yMax += yPad;
     }
-
-    const yPad = (yMax - yMin) * 0.08;
-    yMin -= yPad;
-    yMax += yPad;
 
     const isLastVisible = this.isOverlay || (() => {
       if (!app.waveform) return true;
@@ -4545,33 +5347,31 @@ class WaveformChart {
     if (plotW <= 4 || plotH <= 4) return;
 
     // Grid
-    ctx.strokeStyle = '#f1f1f4';
+    ctx.strokeStyle = theme.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i <= 4; i++) {
       const y = padT + (plotH * i / 4);
-      ctx.moveTo(padL, y);
-      ctx.lineTo(padL + plotW, y);
+      ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y);
     }
     for (let i = 0; i <= 10; i++) {
       const x = padL + (plotW * i / 10);
-      ctx.moveTo(x, padT);
-      ctx.lineTo(x, padT + plotH);
+      ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH);
     }
     ctx.stroke();
 
-    // Y-axis labels
-    ctx.fillStyle = '#a1a1aa';
+    // Y labels
+    ctx.fillStyle = theme.axisText;
     ctx.font = '10px JetBrains Mono, monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
-    ctx.fillText(formatAxisNumber(yMax), padL - 5, padT + 2);
+    ctx.fillText(isNormalized ? '100%' : formatAxisNumber(yMax), padL - 5, padT + 2);
     ctx.textBaseline = 'middle';
-    ctx.fillText(formatAxisNumber((yMin + yMax) / 2), padL - 5, padT + plotH / 2);
+    ctx.fillText(isNormalized ? '50%' : formatAxisNumber((yMin + yMax) / 2), padL - 5, padT + plotH / 2);
     ctx.textBaseline = 'bottom';
-    ctx.fillText(formatAxisNumber(yMin), padL - 5, padT + plotH - 2);
+    ctx.fillText(isNormalized ? '0%' : formatAxisNumber(yMin), padL - 5, padT + plotH - 2);
 
-    // X-axis time labels on bottom chart
+    // X time labels on bottom chart
     if (isLastVisible) {
       const dt = activeChannels[0].sampleInterval;
       const tSpan = (i1 - i0) * dt;
@@ -4591,52 +5391,141 @@ class WaveformChart {
     const xScale = plotW / sliceLen;
     const yScale = plotH / (yMax - yMin);
 
-    // Zero line
-    if (yMin < 0 && yMax > 0) {
-      ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+    // Zero line (non-normalized only)
+    if (!isNormalized && yMin < 0 && yMax > 0) {
+      ctx.strokeStyle = theme.zeroLine;
       ctx.lineWidth = 1;
       ctx.setLineDash([3, 3]);
       ctx.beginPath();
       const y0 = padT + (yMax - 0) * yScale;
-      ctx.moveTo(padL, y0);
-      ctx.lineTo(padL + plotW, y0);
+      ctx.moveTo(padL, y0); ctx.lineTo(padL + plotW, y0);
       ctx.stroke();
       ctx.setLineDash([]);
     }
 
-    // Plot each channel trace
+    // Plot traces
     for (const { ch, ds } of series) {
       const { xs, ys } = ds;
+      const chMin = ds.yMin;
+      const chSpan = (ds.yMax - ds.yMin) || 1;
       ctx.strokeStyle = getChColor(ch.chNumber);
-      ctx.lineWidth = this.isOverlay ? 1.35 : 1.25;
+      ctx.lineWidth = this.isOverlay ? 1.4 : 1.3;
       ctx.beginPath();
 
       const isDigital = ch.kind === 'digital';
       let started = false;
       let prevPy = 0;
       for (let i = 0; i < xs.length; i++) {
-        const yVal = ys[i];
-        if (!Number.isFinite(yVal)) {
-          started = false;
-          continue;
-        }
+        const rawY = ys[i];
+        if (!Number.isFinite(rawY)) { started = false; continue; }
+        const yVal = isNormalized ? (8 + ((rawY - chMin) / chSpan) * 84) : rawY;
         const px = padL + xs[i] * xScale;
         const py = padT + (yMax - yVal) * yScale;
-        if (!started) {
-          ctx.moveTo(px, py);
-          started = true;
-        } else if (isDigital) {
-          ctx.lineTo(px, prevPy);
-          ctx.lineTo(px, py);
-        } else {
-          ctx.lineTo(px, py);
-        }
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else if (isDigital) { ctx.lineTo(px, prevPy); ctx.lineTo(px, py); }
+        else { ctx.lineTo(px, py); }
         prevPy = py;
       }
       ctx.stroke();
     }
 
-    // Channel badge in top-left of plot
+    // Search event markers (if active on one of this chart's channels)
+    if (app.search && app.search.matches.length > 0) {
+      const sCh = app.waveform && app.waveform.channels[app.search.channelIdx];
+      if (sCh && activeChannels.some(c => c.chNumber === sCh.chNumber)) {
+        const matches = app.search.matches;
+        const curMatchIdx = app.search.currentIdx;
+        ctx.save();
+        for (let m = 0; m < matches.length; m++) {
+          const idx = matches[m];
+          if (idx < i0 || idx > i1) continue;
+          const px = padL + (idx - i0) * xScale;
+          const isCur = m === curMatchIdx;
+          ctx.strokeStyle = isCur ? '#ef4444' : 'rgba(245, 158, 11, 0.55)';
+          ctx.lineWidth = isCur ? 1.5 : 1;
+          ctx.beginPath();
+          ctx.moveTo(px, padT);
+          ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+          if (isCur) {
+            ctx.fillStyle = '#ef4444';
+            ctx.beginPath();
+            ctx.arc(px, padT + 6, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Protocol decoder bubbles (UART / I2C / SPI)
+    if (app.decode && app.decode.frames.length > 0) {
+      const dCh = app.waveform && app.waveform.channels[app.decode.channelIdx];
+      if (dCh && activeChannels.some(c => c.chNumber === dCh.chNumber)) {
+        const frames = app.decode.frames;
+        const bh = 16;
+        const by = padT + plotH - bh - 3;
+        ctx.save();
+        ctx.font = '600 10px JetBrains Mono, monospace';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        for (const f of frames) {
+          if (f.endIdx < i0 || f.startIdx > i1) continue;
+          const x1 = Math.max(padL, padL + (f.startIdx - i0) * xScale);
+          const x2 = Math.min(padL + plotW, padL + (f.endIdx - i0) * xScale);
+          const bw = Math.max(6, x2 - x1);
+          ctx.fillStyle = f.ok ? theme.bubbleBg : theme.bubbleErrBg;
+          ctx.strokeStyle = f.ok ? theme.bubbleStroke : theme.bubbleErrStroke;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.rect(x1, by, bw, bh);
+          ctx.fill();
+          ctx.stroke();
+          if (bw >= 26) {
+            ctx.fillStyle = theme.bubbleText;
+            const tw = ctx.measureText(f.label).width;
+            if (tw + 6 <= bw) {
+              ctx.fillText(f.label, x1 + bw / 2, by + bh / 2);
+            } else if (f.value !== undefined) {
+              const shortHex = f.value.toString(16).toUpperCase().padStart(2, '0');
+              if (ctx.measureText(shortHex).width + 4 <= bw) {
+                ctx.fillText(shortHex, x1 + bw / 2, by + bh / 2);
+              }
+            }
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    // Timeline bookmarks / markers
+    if (app.markers && app.markers.length > 0) {
+      ctx.save();
+      ctx.font = '600 9px JetBrains Mono, monospace';
+      for (const mk of app.markers) {
+        if (mk.idx < i0 || mk.idx > i1) continue;
+        const px = padL + (mk.idx - i0) * xScale;
+        ctx.strokeStyle = '#8b5cf6';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([2, 2]);
+        ctx.beginPath();
+        ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        const tw = ctx.measureText(mk.label).width;
+        const pw = tw + 8;
+        const pxBox = Math.min(padL + plotW - pw, Math.max(padL, px));
+        ctx.fillStyle = '#8b5cf6';
+        ctx.fillRect(pxBox, padT + 14, pw, 13);
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(mk.label, pxBox + 4, padT + 20.5);
+      }
+      ctx.restore();
+    }
+
+    // Channel badge in top-left
     if (!this.isOverlay && this.channel) {
       const ch = this.channel;
       const scaleTag = (ch.scale !== 1 || ch.offset !== 0)
@@ -4646,11 +5535,11 @@ class WaveformChart {
       const badgeText = `${ch.name}${unitTag}${scaleTag}`;
       ctx.font = '600 10px JetBrains Mono, monospace';
       const tw = ctx.measureText(badgeText).width;
-      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fillStyle = theme.badgeBg;
       ctx.fillRect(padL + 4, padT + 2, tw + 16, 16);
       ctx.fillStyle = getChColor(ch.chNumber);
       ctx.fillRect(padL + 6, padT + 5, 4, 10);
-      ctx.fillStyle = '#3f3f46';
+      ctx.fillStyle = theme.badgeText;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(badgeText, padL + 14, padT + 10);
@@ -4658,7 +5547,7 @@ class WaveformChart {
 
     // Cursor overlay
     if (app.cursors && app.cursors.enabled) {
-      drawCursorOverlay(ctx, activeChannels, i0, i1, padL, padT, plotW, plotH, yMin, yMax);
+      drawCursorOverlay(ctx, activeChannels, i0, i1, padL, padT, plotW, plotH, yMin, yMax, isNormalized ? series : null);
     }
 
     // Live box selection
@@ -4672,7 +5561,7 @@ class WaveformChart {
         const cx2 = Math.min(padL + plotW, x2);
         if (cx2 > cx1) {
           const isZoom = app.boxSelect.mode === 'zoom';
-          ctx.fillStyle = isZoom ? 'rgba(34, 197, 94, 0.12)' : 'rgba(59, 130, 246, 0.12)';
+          ctx.fillStyle = isZoom ? 'rgba(34, 197, 94, 0.14)' : 'rgba(59, 130, 246, 0.14)';
           ctx.fillRect(cx1, padT, cx2 - cx1, plotH);
           ctx.strokeStyle = isZoom ? '#22c55e' : '#3b82f6';
           ctx.lineWidth = 1;
@@ -4686,7 +5575,7 @@ class WaveformChart {
       }
     }
 
-    // Update visible-window stats
+    // Update visible-window auto measurements
     if (!this._lastStatsRange || this._lastStatsRange.i0 !== i0 || this._lastStatsRange.i1 !== i1) {
       this._lastStatsRange = { i0, i1 };
       for (const ch of activeChannels) updateStatsPanel(ch, i0, i1);
@@ -4695,7 +5584,7 @@ class WaveformChart {
   }
 }
 
-function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin, yMax) {
+function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin, yMax, normSeries) {
   const span = i1 - i0;
   if (span <= 0) return;
   const xScale = plotW / span;
@@ -4712,8 +5601,7 @@ function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin
     ctx.lineWidth = 1;
     ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.moveTo(x, padT);
-    ctx.lineTo(x, padT + plotH);
+    ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH);
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -4732,13 +5620,18 @@ function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin
     ctx.textBaseline = 'middle';
     ctx.fillText(label, x, padT + handleH / 2);
 
-    // Draw markers for channels (in overlay mode draw dot only; in single-channel draw pill)
     const samplePos = i0 + Math.round(offset);
-    for (const ch of chList) {
+    for (let k = 0; k < chList.length; k++) {
+      const ch = chList[k];
       if (samplePos < 0 || samplePos >= ch.samples.length) continue;
       const v = getChannelDisplayValue(ch, samplePos);
       if (!Number.isFinite(v)) continue;
-      const y = padT + (yMax - v) * yScale;
+      let yPlotVal = v;
+      if (normSeries && normSeries[k]) {
+        const ds = normSeries[k].ds;
+        yPlotVal = 8 + ((v - ds.yMin) / ((ds.yMax - ds.yMin) || 1)) * 84;
+      }
+      const y = padT + (yMax - yPlotVal) * yScale;
       ctx.fillStyle = chList.length > 1 ? getChColor(ch.chNumber) : color;
       ctx.beginPath();
       ctx.arc(x, y, 3, 0, Math.PI * 2);
@@ -4770,9 +5663,6 @@ function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin
   renderCursor(app.cursors.t2Idx, 'T2', '#f59e0b');
 }
 
-// ============================================================
-// WINDOW-SCOPED FFT SPECTRUM CHART
-// ============================================================
 class FFTChart {
   constructor(canvas) {
     this.canvas = canvas;
@@ -4814,6 +5704,7 @@ class FFTChart {
     });
     if (!fft) return null;
 
+    const theme = getChartTheme();
     const padL = 52, padR = 14, padT = 8, padB = 18;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
@@ -4830,8 +5721,7 @@ class FFTChart {
       yMax = Math.max(fft.peakMag * 1.15, 1e-6);
     }
 
-    // Grid
-    ctx.strokeStyle = '#f1f1f4';
+    ctx.strokeStyle = theme.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let i = 0; i <= 4; i++) {
@@ -4844,8 +5734,7 @@ class FFTChart {
     }
     ctx.stroke();
 
-    // Y labels
-    ctx.fillStyle = '#a1a1aa';
+    ctx.fillStyle = theme.axisText;
     ctx.font = '10px JetBrains Mono, monospace';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'top';
@@ -4855,7 +5744,6 @@ class FFTChart {
     ctx.textBaseline = 'bottom';
     ctx.fillText(isDb ? `${yMin.toFixed(0)} dB` : '0', padL - 5, padT + plotH);
 
-    // X frequency labels
     ctx.textBaseline = 'top';
     for (let i = 0; i <= 5; i++) {
       const f = (fft.nyquist * i) / 5;
@@ -4864,11 +5752,9 @@ class FFTChart {
       ctx.fillText(i === 0 ? '0 Hz' : formatFreq(f), x, padT + plotH + 4);
     }
 
-    // Spectrum curve (max-bucket downsampling across pixels so peaks are never missed)
     const bins = vals.length;
-    const color = getChColor(ch.chNumber);
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = getChColor(ch.chNumber);
+    ctx.lineWidth = 1.3;
     ctx.beginPath();
     const pxCount = Math.max(1, Math.floor(plotW));
     for (let px = 0; px < pxCount; px++) {
@@ -4886,7 +5772,6 @@ class FFTChart {
     }
     ctx.stroke();
 
-    // Peak marker dot
     if (fft.peakFreq > 0 && fft.nyquist > 0) {
       const peakX = padL + (fft.peakFreq / fft.nyquist) * plotW;
       const peakVal = Math.max(yMin, Math.min(yMax, isDb ? fft.peakDb : fft.peakMag));
@@ -4902,47 +5787,39 @@ class FFTChart {
 }
 
 function updateStatsPanel(ch, i0, i1) {
+  const m = computeWindowMeasurements(ch, i0, i1);
+  // 1. Amplitude stats row
   const row = document.querySelector(`#statsTbody tr[data-ch="${ch.chNumber}"]`);
-  if (!row) return;
-  const samples = ch.samples;
-  const scale = Number.isFinite(ch.scale) ? ch.scale : 1;
-  const offset = Number.isFinite(ch.offset) ? ch.offset : 0;
-  let sum = 0, sumSq = 0, n = 0, mn = Infinity, mx = -Infinity;
-  for (let i = i0; i < i1; i++) {
-    const raw = samples[i];
-    if (Number.isFinite(raw)) {
-      const v = raw * scale + offset;
-      if (v < mn) mn = v;
-      if (v > mx) mx = v;
-      sum += v;
-      sumSq += v * v;
-      n++;
+  if (row) {
+    const cells = ['s-min', 's-max', 's-p2p', 's-mean', 's-rms', 's-std'];
+    if (m) {
+      row.querySelector('.s-min').textContent = formatAxisNumber(m.min);
+      row.querySelector('.s-max').textContent = formatAxisNumber(m.max);
+      row.querySelector('.s-p2p').textContent = formatAxisNumber(m.p2p);
+      row.querySelector('.s-mean').textContent = formatAxisNumber(m.mean);
+      row.querySelector('.s-rms').textContent = formatAxisNumber(m.rms);
+      row.querySelector('.s-std').textContent = formatAxisNumber(m.std);
+      cells.forEach(c => row.querySelector('.' + c).classList.remove('s-empty'));
+    } else {
+      cells.forEach(c => {
+        const el = row.querySelector('.' + c);
+        el.textContent = '-';
+        el.classList.add('s-empty');
+      });
     }
   }
-  const minEl = row.querySelector('.s-min');
-  const maxEl = row.querySelector('.s-max');
-  const p2pEl = row.querySelector('.s-p2p');
-  const meanEl = row.querySelector('.s-mean');
-  const stdEl = row.querySelector('.s-std');
-  if (n > 0) {
-    const mean = sum / n;
-    const std = Math.sqrt(Math.max(0, sumSq / n - mean * mean));
-    const p2p = mx - mn;
-    minEl.textContent = formatAxisNumber(mn);
-    maxEl.textContent = formatAxisNumber(mx);
-    p2pEl.textContent = formatAxisNumber(p2p);
-    meanEl.textContent = formatAxisNumber(mean);
-    stdEl.textContent = formatAxisNumber(std);
-    [minEl, maxEl, p2pEl, meanEl, stdEl].forEach(el => el.classList.remove('s-empty'));
-  } else {
-    [minEl, maxEl, p2pEl, meanEl, stdEl].forEach(el => {
-      el.textContent = '-';
-      el.classList.add('s-empty');
-    });
+  // 2. Timing / AC auto-measurements row
+  const tRow = document.querySelector(`#timingTbody tr[data-ch="${ch.chNumber}"]`);
+  if (tRow) {
+    tRow.querySelector('.t-freq').textContent = (m && Number.isFinite(m.freq)) ? formatFreq(m.freq) : '-';
+    tRow.querySelector('.t-duty').textContent = (m && Number.isFinite(m.duty)) ? m.duty.toFixed(1) + '%' : '-';
+    tRow.querySelector('.t-rise').textContent = (m && Number.isFinite(m.riseTime)) ? formatTime(m.riseTime) : '-';
+    tRow.querySelector('.t-fall').textContent = (m && Number.isFinite(m.fallTime)) ? formatTime(m.fallTime) : '-';
   }
 }
 
 function formatTime(t) {
+  if (!Number.isFinite(t)) return '-';
   if (t === 0) return '0 s';
   const sign = t < 0 ? '-' : '';
   const a = Math.abs(t);
@@ -4978,7 +5855,7 @@ function makeTimeFormatter(refSec, stepSec, minDecimals, allowNegative) {
 
 // ---- MODULE: src/ui/app.js ----
 // ============================================================
-// UI / APP CONTROLLER
+// UI / APP CONTROLLER (v2.1 UNIVERSAL WAVEFORM VIEWER)
 // ============================================================
 
 let app = {
@@ -4989,14 +5866,20 @@ let app = {
   fftChart: null,
   yLocked: false,
   overlayMode: false,
+  overlayNormalized: false,
   timeAxisMode: 'relative', // 'relative' | 'absolute'
   fftVisible: false,
   fftChannelIdx: 0,
+  searchVisible: false,
+  search: { channelIdx: 0, mode: 'rising', threshold: 0, matches: [], currentIdx: -1 },
+  decodeVisible: false,
+  decode: { protocol: 'uart', channelIdx: 0, frames: [] },
+  markers: [],              // [{ id, idx, label }]
   cropFormat: 'csv',        // 'bin' | 'csv' | 'json' | 'png'
   outlierMaxAbsVolt: 100,
   globalZoom: { tStart: null, tEnd: null },
   cursors: { enabled: false, t1Idx: 0, t2Idx: 0 },
-  pendingRaw: null,         // { buffer, fileName, append }
+  pendingRaw: null,
   pendingDropFile: null,
   editingChannelIdx: -1,
 };
@@ -5021,7 +5904,7 @@ function showToast(text, kind = '') {
 function showLoading(title, sub) {
   $('loadingTitle').textContent = title;
   $('loadingSub').textContent = sub || '';
-  $('progressFill').style.width = '10%';
+  $('progressFill').style.width = '12%';
   $('loadingOverlay').style.display = 'grid';
 }
 
@@ -5057,7 +5940,35 @@ function formatSampleRate(sr) {
 }
 
 // ============================================================
-// FILE LOADING & MULTI-FILE APPEND
+// THEME (LIGHT / DARK OSCILLOSCOPE) + PERSISTENCE
+// ============================================================
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  const btn = $('btnTheme');
+  if (btn) btn.textContent = isDark ? '🌙' : '☀';
+  try { localStorage.setItem('wv_theme', isDark ? 'dark' : 'light'); } catch (_) {}
+  if (app.waveform) {
+    rebuildChartsAndLegend();
+    populateSidebar(app.waveform);
+    drawAllCharts();
+  }
+}
+
+function toggleTheme() {
+  applyTheme(isDarkTheme() ? 'light' : 'dark');
+}
+
+(function initSavedTheme() {
+  try {
+    const saved = localStorage.getItem('wv_theme');
+    if (saved === 'dark') applyTheme('dark');
+  } catch (_) {}
+})();
+
+// ============================================================
+// FILE LOADING, DEMO WAVEFORM & MULTI-FILE APPEND
 // ============================================================
 
 async function loadFile(file, options = {}) {
@@ -5069,15 +5980,16 @@ async function loadFile(file, options = {}) {
 
   try {
     const arrayBuffer = await file.arrayBuffer();
-    setProgress(0.3);
-    await new Promise(r => setTimeout(r, 20));
+    setProgress(0.35);
+    await new Promise(r => setTimeout(r, 16));
 
-    showLoading('正在解析波形数据…', '自动识别文件格式');
+    const useWorker = arrayBuffer.byteLength >= 1024 * 1024;
+    showLoading('正在解析波形数据…', useWorker ? '后台 Worker 加速解析中' : '自动识别文件格式');
     setStatus('解析中', 'warn');
 
     let parsed;
     try {
-      parsed = parseWaveformFile(arrayBuffer, file.name, {
+      parsed = await parseWaveformAsync(arrayBuffer, file.name, {
         maxAbsVolt: app.outlierMaxAbsVolt,
         forceParser: options.forceParser,
         rawConfig: options.rawConfig,
@@ -5092,7 +6004,7 @@ async function loadFile(file, options = {}) {
       throw parseErr;
     }
 
-    setProgress(0.7);
+    setProgress(0.78);
     applyParsedWaveform(parsed, arrayBuffer, file.name, append);
   } catch (err) {
     console.error(err);
@@ -5100,6 +6012,18 @@ async function loadFile(file, options = {}) {
     setStatus('错误', 'err');
     showToast(err.message || '文件加载失败', 'err');
   }
+}
+
+function loadDemoWaveform() {
+  const wf = generateDemoWaveform();
+  applyParsedWaveform(wf, null, 'demo_buck_uart.sim', false);
+  // Pre-seed two helpful markers on the demo glitches
+  app.markers = [
+    { id: 1, idx: 14230, label: 'VOUT 过冲毛刺' },
+    { id: 2, idx: 6000,  label: 'UART "OK"' },
+  ];
+  renderMarkersList();
+  drawAllCharts();
 }
 
 function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
@@ -5112,7 +6036,7 @@ function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
     setStatus('已追加', 'ok');
     showToast(`已追加 ${added.length} 个通道（来自 ${fileName}）`, 'ok');
     updateFooterInfo();
-    setTimeout(hideLoading, 180);
+    setTimeout(hideLoading, 160);
     return;
   }
 
@@ -5122,6 +6046,9 @@ function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
   app.globalZoom = { tStart: 0, tEnd: parsed.nSamples };
   app.yLocked = false;
   app.fftChannelIdx = 0;
+  app.search = { channelIdx: 0, mode: 'rising', threshold: 0, matches: [], currentIdx: -1 };
+  app.decode = { protocol: 'uart', channelIdx: 0, frames: [] };
+  app.markers = [];
   app.cropFormat = parsed.supportsBinaryCrop ? 'bin' : 'csv';
 
   initCursorsForNewWaveform(false);
@@ -5139,9 +6066,12 @@ function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
   $('btnLockY').classList.remove('active');
   $('btnFullZoom').classList.add('active');
   $('fileName').textContent = fileName;
+  $('searchCount').textContent = '0 处';
+  $('decodeSummary').textContent = '未解码';
 
   rebuildChartsAndLegend();
   populateSidebar(parsed);
+  renderMarkersList();
   drawAllCharts();
   updateTimeReadout(0, parsed.nSamples);
   updateFooterInfo();
@@ -5149,15 +6079,12 @@ function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
   setProgress(1.0);
   setStatus('已加载', 'ok');
   showToast(`已加载 ${parsed.format.name} · ${parsed.channels.length} 个通道`, 'ok');
-  setTimeout(hideLoading, 180);
+  setTimeout(hideLoading, 160);
 }
 
 function updateFooterInfo() {
   const wf = app.waveform;
-  if (!wf) {
-    $('footerInfo').textContent = '尚未加载波形';
-    return;
-  }
+  if (!wf) { $('footerInfo').textContent = '尚未加载波形'; return; }
   $('footerInfo').textContent =
     `${wf.format.name} · ${wf.channels.length} 个通道 · ` +
     `${wf.nSamples.toLocaleString()} 点/通道 · ` +
@@ -5167,6 +6094,32 @@ function updateFooterInfo() {
 // ============================================================
 // CHART BUILDING, LEGEND & SIDEBAR
 // ============================================================
+
+function populateChannelSelectors(wf) {
+  const fill = (selId, selectedIdx) => {
+    const sel = $(selId);
+    if (!sel) return;
+    sel.innerHTML = '';
+    wf.channels.forEach((ch, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      opt.textContent = ch.name;
+      if (idx === selectedIdx) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  };
+  fill('fftChSelect', Math.min(app.fftChannelIdx, wf.channels.length - 1));
+  fill('searchChSelect', Math.min(app.search.channelIdx, wf.channels.length - 1));
+  const defaultDecodeCh = wf.channels.findIndex(c => c.kind === 'digital');
+  fill('decodeCh1', defaultDecodeCh >= 0 ? defaultDecodeCh : 0);
+  fill('decodeCh2', Math.min(1, wf.channels.length - 1));
+
+  // Auto-fill search threshold with selected channel midpoint
+  const sCh = wf.channels[parseInt($('searchChSelect').value, 10) || 0];
+  if (sCh && $('searchThreshold') && $('searchThreshold').value === '') {
+    $('searchThreshold').value = ((sCh.min + sCh.max) * 0.5).toPrecision(4);
+  }
+}
 
 function rebuildChartsAndLegend() {
   const wf = app.waveform;
@@ -5218,15 +6171,13 @@ function rebuildChartsAndLegend() {
     }
   }
 
-  // Legend chips with visibility toggle, probe settings gear, and remove button for virtual/appended channels
   const legend = $('chartLegend');
   legend.innerHTML = '';
   wf.channels.forEach((ch, idx) => {
     const item = document.createElement('div');
     item.className = 'legend-item' + (ch.enabled ? ' active' : '');
     const scaleTxt = (ch.scale !== 1 || ch.offset !== 0) ? `×${ch.scale}` : '';
-    const unitTxt = ch.unit || '';
-    const badge = scaleTxt ? `${scaleTxt} ${unitTxt}`.trim() : unitTxt;
+    const badge = scaleTxt ? `${scaleTxt} ${ch.unit || ''}`.trim() : (ch.unit || '');
 
     item.innerHTML = `
       <span class="swatch" style="background:${getChColor(ch.chNumber)}"></span>
@@ -5247,17 +6198,11 @@ function rebuildChartsAndLegend() {
           ch._chart.zoom.tEnd = app.globalZoom.tEnd;
         }
       }
-      const statsRow = document.querySelector(`#statsTbody tr[data-ch="${ch.chNumber}"]`);
-      if (statsRow) statsRow.classList.toggle('dim', !ch.enabled);
+      document.querySelectorAll(`[data-ch="${ch.chNumber}"]`).forEach(el => el.classList.toggle('dim', !ch.enabled));
       requestAnimationFrame(() => drawAllCharts());
     });
 
-    const cfgBtn = item.querySelector('.ch-cfg-btn');
-    cfgBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openChCfgModal(idx);
-    });
-
+    item.querySelector('.ch-cfg-btn').addEventListener('click', (e) => { e.stopPropagation(); openChCfgModal(idx); });
     const delBtn = item.querySelector('.ch-del-btn');
     if (delBtn) {
       delBtn.addEventListener('click', (e) => {
@@ -5271,22 +6216,10 @@ function rebuildChartsAndLegend() {
         updateFooterInfo();
       });
     }
-
     legend.appendChild(item);
   });
 
-  // Update FFT channel selector
-  const fftSel = $('fftChSelect');
-  if (fftSel) {
-    fftSel.innerHTML = '';
-    wf.channels.forEach((ch, idx) => {
-      const opt = document.createElement('option');
-      opt.value = String(idx);
-      opt.textContent = ch.name;
-      if (idx === app.fftChannelIdx) opt.selected = true;
-      fftSel.appendChild(opt);
-    });
-  }
+  populateChannelSelectors(wf);
 }
 
 function populateSidebar(wf) {
@@ -5297,7 +6230,7 @@ function populateSidebar(wf) {
     el.classList.toggle('placeholder', !text || text === '-');
   };
 
-  setVal('fmtFormat', wf.format ? `${wf.format.name}` : '-');
+  setVal('fmtFormat', wf.format ? wf.format.name : '-');
   setVal('fmtModel', wf.model || '-');
   setVal('fmtSerial', wf.serial || '-');
   setVal('fmtDate', [wf.date, wf.time].filter(Boolean).join(' ') || '-');
@@ -5312,22 +6245,31 @@ function populateSidebar(wf) {
   const outRow = $('outlierRow');
   if (outRow) outRow.style.display = wf.supportsOutlierFilter ? 'flex' : 'none';
 
-  // Stats table rows
   const tbody = $('statsTbody');
+  const tTbody = $('timingTbody');
   tbody.innerHTML = '';
+  tTbody.innerHTML = '';
+
   for (const ch of wf.channels) {
+    const color = getChColor(ch.chNumber);
     const tr = document.createElement('tr');
     tr.dataset.ch = ch.chNumber;
     if (!ch.enabled) tr.classList.add('dim');
     tr.innerHTML = `
-      <td><span class="swatch" style="background:${getChColor(ch.chNumber)}"></span>${ch.name}</td>
-      <td class="s-min">-</td>
-      <td class="s-max">-</td>
-      <td class="s-p2p">-</td>
-      <td class="s-mean">-</td>
-      <td class="s-std">-</td>
+      <td><span class="swatch" style="background:${color}"></span>${ch.name}</td>
+      <td class="s-min">-</td><td class="s-max">-</td><td class="s-p2p">-</td>
+      <td class="s-mean">-</td><td class="s-rms">-</td><td class="s-std">-</td>
     `;
     tbody.appendChild(tr);
+
+    const tr2 = document.createElement('tr');
+    tr2.dataset.ch = ch.chNumber;
+    if (!ch.enabled) tr2.classList.add('dim');
+    tr2.innerHTML = `
+      <td><span class="swatch" style="background:${color}"></span>${ch.name}</td>
+      <td class="t-freq">-</td><td class="t-duty">-</td><td class="t-rise">-</td><td class="t-fall">-</td>
+    `;
+    tTbody.appendChild(tr2);
   }
 }
 
@@ -5364,9 +6306,7 @@ function updateCursorReadout() {
   const t2Sec = isAbs ? (origin + app.cursors.t2Idx * dt) : ((app.cursors.t2Idx - i0) * dt);
   const deltaT = Math.abs(app.cursors.t2Idx - app.cursors.t1Idx) * dt;
 
-  const refSec = Math.max(Math.abs(t1Sec), Math.abs(t2Sec), tSpan);
-  const fmt = makeTimeFormatter(refSec, Math.max(dt, tSpan / 100), 2, true);
-
+  const fmt = makeTimeFormatter(Math.max(Math.abs(t1Sec), Math.abs(t2Sec), tSpan), Math.max(dt, tSpan / 100), 2, true);
   $('curT1').textContent = fmt(t1Sec);
   $('curT2').textContent = fmt(t2Sec);
   $('curDt').textContent = formatTime(deltaT);
@@ -5424,23 +6364,16 @@ function drawFFTIfVisible() {
   const z = getCurrentGlobalZoom({ tStart: 0, tEnd: app.waveform.nSamples });
   const i0 = Math.max(0, Math.floor(z.tStart));
   const i1 = Math.min(app.waveform.nSamples, Math.ceil(z.tEnd));
-  const winType = $('fftWinSelect') ? $('fftWinSelect').value : 'hann';
-  const yMode = $('fftScaleSelect') ? $('fftScaleSelect').value : 'db';
-  const res = app.fftChart.draw(ch, i0, i1, winType, yMode);
-  const peakEl = $('fftPeakInfo');
-  if (peakEl) {
-    peakEl.textContent = res
-      ? `峰值: ${formatFreq(res.peakFreq)} (${res.peakDb.toFixed(1)} dB) · N=${res.N}`
-      : '峰值: 点数不足';
-  }
+  const res = app.fftChart.draw(ch, i0, i1, $('fftWinSelect').value, $('fftScaleSelect').value);
+  $('fftPeakInfo').textContent = res
+    ? `峰值: ${formatFreq(res.peakFreq)} (${res.peakDb.toFixed(1)} dB) · N=${res.N}`
+    : '峰值: 点数不足';
 }
 
 function drawAllCharts() {
   if (!app.waveform) return;
   for (const chart of app.charts) {
-    if (chart.isOverlay || (chart.channel && chart.channel.enabled)) {
-      chart.draw();
-    }
+    if (chart.isOverlay || (chart.channel && chart.channel.enabled)) chart.draw();
   }
   drawFFTIfVisible();
 }
@@ -5461,6 +6394,18 @@ function setFullZoom() {
   $('btnFullZoom').classList.add('active');
 }
 
+function jumpToSampleIndex(idx, windowSpan) {
+  const wf = app.waveform;
+  if (!wf) return;
+  const cur = getCurrentGlobalZoom({ tStart: 0, tEnd: wf.nSamples });
+  const span = windowSpan || Math.min(wf.nSamples, Math.max(200, Math.min(cur.tEnd - cur.tStart, Math.floor(wf.nSamples * 0.08))));
+  let start = Math.max(0, idx - span / 2);
+  let end = Math.min(wf.nSamples, start + span);
+  if (end - start < span) start = Math.max(0, end - span);
+  syncGlobalZoom(start, end);
+  $('btnFullZoom').classList.remove('active');
+}
+
 function resizeChartsSoon() {
   requestAnimationFrame(() => {
     for (const chart of app.charts) chart.resize();
@@ -5469,7 +6414,7 @@ function resizeChartsSoon() {
 }
 
 // ============================================================
-// TOOLBAR TOGGLES (Y-LOCK, OVERLAY, TIME MODE, FFT)
+// TOOLBAR TOGGLES & EVENT SEARCH / PROTOCOL DECODE / MARKERS
 // ============================================================
 
 function toggleYLock() {
@@ -5477,14 +6422,9 @@ function toggleYLock() {
   app.yLocked = !app.yLocked;
   $('btnLockY').classList.toggle('active', app.yLocked);
   for (const chart of app.charts) {
-    if (app.yLocked) {
-      chart.lockedYRange = chart._lastYRange ? { ...chart._lastYRange } : null;
-    } else {
-      chart.lockedYRange = null;
-    }
+    chart.lockedYRange = (app.yLocked && chart._lastYRange) ? { ...chart._lastYRange } : null;
   }
   drawAllCharts();
-  showToast(app.yLocked ? '已锁定纵轴范围' : '已解锁纵轴自适应', 'ok');
 }
 
 function toggleOverlayMode() {
@@ -5492,9 +6432,16 @@ function toggleOverlayMode() {
   app.overlayMode = !app.overlayMode;
   $('btnOverlay').classList.toggle('active', app.overlayMode);
   $('btnOverlay').textContent = app.overlayMode ? '分图' : '叠加';
+  $('btnNormalize').style.display = app.overlayMode ? 'inline-flex' : 'none';
   rebuildChartsAndLegend();
   drawAllCharts();
-  showToast(app.overlayMode ? '已切换为单轴叠加对比模式' : '已切换为多通道堆叠模式', 'ok');
+}
+
+function toggleOverlayNormalize() {
+  if (!app.waveform || !app.overlayMode) return;
+  app.overlayNormalized = !app.overlayNormalized;
+  $('btnNormalize').classList.toggle('active', app.overlayNormalized);
+  drawAllCharts();
 }
 
 function toggleTimeAxisMode() {
@@ -5517,8 +6464,118 @@ function toggleFFT() {
   resizeChartsSoon();
 }
 
+function toggleSearchBar() {
+  if (!app.waveform) return;
+  app.searchVisible = !app.searchVisible;
+  $('btnSearch').classList.toggle('active', app.searchVisible);
+  $('searchBar').style.display = app.searchVisible ? 'flex' : 'none';
+  if (app.searchVisible) {
+    const chIdx = parseInt($('searchChSelect').value, 10) || 0;
+    const ch = app.waveform.channels[chIdx];
+    if (ch && !$('searchThreshold').value) {
+      $('searchThreshold').value = ((ch.min + ch.max) * 0.5).toPrecision(4);
+    }
+  }
+  resizeChartsSoon();
+}
+
+function runEventSearch() {
+  const wf = app.waveform;
+  if (!wf) return;
+  const chIdx = parseInt($('searchChSelect').value, 10) || 0;
+  const mode = $('searchModeSelect').value;
+  const thr = parseFloat($('searchThreshold').value);
+  const ch = wf.channels[chIdx];
+  if (!ch) return;
+  const matches = searchWaveformEvents(ch, { mode, threshold: Number.isFinite(thr) ? thr : undefined });
+  app.search = { channelIdx: chIdx, mode, threshold: thr, matches, currentIdx: matches.length ? 0 : -1 };
+  $('searchCount').textContent = matches.length ? `1 / ${matches.length}` : '0 处';
+  if (matches.length > 0) jumpToSampleIndex(matches[0]);
+  else drawAllCharts();
+}
+
+function stepSearchMatch(dir) {
+  const m = app.search.matches;
+  if (!m.length) return;
+  app.search.currentIdx = (app.search.currentIdx + dir + m.length) % m.length;
+  $('searchCount').textContent = `${app.search.currentIdx + 1} / ${m.length}`;
+  jumpToSampleIndex(m[app.search.currentIdx]);
+}
+
+function toggleDecodeBar() {
+  if (!app.waveform) return;
+  app.decodeVisible = !app.decodeVisible;
+  $('btnDecode').classList.toggle('active', app.decodeVisible);
+  $('decodeBar').style.display = app.decodeVisible ? 'flex' : 'none';
+  resizeChartsSoon();
+}
+
+function runProtocolDecode() {
+  const wf = app.waveform;
+  if (!wf) return;
+  const proto = $('decodeProto').value;
+  const idx1 = parseInt($('decodeCh1').value, 10) || 0;
+  const idx2 = parseInt($('decodeCh2').value, 10) || 0;
+  const ch1 = wf.channels[idx1];
+  const ch2 = wf.channels[idx2];
+  let frames = [];
+  if (proto === 'uart') {
+    frames = decodeUART(ch1, { baudRate: parseFloat($('decodeBaud').value) || 115200 });
+  } else if (proto === 'i2c') {
+    frames = decodeI2C(ch1, ch2);
+  } else if (proto === 'spi') {
+    frames = decodeSPI(ch1, ch2, null);
+  }
+  app.decode = { protocol: proto, channelIdx: proto === 'uart' ? idx1 : idx2, frames };
+  const preview = frames.slice(0, 6).map(f => f.label).join(' ');
+  $('decodeSummary').textContent = frames.length ? `${frames.length} 帧: ${preview}` : '未解码到帧';
+  if (frames.length > 0) jumpToSampleIndex(frames[0].startIdx, Math.max(400, (frames[Math.min(frames.length - 1, 5)].endIdx - frames[0].startIdx) * 1.6));
+  else drawAllCharts();
+}
+
+function addMarkerAtCurrentPos() {
+  const wf = app.waveform;
+  if (!wf) return;
+  const z = getCurrentGlobalZoom({ tStart: 0, tEnd: wf.nSamples });
+  const idx = app.cursors.enabled ? app.cursors.t1Idx : Math.round((z.tStart + z.tEnd) * 0.5);
+  const label = window.prompt('输入书签标注文字：', `M${app.markers.length + 1}`);
+  if (!label || !label.trim()) return;
+  app.markers.push({ id: Date.now(), idx, label: label.trim() });
+  renderMarkersList();
+  drawAllCharts();
+  showToast(`已添加书签「${label.trim()}」`, 'ok');
+}
+
+function renderMarkersList() {
+  const sec = $('markersSection');
+  const list = $('markerList');
+  if (!sec || !list || !app.waveform) return;
+  sec.style.display = app.markers.length > 0 ? 'block' : 'none';
+  list.innerHTML = '';
+  const dt = app.waveform.sampleInterval;
+  app.markers.forEach((mk, i) => {
+    const row = document.createElement('div');
+    row.className = 'marker-item';
+    row.innerHTML = `
+      <div><strong>${mk.label}</strong> <span class="marker-time">@ ${formatTime(mk.idx * dt)}</span></div>
+      <button type="button" class="marker-del" title="删除">&times;</button>
+    `;
+    row.addEventListener('click', (e) => {
+      if (e.target.closest('.marker-del')) return;
+      jumpToSampleIndex(mk.idx);
+    });
+    row.querySelector('.marker-del').addEventListener('click', (e) => {
+      e.stopPropagation();
+      app.markers.splice(i, 1);
+      renderMarkersList();
+      drawAllCharts();
+    });
+    list.appendChild(row);
+  });
+}
+
 // ============================================================
-// CHANNEL SETTINGS MODAL (PROBE SCALE / OFFSET / UNIT / NAME)
+// CHANNEL CONFIG, MATH, RAW & EXPORT MODALS
 // ============================================================
 
 function openChCfgModal(idx) {
@@ -5533,12 +6590,7 @@ function openChCfgModal(idx) {
   $('chCfgOffset').value = ch.offset;
   $('chCfgModal').style.display = 'grid';
 }
-
-function closeChCfgModal() {
-  $('chCfgModal').style.display = 'none';
-  app.editingChannelIdx = -1;
-}
-
+function closeChCfgModal() { $('chCfgModal').style.display = 'none'; app.editingChannelIdx = -1; }
 function saveChCfg() {
   const wf = app.waveform;
   const ch = wf && wf.channels[app.editingChannelIdx];
@@ -5551,7 +6603,6 @@ function saveChCfg() {
   ch.unit = unit;
   ch.scale = (Number.isFinite(scale) && scale !== 0) ? scale : 1;
   ch.offset = Number.isFinite(offset) ? offset : 0;
-
   for (const chart of app.charts) chart.invalidateCache();
   rebuildChartsAndLegend();
   populateSidebar(wf);
@@ -5560,17 +6611,11 @@ function saveChCfg() {
   showToast(`已更新 ${ch.name} 设置`, 'ok');
 }
 
-// ============================================================
-// MATH CHANNEL MODAL
-// ============================================================
-
 function openMathModal() {
   const wf = app.waveform;
   if (!wf || wf.channels.length === 0) return;
-  const selA = $('mathChA');
-  const selB = $('mathChB');
-  selA.innerHTML = '';
-  selB.innerHTML = '';
+  const selA = $('mathChA'), selB = $('mathChB');
+  selA.innerHTML = ''; selB.innerHTML = '';
   wf.channels.forEach((ch, idx) => {
     const o1 = document.createElement('option');
     o1.value = String(idx);
@@ -5580,21 +6625,15 @@ function openMathModal() {
     if (idx === Math.min(1, wf.channels.length - 1)) o2.selected = true;
     selB.appendChild(o2);
   });
-  $('mathName').value = '';
-  $('mathUnit').value = '';
+  $('mathName').value = ''; $('mathUnit').value = '';
   updateMathOpVisibility();
   $('mathModal').style.display = 'grid';
 }
-
-function closeMathModal() {
-  $('mathModal').style.display = 'none';
-}
-
+function closeMathModal() { $('mathModal').style.display = 'none'; }
 function updateMathOpVisibility() {
   const op = $('mathOp').value;
   $('mathChBWrap').style.display = (MATH_OPS[op] && MATH_OPS[op].binary) ? 'block' : 'none';
 }
-
 function confirmCreateMathChannel() {
   const wf = app.waveform;
   if (!wf) return;
@@ -5619,37 +6658,22 @@ function confirmCreateMathChannel() {
   }
 }
 
-// ============================================================
-// RAW BINARY IMPORT MODAL
-// ============================================================
-
 function openRawModal(buffer, fileName, append) {
   app.pendingRaw = { buffer, fileName, append };
   $('rawFileInfo').textContent = `文件：${fileName}（${formatBytes(buffer.byteLength)}），请设置二进制解析参数：`;
   $('rawModal').style.display = 'grid';
 }
-
-function closeRawModal() {
-  $('rawModal').style.display = 'none';
-  app.pendingRaw = null;
-}
-
+function closeRawModal() { $('rawModal').style.display = 'none'; app.pendingRaw = null; }
 function confirmRawImport() {
   if (!app.pendingRaw) return;
   const { buffer, fileName, append } = app.pendingRaw;
-  const rawConfig = {
-    dtype: $('rawDtype').value,
-    endian: $('rawEndian').value,
-    layout: $('rawLayout').value,
-    channels: parseInt($('rawChannels').value, 10) || 1,
-    sampleRate: parseFloat($('rawSampleRate').value) || 1e6,
-    headerBytes: parseInt($('rawHeaderBytes').value, 10) || 0,
-    scale: parseFloat($('rawScale').value) || 1,
-    offset: parseFloat($('rawOffset').value) || 0,
-    unit: $('rawUnit').value || 'V',
-  };
   try {
-    const parsed = parseRawBinary(buffer, rawConfig);
+    const parsed = parseRawBinary(buffer, {
+      dtype: $('rawDtype').value, endian: $('rawEndian').value, layout: $('rawLayout').value,
+      channels: parseInt($('rawChannels').value, 10) || 1, sampleRate: parseFloat($('rawSampleRate').value) || 1e6,
+      headerBytes: parseInt($('rawHeaderBytes').value, 10) || 0, scale: parseFloat($('rawScale').value) || 1,
+      offset: parseFloat($('rawOffset').value) || 0, unit: $('rawUnit').value || 'V',
+    });
     closeRawModal();
     applyParsedWaveform(parsed, buffer, fileName, append);
   } catch (err) {
@@ -5657,77 +6681,49 @@ function confirmRawImport() {
   }
 }
 
-// ============================================================
-// EXPORT / CROP MODAL (.bin / .csv / .json / .png)
-// ============================================================
-
 function getVisibleSampleRange() {
   const wf = app.waveform;
   if (!wf) return { startIdx: 0, endIdx: 0 };
   const z = getCurrentGlobalZoom({ tStart: 0, tEnd: wf.nSamples });
-  return {
-    startIdx: Math.max(0, Math.floor(z.tStart)),
-    endIdx: Math.min(wf.nSamples, Math.ceil(z.tEnd)),
-  };
+  return { startIdx: Math.max(0, Math.floor(z.tStart)), endIdx: Math.min(wf.nSamples, Math.ceil(z.tEnd)) };
 }
-
 function getCursorSampleRange() {
   const wf = app.waveform;
   if (!wf || !app.cursors.enabled) return null;
   const a = Math.min(app.cursors.t1Idx, app.cursors.t2Idx);
   const b = Math.max(app.cursors.t1Idx, app.cursors.t2Idx);
-  return {
-    startIdx: Math.max(0, Math.floor(a)),
-    endIdx: Math.min(wf.nSamples, Math.ceil(b) + 1),
-  };
+  return { startIdx: Math.max(0, Math.floor(a)), endIdx: Math.min(wf.nSamples, Math.ceil(b) + 1) };
 }
-
 function suggestCropFilename(origName, fmt) {
-  const base = (origName || 'waveform').replace(/\.[^.]+$/, '');
-  return `${base}_crop.${fmt}`;
+  return `${(origName || 'waveform').replace(/\.[^.]+$/, '')}_crop.${fmt}`;
 }
-
 function setCropFormat(fmt) {
   const wf = app.waveform;
   if (fmt === 'bin' && wf && !wf.supportsBinaryCrop) fmt = 'csv';
   app.cropFormat = fmt;
-
-  $('cropFmtBin').classList.toggle('active', fmt === 'bin');
-  $('cropFmtCsv').classList.toggle('active', fmt === 'csv');
-  $('cropFmtJson').classList.toggle('active', fmt === 'json');
-  $('cropFmtPng').classList.toggle('active', fmt === 'png');
-
+  ['bin', 'csv', 'json', 'png'].forEach(k => {
+    const id = 'cropFmt' + k[0].toUpperCase() + k.slice(1);
+    $(id).classList.toggle('active', fmt === k);
+  });
   const isPng = fmt === 'png';
   $('cropRangeSection').style.display = isPng ? 'none' : 'block';
   $('cropSummaryBox').style.display = isPng ? 'none' : 'grid';
   $('btnCropConfirmText').textContent = `另存为 .${fmt}`;
-
   const curName = ($('cropFilename').value || '').trim();
-  $('cropFilename').value = curName
-    ? curName.replace(/\.(bin|csv|json|png)$/i, '') + '.' + fmt
-    : suggestCropFilename(app.fileName, fmt);
+  $('cropFilename').value = curName ? curName.replace(/\.(bin|csv|json|png)$/i, '') + '.' + fmt : suggestCropFilename(app.fileName, fmt);
   updateCropPreview();
 }
-
 function getSelectedCropChannelIndices() {
-  return Array.from(document.querySelectorAll('#cropChannels input[type="checkbox"]:checked'))
-    .map(el => parseInt(el.value, 10));
+  return Array.from(document.querySelectorAll('#cropChannels input[type="checkbox"]:checked')).map(el => parseInt(el.value, 10));
 }
-
 function updateCropPreview() {
   const wf = app.waveform;
   if (!wf) return;
-  if (app.cropFormat === 'png') {
-    $('cropError').style.display = 'none';
-    $('btnCropConfirm').disabled = false;
-    return;
-  }
-
+  if (app.cropFormat === 'png') { $('cropError').style.display = 'none'; $('btnCropConfirm').disabled = false; return; }
   const startIdx = parseInt($('cropStartIdx').value, 10);
   const endIdx = parseInt($('cropEndIdx').value, 10);
   const chIndices = getSelectedCropChannelIndices();
   const dt = wf.sampleInterval;
-
   const validStart = Number.isFinite(startIdx) ? Math.max(0, Math.min(wf.nSamples - 1, startIdx)) : 0;
   const validEnd = Number.isFinite(endIdx) ? Math.max(0, Math.min(wf.nSamples, endIdx)) : 0;
   const nPts = Math.max(0, validEnd - validStart);
@@ -5740,28 +6736,20 @@ function updateCropPreview() {
 
   const fmt = app.cropFormat;
   const minPts = fmt === 'bin' ? MIN_CROP_POINTS : 2;
-  let estSize = 0;
-  if (fmt === 'bin') estSize = (wf.fileHdrSize || FILE_HDR_SIZE) + chIndices.length * ((wf.chHdrSize || CH_HDR_SIZE) + nPts * 4);
-  else if (fmt === 'csv') estSize = nPts * (14 + chIndices.length * 11);
-  else if (fmt === 'json') estSize = 512 + nPts * chIndices.length * 9;
-
+  const estSize = fmt === 'bin'
+    ? (wf.fileHdrSize || FILE_HDR_SIZE) + chIndices.length * ((wf.chHdrSize || CH_HDR_SIZE) + nPts * 4)
+    : (fmt === 'csv' ? nPts * (14 + chIndices.length * 11) : 512 + nPts * chIndices.length * 9);
   $('cropSumSize').textContent = chIndices.length > 0 && nPts > 0 ? (fmt === 'bin' ? '' : '~') + formatBytes(estSize) : '-';
 
   let errMsg = '';
-  if (!Number.isFinite(startIdx) || !Number.isFinite(endIdx) || startIdx < 0 || endIdx > wf.nSamples) {
-    errMsg = `采样点范围必须在 0 ~ ${wf.nSamples.toLocaleString()} 之间`;
-  } else if (nPts < minPts) {
-    errMsg = `该格式导出至少需要 ${minPts} 个采样点（当前 ${nPts} 点）`;
-  } else if (chIndices.length === 0) {
-    errMsg = '请至少选择一个通道';
-  }
+  if (!Number.isFinite(startIdx) || !Number.isFinite(endIdx) || startIdx < 0 || endIdx > wf.nSamples) errMsg = `采样点范围必须在 0 ~ ${wf.nSamples.toLocaleString()} 之间`;
+  else if (nPts < minPts) errMsg = `该格式导出至少需要 ${minPts} 个采样点（当前 ${nPts} 点）`;
+  else if (chIndices.length === 0) errMsg = '请至少选择一个通道';
 
-  const errEl = $('cropError');
-  errEl.textContent = errMsg;
-  errEl.style.display = errMsg ? 'block' : 'none';
+  $('cropError').textContent = errMsg;
+  $('cropError').style.display = errMsg ? 'block' : 'none';
   $('btnCropConfirm').disabled = Boolean(errMsg);
 }
-
 function applyCropPreset(mode) {
   const curRange = getCursorSampleRange();
   const viewRange = getVisibleSampleRange();
@@ -5773,14 +6761,9 @@ function applyCropPreset(mode) {
   $('cropEndIdx').value = range.endIdx;
   updateCropPreview();
 }
-
 function openCropModal() {
   const wf = app.waveform;
-  if (!wf) {
-    showToast('请先打开一个波形文件', 'err');
-    return;
-  }
-
+  if (!wf) { showToast('请先打开一个波形文件', 'err'); return; }
   const canBin = Boolean(wf.supportsBinaryCrop && app.rawBuffer);
   $('cropFmtBin').disabled = !canBin;
   $('cropFmtBinSub').textContent = canBin ? '原格式无损裁剪' : '仅 RIGOL .bin 源文件可用';
@@ -5789,14 +6772,9 @@ function openCropModal() {
   const curRange = getCursorSampleRange();
   const viewRange = getVisibleSampleRange();
   const dt = wf.sampleInterval;
-
   $('cropPresetCursors').disabled = !curRange;
-  $('cropPresetCursorsSub').textContent = curRange
-    ? `${(curRange.endIdx - curRange.startIdx).toLocaleString()} 点 · ${formatTime((curRange.endIdx - curRange.startIdx) * dt)}`
-    : '未启用光标';
-  $('cropPresetViewSub').textContent =
-    `${(viewRange.endIdx - viewRange.startIdx).toLocaleString()} 点 · ${formatTime((viewRange.endIdx - viewRange.startIdx) * dt)}`;
-
+  $('cropPresetCursorsSub').textContent = curRange ? `${(curRange.endIdx - curRange.startIdx).toLocaleString()} 点 · ${formatTime((curRange.endIdx - curRange.startIdx) * dt)}` : '未启用光标';
+  $('cropPresetViewSub').textContent = `${(viewRange.endIdx - viewRange.startIdx).toLocaleString()} 点 · ${formatTime((viewRange.endIdx - viewRange.startIdx) * dt)}`;
   $('cropStartIdx').max = Math.max(0, wf.nSamples - 2);
   $('cropEndIdx').max = wf.nSamples;
 
@@ -5807,16 +6785,9 @@ function openCropModal() {
     const checked = anyEnabled ? ch.enabled : true;
     const label = document.createElement('label');
     label.className = 'crop-ch-chip' + (checked ? ' selected' : '');
-    label.innerHTML = `
-      <input type="checkbox" value="${idx}" ${checked ? 'checked' : ''}>
-      <span class="swatch" style="background:${getChColor(ch.chNumber)}"></span>
-      <span>${ch.name}</span>
-    `;
+    label.innerHTML = `<input type="checkbox" value="${idx}" ${checked ? 'checked' : ''}><span class="swatch" style="background:${getChColor(ch.chNumber)}"></span><span>${ch.name}</span>`;
     const input = label.querySelector('input');
-    input.addEventListener('change', () => {
-      label.classList.toggle('selected', input.checked);
-      updateCropPreview();
-    });
+    input.addEventListener('change', () => { label.classList.toggle('selected', input.checked); updateCropPreview(); });
     chBox.appendChild(label);
   });
 
@@ -5825,11 +6796,7 @@ function openCropModal() {
   applyCropPreset(curRange ? 'cursors' : 'view');
   $('cropModal').style.display = 'grid';
 }
-
-function closeCropModal() {
-  $('cropModal').style.display = 'none';
-}
-
+function closeCropModal() { $('cropModal').style.display = 'none'; }
 async function saveCroppedOutput() {
   const wf = app.waveform;
   if (!wf) return;
@@ -5844,19 +6811,15 @@ async function saveCroppedOutput() {
   try {
     let blob, byteLen;
     if (fmt === 'png') {
-      const canvases = app.charts
-        .filter(c => c.isOverlay || (c.channel && c.channel.enabled))
-        .map(c => c.canvas);
+      const canvases = app.charts.filter(c => c.isOverlay || (c.channel && c.channel.enabled)).map(c => c.canvas);
       if (app.fftVisible && $('fftCanvas')) canvases.push($('fftCanvas'));
       blob = await compositeChartsToPngBlob(canvases, `${app.fileName} — ${$('timeReadout').textContent}`);
       byteLen = blob.size;
     } else if (fmt === 'csv') {
-      const csvText = buildCroppedCsv(wf, { startIdx, endIdx, channelIndices });
-      blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+      blob = new Blob([buildCroppedCsv(wf, { startIdx, endIdx, channelIndices })], { type: 'text/csv;charset=utf-8' });
       byteLen = blob.size;
     } else if (fmt === 'json') {
-      const jsonText = buildCroppedJson(wf, { startIdx, endIdx, channelIndices });
-      blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+      blob = new Blob([buildCroppedJson(wf, { startIdx, endIdx, channelIndices, markers: app.markers })], { type: 'application/json;charset=utf-8' });
       byteLen = blob.size;
     } else {
       const outBuf = buildCroppedRigolBin(app.rawBuffer, wf, { startIdx, endIdx, channelIndices });
@@ -5866,16 +6829,12 @@ async function saveCroppedOutput() {
 
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
-    a.href = url;
-    a.download = outName;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href = url; a.download = outName;
+    document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     closeCropModal();
     showToast(`已导出 ${outName}（${formatBytes(byteLen)}）`, 'ok');
   } catch (err) {
-    console.error(err);
     showToast(err.message || '导出失败', 'err');
   }
 }
@@ -5889,10 +6848,7 @@ function reparseWithOutlierLimit(val) {
     app.waveform = wf;
     rebuildChartsAndLegend();
     populateSidebar(wf);
-    syncGlobalZoom(
-      Math.max(0, Math.min(wf.nSamples - 1, prevZoom.tStart)),
-      Math.max(1, Math.min(wf.nSamples, prevZoom.tEnd))
-    );
+    syncGlobalZoom(Math.max(0, Math.min(wf.nSamples - 1, prevZoom.tStart)), Math.max(1, Math.min(wf.nSamples, prevZoom.tEnd)));
     showToast(app.outlierMaxAbsVolt > 0 ? `异常值阈值已设为 ±${app.outlierMaxAbsVolt} V` : '已关闭异常值过滤（高压模式）', 'ok');
   } catch (err) {
     showToast(err.message || '重新解析失败', 'err');
@@ -5905,86 +6861,74 @@ function reparseWithOutlierLimit(val) {
 
 $('btnOpen').addEventListener('click', () => $('fileInput').click());
 $('btnOpen2').addEventListener('click', () => $('fileInput').click());
+$('btnLoadDemo').addEventListener('click', loadDemoWaveform);
 $('btnAppendFile').addEventListener('click', () => $('appendFileInput').click());
+$('btnTheme').addEventListener('click', toggleTheme);
 
-$('fileInput').addEventListener('change', (e) => {
-  if (e.target.files[0]) loadFile(e.target.files[0], { append: false });
-  e.target.value = '';
-});
-$('appendFileInput').addEventListener('change', (e) => {
-  if (e.target.files[0]) loadFile(e.target.files[0], { append: true });
-  e.target.value = '';
-});
+$('fileInput').addEventListener('change', (e) => { if (e.target.files[0]) loadFile(e.target.files[0], { append: false }); e.target.value = ''; });
+$('appendFileInput').addEventListener('change', (e) => { if (e.target.files[0]) loadFile(e.target.files[0], { append: true }); e.target.value = ''; });
 
-// Drag & Drop anywhere on window
 let dragCounter = 0;
-window.addEventListener('dragenter', (e) => {
-  e.preventDefault();
-  dragCounter++;
-  if (app.waveform) $('dropOverlay').style.display = 'grid';
-  else $('dropZone').classList.add('drag-over');
-});
+window.addEventListener('dragenter', (e) => { e.preventDefault(); dragCounter++; if (app.waveform) $('dropOverlay').style.display = 'grid'; else $('dropZone').classList.add('drag-over'); });
 window.addEventListener('dragover', (e) => e.preventDefault());
-window.addEventListener('dragleave', (e) => {
-  e.preventDefault();
-  dragCounter = Math.max(0, dragCounter - 1);
-  if (dragCounter === 0) {
-    $('dropOverlay').style.display = 'none';
-    $('dropZone').classList.remove('drag-over');
-  }
-});
+window.addEventListener('dragleave', (e) => { e.preventDefault(); dragCounter = Math.max(0, dragCounter - 1); if (dragCounter === 0) { $('dropOverlay').style.display = 'none'; $('dropZone').classList.remove('drag-over'); } });
 window.addEventListener('drop', (e) => {
-  e.preventDefault();
-  dragCounter = 0;
-  $('dropOverlay').style.display = 'none';
-  $('dropZone').classList.remove('drag-over');
+  e.preventDefault(); dragCounter = 0; $('dropOverlay').style.display = 'none'; $('dropZone').classList.remove('drag-over');
   const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
   if (!file) return;
-  if (app.waveform) {
-    app.pendingDropFile = file;
-    $('dropActionFileName').textContent = file.name;
-    $('dropActionModal').style.display = 'grid';
-  } else {
-    loadFile(file, { append: false });
-  }
+  if (app.waveform) { app.pendingDropFile = file; $('dropActionFileName').textContent = file.name; $('dropActionModal').style.display = 'grid'; }
+  else loadFile(file, { append: false });
 });
 
 $('btnDropActionClose').addEventListener('click', () => { $('dropActionModal').style.display = 'none'; app.pendingDropFile = null; });
-$('btnDropActionReplace').addEventListener('click', () => {
-  const f = app.pendingDropFile;
-  $('dropActionModal').style.display = 'none';
-  app.pendingDropFile = null;
-  if (f) loadFile(f, { append: false });
-});
-$('btnDropActionAppend').addEventListener('click', () => {
-  const f = app.pendingDropFile;
-  $('dropActionModal').style.display = 'none';
-  app.pendingDropFile = null;
-  if (f) loadFile(f, { append: true });
-});
+$('btnDropActionReplace').addEventListener('click', () => { const f = app.pendingDropFile; $('dropActionModal').style.display = 'none'; app.pendingDropFile = null; if (f) loadFile(f, { append: false }); });
+$('btnDropActionAppend').addEventListener('click', () => { const f = app.pendingDropFile; $('dropActionModal').style.display = 'none'; app.pendingDropFile = null; if (f) loadFile(f, { append: true }); });
 
-// Toolbar buttons
 $('btnFullZoom').addEventListener('click', setFullZoom);
 $('btnLockY').addEventListener('click', toggleYLock);
 $('btnOverlay').addEventListener('click', toggleOverlayMode);
+$('btnNormalize').addEventListener('click', toggleOverlayNormalize);
 $('btnTimeMode').addEventListener('click', toggleTimeAxisMode);
 $('btnFft').addEventListener('click', toggleFFT);
 $('btnMath').addEventListener('click', openMathModal);
+$('btnSearch').addEventListener('click', toggleSearchBar);
+$('btnDecode').addEventListener('click', toggleDecodeBar);
+$('btnMarker').addEventListener('click', addMarkerAtCurrentPos);
 $('btnCropSave').addEventListener('click', openCropModal);
 
-// Sidebar toggles
-$('btnToggleLeft').addEventListener('click', () => {
-  document.querySelector('main').classList.toggle('left-collapsed');
-  $('btnToggleLeft').classList.toggle('active');
-  resizeChartsSoon();
+$('btnToggleLeft').addEventListener('click', () => { document.querySelector('main').classList.toggle('left-collapsed'); $('btnToggleLeft').classList.toggle('active'); resizeChartsSoon(); });
+$('btnToggleRight').addEventListener('click', () => { document.querySelector('main').classList.toggle('right-collapsed'); $('btnToggleRight').classList.toggle('active'); resizeChartsSoon(); });
+
+// Right panel stats tabs (Amplitude/RMS vs Timing/Edges)
+$('tabAmpStats').addEventListener('click', () => {
+  $('tabAmpStats').classList.add('active'); $('tabTimingStats').classList.remove('active');
+  $('statsTable').style.display = 'table'; $('timingTable').style.display = 'none';
 });
-$('btnToggleRight').addEventListener('click', () => {
-  document.querySelector('main').classList.toggle('right-collapsed');
-  $('btnToggleRight').classList.toggle('active');
-  resizeChartsSoon();
+$('tabTimingStats').addEventListener('click', () => {
+  $('tabTimingStats').classList.add('active'); $('tabAmpStats').classList.remove('active');
+  $('timingTable').style.display = 'table'; $('statsTable').style.display = 'none';
 });
 
-// Cursors toggle
+// Search controls
+$('searchChSelect').addEventListener('change', () => {
+  const ch = app.waveform && app.waveform.channels[parseInt($('searchChSelect').value, 10) || 0];
+  if (ch) $('searchThreshold').value = ((ch.min + ch.max) * 0.5).toPrecision(4);
+});
+$('btnRunSearch').addEventListener('click', runEventSearch);
+$('btnSearchPrev').addEventListener('click', () => stepSearchMatch(-1));
+$('btnSearchNext').addEventListener('click', () => stepSearchMatch(1));
+$('btnSearchClear').addEventListener('click', () => { app.search.matches = []; app.search.currentIdx = -1; $('searchCount').textContent = '0 处'; drawAllCharts(); });
+
+// Decode controls
+$('decodeProto').addEventListener('change', () => {
+  const p = $('decodeProto').value;
+  $('decodeCh2').style.display = p === 'uart' ? 'none' : 'inline-block';
+  $('decodeBaudWrap').style.display = p === 'uart' ? 'inline-flex' : 'none';
+});
+$('btnRunDecode').addEventListener('click', runProtocolDecode);
+$('btnDecodeClear').addEventListener('click', () => { app.decode.frames = []; $('decodeSummary').textContent = '未解码'; drawAllCharts(); });
+
+// Cursors, outlier, FFT
 $('btnToggleCursors').addEventListener('click', () => {
   if (!app.waveform) return;
   app.cursors.enabled = !app.cursors.enabled;
@@ -5992,22 +6936,15 @@ $('btnToggleCursors').addEventListener('click', () => {
   btn.classList.toggle('active', app.cursors.enabled);
   btn.textContent = app.cursors.enabled ? '关闭光标' : '启用光标';
   $('cursorReadout').style.display = app.cursors.enabled ? 'block' : 'none';
-  if (app.cursors.enabled) {
-    initCursorsForNewWaveform(true);
-    updateCursorReadout();
-  }
+  if (app.cursors.enabled) { initCursorsForNewWaveform(true); updateCursorReadout(); }
   drawAllCharts();
 });
-
-// Outlier filter
 $('outlierLimit').addEventListener('change', (e) => reparseWithOutlierLimit(e.target.value));
-
-// FFT controls
 $('fftChSelect').addEventListener('change', (e) => { app.fftChannelIdx = parseInt(e.target.value, 10) || 0; drawFFTIfVisible(); });
 $('fftWinSelect').addEventListener('change', drawFFTIfVisible);
 $('fftScaleSelect').addEventListener('change', drawFFTIfVisible);
 
-// Export modal controls
+// Export, channel config, math, raw modals
 $('btnCropClose').addEventListener('click', closeCropModal);
 $('btnCropCancel').addEventListener('click', closeCropModal);
 $('btnCropConfirm').addEventListener('click', saveCroppedOutput);
@@ -6020,63 +6957,51 @@ $('cropPresetView').addEventListener('click', () => applyCropPreset('view'));
 $('cropStartIdx').addEventListener('input', updateCropPreview);
 $('cropEndIdx').addEventListener('input', updateCropPreview);
 $('cropSelectAllCh').addEventListener('click', () => {
-  document.querySelectorAll('#cropChannels input[type="checkbox"]').forEach(el => {
-    el.checked = true;
-    el.closest('.crop-ch-chip').classList.add('selected');
-  });
+  document.querySelectorAll('#cropChannels input[type="checkbox"]').forEach(el => { el.checked = true; el.closest('.crop-ch-chip').classList.add('selected'); });
   updateCropPreview();
 });
 
-// Channel config modal
 $('btnChCfgClose').addEventListener('click', closeChCfgModal);
 $('btnChCfgSave').addEventListener('click', saveChCfg);
-$('btnChCfgReset').addEventListener('click', () => {
-  $('chCfgScale').value = '1';
-  $('chCfgOffset').value = '0';
-});
-document.querySelectorAll('.probe-chip').forEach(btn => {
-  btn.addEventListener('click', () => { $('chCfgScale').value = btn.dataset.scale; });
-});
+$('btnChCfgReset').addEventListener('click', () => { $('chCfgScale').value = '1'; $('chCfgOffset').value = '0'; });
+document.querySelectorAll('.probe-chip').forEach(btn => btn.addEventListener('click', () => { $('chCfgScale').value = btn.dataset.scale; }));
 
-// Math modal
 $('btnMathClose').addEventListener('click', closeMathModal);
 $('btnMathCancel').addEventListener('click', closeMathModal);
 $('btnMathConfirm').addEventListener('click', confirmCreateMathChannel);
 $('mathOp').addEventListener('change', updateMathOpVisibility);
 
-// Raw modal
 $('btnRawClose').addEventListener('click', closeRawModal);
 $('btnRawCancel').addEventListener('click', closeRawModal);
 $('btnRawConfirm').addEventListener('click', confirmRawImport);
 
-// Keyboard shortcuts
 window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName || '').toLowerCase();
   const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
   if (e.key === 'Escape') {
-    closeCropModal();
-    closeChCfgModal();
-    closeMathModal();
-    closeRawModal();
+    closeCropModal(); closeChCfgModal(); closeMathModal(); closeRawModal();
     $('dropActionModal').style.display = 'none';
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
-    if (app.waveform) {
-      e.preventDefault();
-      openCropModal();
-    }
+    if (app.waveform) { e.preventDefault(); openCropModal(); }
     return;
   }
-  if (inInput || !app.waveform) return;
+  if (inInput) return;
   const k = e.key.toLowerCase();
+  if (k === 'd') { toggleTheme(); return; }
+  if (!app.waveform) return;
   if (k === 'f') setFullZoom();
   else if (k === 'c') $('btnToggleCursors').click();
   else if (k === 'l') toggleYLock();
   else if (k === 'o') toggleOverlayMode();
+  else if (k === 'n') toggleOverlayNormalize();
   else if (k === 't') toggleTimeAxisMode();
   else if (k === 's') toggleFFT();
   else if (k === 'm') openMathModal();
+  else if (k === '/') { e.preventDefault(); toggleSearchBar(); }
+  else if (k === 'p') toggleDecodeBar();
+  else if (k === 'b') addMarkerAtCurrentPos();
 });
 
 window.addEventListener('resize', resizeChartsSoon);

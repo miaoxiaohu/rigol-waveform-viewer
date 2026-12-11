@@ -3,7 +3,7 @@
  * tools/build.js — 零依赖单文件打包脚本
  *
  * 将 src/template.html + src/styles.css + src/(parsers|core|ui)/*.js
- * 按固定依赖顺序拼装成根目录的单文件 index.html，保持零依赖、零构建部署体验。
+ * 拼装成根目录的单文件 index.html，并把解析器源码内联注入 Blob Web Worker。
  */
 
 const fs = require('fs');
@@ -12,7 +12,7 @@ const path = require('path');
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 
-const JS_ORDER = [
+const PARSER_MODULES = [
   'parsers/utils.js',
   'parsers/rigol-bin.js',
   'parsers/rigol-wfm.js',
@@ -24,9 +24,18 @@ const JS_ORDER = [
   'parsers/vcd.js',
   'parsers/raw.js',
   'parsers/registry.js',
+];
+
+const JS_ORDER = [
+  ...PARSER_MODULES,
   'core/lttb.js',
   'core/fft.js',
+  'core/measure.js',
   'core/math.js',
+  'core/search.js',
+  'core/decode.js',
+  'core/demo.js',
+  'core/worker.js',
   'core/export.js',
   'ui/chart.js',
   'ui/app.js',
@@ -36,9 +45,17 @@ function build() {
   const template = fs.readFileSync(path.join(SRC, 'template.html'), 'utf8');
   const styles = fs.readFileSync(path.join(SRC, 'styles.css'), 'utf8');
 
+  const workerParserBundle = PARSER_MODULES.map((rel) =>
+    fs.readFileSync(path.join(SRC, rel), 'utf8').trimEnd()
+  ).join('\n\n');
+
   const scripts = JS_ORDER.map((rel) => {
-    const full = path.join(SRC, rel);
-    const code = fs.readFileSync(full, 'utf8').trimEnd();
+    let code = fs.readFileSync(path.join(SRC, rel), 'utf8').trimEnd();
+    if (rel === 'core/worker.js') {
+      // Escape </script> inside string literal just in case
+      const serialized = JSON.stringify(workerParserBundle).replace(/<\/script/gi, '<\\/script');
+      code = code.replace('__WORKER_PARSER_SOURCE__', () => serialized);
+    }
     return `// ---- MODULE: src/${rel} ----\n${code}`;
   }).join('\n\n');
 
@@ -51,7 +68,7 @@ function build() {
 
   const lines = output.split(/\r?\n/).length;
   console.log(`Built ${outPath}`);
-  console.log(`  Modules : ${JS_ORDER.length} JS + 1 CSS + 1 HTML template`);
+  console.log(`  Modules : ${JS_ORDER.length} JS + 1 CSS + 1 HTML template (incl. inline Web Worker)`);
   console.log(`  Output  : ${lines.toLocaleString()} lines, ${(Buffer.byteLength(output, 'utf8') / 1024).toFixed(1)} KB`);
 }
 
@@ -59,4 +76,4 @@ if (require.main === module) {
   build();
 }
 
-module.exports = { build, JS_ORDER };
+module.exports = { build, JS_ORDER, PARSER_MODULES };

@@ -27,6 +27,13 @@ const api = new Function(`
     buildCroppedRigolBin,
     buildCroppedCsv,
     buildCroppedJson,
+    generateDemoWaveform,
+    computeWindowMeasurements,
+    searchWaveformEvents,
+    decodeUART,
+    decodeI2C,
+    decodeSPI,
+    WORKER_PARSER_SOURCE,
   };
 `)();
 
@@ -200,24 +207,121 @@ const added = api.mergeAppendWaveform(wfCsv, wfWav, 'tone.wav');
 assert(added.length === 2 && wfCsv.channels.length === 4, '多文件追加通道失败');
 const csvOut = api.buildCroppedCsv(wfCsv, { startIdx: 0, endIdx: 10, channelIndices: [0, 1] });
 assert(csvOut.startsWith('time_s,VOUT (V),IL (A)\n'), 'CSV 导出表头格式不符');
-const jsonOut = JSON.parse(api.buildCroppedJson(wfCsv, { startIdx: 0, endIdx: 10, channelIndices: [0] }));
+const jsonOut = JSON.parse(api.buildCroppedJson(wfCsv, {
+  startIdx: 0,
+  endIdx: 10,
+  channelIndices: [0],
+  markers: [{ id: 1, idx: 5, label: 'M1' }],
+}));
 assert(jsonOut.channels[0].samples.length === 10, 'JSON 导出点数不符');
+assert(Array.isArray(jsonOut.markers) && jsonOut.markers.length === 1 && jsonOut.markers[0].label === 'M1', 'JSON 导出书签丢失');
+
+// ------------------------------------------------------------------ 13. Demo Waveform Generator
+const wfDemo = api.generateDemoWaveform();
+assert(wfDemo && wfDemo.channels.length === 4, `演示波形通道数应为 4，实际 ${wfDemo && wfDemo.channels.length}`);
+assert(wfDemo.nSamples === 50000 && wfDemo.sampleRate === 10e6, '演示波形点数或采样率不符');
+
+// ------------------------------------------------------------------ 14. Auto Waveform Measurements
+const measSw = api.computeWindowMeasurements(wfDemo.channels[0], 0, wfDemo.nSamples);
+assert(measSw && Math.abs(measSw.freq - 50000) < 1500, `SW 自动测频应接近 50 kHz，实际 ${measSw && measSw.freq}`);
+assert(measSw && Math.abs(measSw.duty - 42) < 5, `SW 占空比应接近 42%，实际 ${measSw && measSw.duty}`);
+assert(measSw && Number.isFinite(measSw.rms) && measSw.rms > 5, 'SW RMS 计算异常');
+assert(measSw && Number.isFinite(measSw.riseTime) && measSw.riseTime > 0, 'SW 上升时间计算异常');
+assert(measSw && Number.isFinite(measSw.fallTime) && measSw.fallTime > 0, 'SW 下降时间计算异常');
+
+// ------------------------------------------------------------------ 15. Event / Glitch Search
+const hiGlitches = api.searchWaveformEvents(wfDemo.channels[1], { mode: 'above', threshold: 5.2 });
+assert(hiGlitches.length === 1 && Math.abs(hiGlitches[0] - 14230) < 40, `VOUT 高毛刺检索异常: ${JSON.stringify(hiGlitches)}`);
+const loGlitches = api.searchWaveformEvents(wfDemo.channels[1], { mode: 'below', threshold: 4.8 });
+assert(loGlitches.length === 1 && Math.abs(loGlitches[0] - 36830) < 40, `VOUT 低毛刺检索异常: ${JSON.stringify(loGlitches)}`);
+
+// ------------------------------------------------------------------ 16. Protocol Decoders (UART / I2C / SPI)
+const uartFrames = api.decodeUART(wfDemo.channels[3], { baudRate: 115200, threshold: 1.65 });
+const uartText = uartFrames.map(f => String.fromCharCode(f.value)).join('');
+assert(uartFrames.length === 8 && uartText === 'OK\r\nOK\r\n', `UART 解码结果不符: "${uartText}" (${uartFrames.length} 帧)`);
+
+// Synthetic I2C: START -> 0xA0 (addr 0x50 W) + ACK -> 0x42 + ACK -> STOP
+function makeI2CSynthetic() {
+  const scl = [], sda = [];
+  const push = (c, d, rep = 4) => { for (let k = 0; k < rep; k++) { scl.push(c); sda.push(d); } };
+  push(1, 1, 8);               // idle
+  push(1, 0, 4); push(0, 0, 4);// START
+  const sendByte = (byte, ackBit) => {
+    for (let b = 7; b >= 0; b--) {
+      const bit = (byte >> b) & 1;
+      push(0, bit, 3); push(1, bit, 4); push(0, bit, 3);
+    }
+    push(0, ackBit, 3); push(1, ackBit, 4); push(0, ackBit, 3);
+  };
+  sendByte(0xA0, 0);
+  sendByte(0x42, 0);
+  push(0, 0, 4); push(1, 0, 4); push(1, 1, 8); // STOP
+  return [
+    { samples: Float32Array.from(scl), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+    { samples: Float32Array.from(sda), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+  ];
+}
+const [i2cScl, i2cSda] = makeI2CSynthetic();
+const i2cFrames = api.decodeI2C(i2cScl, i2cSda, { threshold: 0.5 });
+assert(
+  i2cFrames.length === 4 &&
+  i2cFrames[0].label === 'START' &&
+  i2cFrames[1].label === '0x50:W ACK' &&
+  i2cFrames[2].value === 0x42 &&
+  i2cFrames[3].label === 'STOP',
+  `I2C 解码异常: ${JSON.stringify(i2cFrames.map(f => f.label))}`
+);
+
+// Synthetic SPI: CS=0, send 0xA5 MSB-first on SCLK rising edge
+function makeSPISynthetic() {
+  const clk = [], mosi = [], cs = [];
+  const push = (c, m, s, rep = 4) => { for (let k = 0; k < rep; k++) { clk.push(c); mosi.push(m); cs.push(s); } };
+  push(0, 0, 1, 6);
+  push(0, 0, 0, 4);
+  const val = 0xA5;
+  for (let b = 7; b >= 0; b--) {
+    const bit = (val >> b) & 1;
+    push(0, bit, 0, 3); push(1, bit, 0, 4); push(0, bit, 0, 3);
+  }
+  push(0, 0, 1, 6);
+  return [
+    { samples: Float32Array.from(clk), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+    { samples: Float32Array.from(mosi), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+    { samples: Float32Array.from(cs), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+  ];
+}
+const [spiClk, spiMosi, spiCs] = makeSPISynthetic();
+const spiFrames = api.decodeSPI(spiClk, spiMosi, spiCs, { threshold: 0.5, cpha: 0 });
+assert(spiFrames.length === 1 && spiFrames[0].value === 0xA5, `SPI 解码异常: ${JSON.stringify(spiFrames)}`);
+
+// ------------------------------------------------------------------ 17. Inline Web Worker Parser Bundle
+assert(typeof api.WORKER_PARSER_SOURCE === 'string' && api.WORKER_PARSER_SOURCE.length > 5000, 'WORKER_PARSER_SOURCE 未正确注入');
+try {
+  new Function(api.WORKER_PARSER_SOURCE);
+} catch (err) {
+  assert(false, `WORKER_PARSER_SOURCE 语法校验失败: ${err.message}`);
+}
 
 if (failures.length) {
   console.error('\n❌ 校验失败:\n  - ' + failures.join('\n  - '));
   process.exit(1);
 }
 
-console.log('✅ 全部 12 项端到端校验通过（从单文件 index.html 提取验证）：');
+console.log('✅ 全部 17 项端到端校验通过（从单文件 index.html 提取验证）：');
 console.log('   1. RIGOL .bin (RG01) + 无损 .bin 裁剪回读');
 console.log('   2. Keysight / Agilent .bin (AG)');
 console.log('   3. Siglent SDS .bin (V2)');
 console.log('   4. RIGOL .wfm (DS1000Z)');
 console.log('   5. Tektronix .isf');
-console.log('   6. CSV / TSV (自动时间单位与通道单位)');
+console.log('   6. CSV / TSV (流式分块 + 自动时间与通道单位)');
 console.log('   7. WAV / PCM16 立体声');
 console.log('   8. VCD 数字逻辑波形');
 console.log('   9. Raw Binary 自定义二进制');
 console.log(`  10. 窗口 FFT 频谱峰值检测 (${fftRes.peakFreq.toFixed(1)} Hz ≈ 1500 Hz)`);
 console.log('  11. 数学通道 (V × A → W)');
-console.log('  12. 多文件追加对比 + CSV / JSON 导出');
+console.log('  12. 多文件追加对比 + CSV / JSON (含书签) 导出');
+console.log('  13. 内置演示波形生成 (4ch × 50k @ 10 MSa/s)');
+console.log(`  14. 自动参数测量 (Freq ${(measSw.freq / 1000).toFixed(2)} kHz, Duty ${measSw.duty.toFixed(1)}%, RMS ${measSw.rms.toFixed(2)} V)`);
+console.log('  15. 事件 / 毛刺检索 (VOUT 高/低毛刺精确定位)');
+console.log('  16. 数字协议解码 (UART "OK\\r\\n"×2 / I2C 0x50:W 0x42 / SPI 0xA5)');
+console.log(`  17. 内联 Blob Web Worker 解析包注入与语法校验 (${(api.WORKER_PARSER_SOURCE.length / 1024).toFixed(1)} KB)`);

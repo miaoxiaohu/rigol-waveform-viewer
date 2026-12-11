@@ -127,6 +127,9 @@ function buildCroppedJson(wf, options) {
       nSamples: newPoints,
       duration: newPoints * wf.sampleInterval,
     },
+    markers: (options.markers || [])
+      .filter(m => m.idx >= startIdx && m.idx < endIdx)
+      .map(m => ({ idx: m.idx - startIdx, time_s: (m.idx - startIdx) * wf.sampleInterval, label: m.label })),
     channels: selected.map(ch => {
       const arr = new Array(newPoints);
       for (let i = 0; i < newPoints; i++) {
