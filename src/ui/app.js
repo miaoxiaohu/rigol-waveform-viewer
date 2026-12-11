@@ -14,6 +14,10 @@ let app = {
   timeAxisMode: 'relative', // 'relative' | 'absolute'
   fftVisible: false,
   fftChannelIdx: 0,
+  xyVisible: false,
+  xyChX: 0,
+  xyChY: 1,
+  loadSeq: 0,
   searchVisible: false,
   search: { channelIdx: 0, mode: 'rising', threshold: 0, matches: [], currentIdx: -1 },
   decodeVisible: false,
@@ -127,15 +131,22 @@ function toggleTheme() {
 
 async function loadFile(file, options = {}) {
   if (!file) return;
+  if (/\.wvproj$/i.test(file.name)) {
+    await importSessionFromFile(file);
+    return;
+  }
   const append = Boolean(options.append && app.waveform);
+  const mySeq = ++app.loadSeq;
 
   showLoading(append ? '正在追加对比文件…' : '正在读取文件…', file.name);
   setStatus('读取中', 'warn');
 
   try {
     const arrayBuffer = await file.arrayBuffer();
+    if (mySeq !== app.loadSeq) return;
     setProgress(0.35);
     await new Promise(r => setTimeout(r, 16));
+    if (mySeq !== app.loadSeq) return;
 
     const useWorker = arrayBuffer.byteLength >= 1024 * 1024;
     showLoading('正在解析波形数据…', useWorker ? '后台 Worker 加速解析中' : '自动识别文件格式');
@@ -149,6 +160,7 @@ async function loadFile(file, options = {}) {
         rawConfig: options.rawConfig,
       });
     } catch (parseErr) {
+      if (mySeq !== app.loadSeq) return;
       if (parseErr && parseErr.code === 'UNKNOWN_FORMAT') {
         hideLoading();
         setStatus('等待参数', 'warn');
@@ -158,9 +170,13 @@ async function loadFile(file, options = {}) {
       throw parseErr;
     }
 
+    if (mySeq !== app.loadSeq) return;
     setProgress(0.78);
-    applyParsedWaveform(parsed, arrayBuffer, file.name, append);
+    // Release unused large rawBuffer (>32 MB) for non-RIGOL formats to cut RAM usage in half
+    const keepBuffer = (parsed.supportsBinaryCrop || arrayBuffer.byteLength <= 32 * 1024 * 1024) ? arrayBuffer : null;
+    applyParsedWaveform(parsed, keepBuffer, file.name, append);
   } catch (err) {
+    if (mySeq !== app.loadSeq) return;
     console.error(err);
     hideLoading();
     setStatus('错误', 'err');
@@ -203,7 +219,7 @@ function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
   app.decodeSearchMatches = [];
   app.decodeSearchCur = -1;
   app.markers = [];
-  app.cropFormat = parsed.supportsBinaryCrop ? 'bin' : 'csv';
+  app.cropFormat = parsed.supportsBinaryCrop ? 'bin' : (parsed.parserId === 'keysight-bin' ? 'ksbin' : 'csv');
 
   initCursorsForNewWaveform(false);
 
@@ -219,11 +235,31 @@ function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
   $('timeReadout').style.display = 'inline-block';
   $('btnAppendFile').disabled = false;
   $('btnCropSave').disabled = false;
+  if ($('btnSaveSession')) $('btnSaveSession').disabled = false;
+  if ($('btnLoadSession')) $('btnLoadSession').disabled = false;
   $('btnLockY').classList.remove('active');
   $('btnFullZoom').classList.add('active');
   $('fileName').textContent = fileName;
   $('searchCount').textContent = '0 处';
   if ($('decConfigBox')) $('decConfigBox').style.display = 'none';
+
+  // Auto-restore saved workspace session for this file fingerprint if present
+  const savedSess = typeof loadAutoSavedSession === 'function' ? loadAutoSavedSession(parsed, fileName) : null;
+  if (savedSess) {
+    applySessionSnapshotToWaveform(parsed, app, savedSess);
+    for (const dec of app.decoders) executeDecoder(dec);
+    $('btnLockY').classList.toggle('active', app.yLocked);
+    $('btnOverlay').classList.toggle('active', app.overlayMode);
+    $('btnNormalize').style.display = app.overlayMode ? 'flex' : 'none';
+    $('btnNormalize').classList.toggle('active', Boolean(app.overlayNormalized));
+    $('btnTimeMode').classList.toggle('active', app.timeAxisMode === 'absolute');
+    if (app.cursors.enabled) {
+      $('btnToggleCursors').classList.add('active');
+      $('btnToggleCursors').textContent = '关闭光标';
+      $('cursorReadout').style.display = 'block';
+    }
+  }
+  syncXyChannelSelects();
   renderDecoderPanel();
 
   rebuildChartsAndLegend();
@@ -545,6 +581,7 @@ function drawAllCharts() {
     if (chart.isOverlay || (chart.channel && chart.channel.enabled)) chart.draw();
   }
   drawFFTIfVisible();
+  drawXYIfVisible();
 }
 
 function syncGlobalZoom(newTStart, newTEnd) {
@@ -575,11 +612,199 @@ function jumpToSampleIndex(idx, windowSpan) {
   $('btnFullZoom').classList.remove('active');
 }
 
+let _resizeRafId = 0;
 function resizeChartsSoon() {
-  requestAnimationFrame(() => {
+  if (_resizeRafId) return;
+  _resizeRafId = requestAnimationFrame(() => {
+    _resizeRafId = 0;
     for (const chart of app.charts) chart.resize();
     drawFFTIfVisible();
+    drawXYIfVisible();
   });
+}
+
+function syncXyChannelSelects() {
+  const wf = app.waveform;
+  const selX = $('xyChX');
+  const selY = $('xyChY');
+  if (!wf || !selX || !selY) return;
+  const opts = wf.channels.map((ch, idx) => `<option value="${idx}">${ch.name}</option>`).join('');
+  selX.innerHTML = opts;
+  selY.innerHTML = opts;
+  app.xyChX = Math.min(app.xyChX, wf.channels.length - 1);
+  app.xyChY = Math.min(wf.channels.length > 1 ? Math.max(1, app.xyChY) : 0, wf.channels.length - 1);
+  selX.value = String(app.xyChX);
+  selY.value = String(app.xyChY);
+}
+
+function toggleXyPanel() {
+  if (!app.waveform) return;
+  app.xyVisible = !app.xyVisible;
+  if ($('btnXy')) $('btnXy').classList.toggle('active', app.xyVisible);
+  if ($('xyPanel')) $('xyPanel').style.display = app.xyVisible ? 'flex' : 'none';
+  syncXyChannelSelects();
+  updateToolbarMenuBadges();
+  resizeChartsSoon();
+}
+
+function drawXYIfVisible() {
+  if (!app.xyVisible || !app.waveform) return;
+  const canvas = $('xyCanvas');
+  if (!canvas || !canvas.parentElement) return;
+  const wf = app.waveform;
+  const chX = wf.channels[app.xyChX] || wf.channels[0];
+  const chY = wf.channels[app.xyChY] || wf.channels[Math.min(1, wf.channels.length - 1)];
+  if (!chX || !chY) return;
+
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const cssW = Math.max(1, Math.round(rect.width));
+  const cssH = Math.max(1, Math.round(rect.height));
+  const dpr = window.devicePixelRatio || 1;
+  if (canvas.width !== Math.round(cssW * dpr) || canvas.height !== Math.round(cssH * dpr)) {
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(cssH * dpr);
+  }
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const dark = isDarkTheme();
+  ctx.fillStyle = dark ? '#0d1117' : '#ffffff';
+  ctx.fillRect(0, 0, cssW, cssH);
+
+  const z = getCurrentGlobalZoom({ tStart: 0, tEnd: wf.nSamples });
+  const i0 = Math.max(0, Math.floor(z.tStart));
+  const i1 = Math.min(wf.nSamples, Math.ceil(z.tEnd));
+  const total = i1 - i0;
+  if (total < 2) return;
+  const step = Math.max(1, Math.floor(total / 8000));
+
+  let xMin = Infinity, xMax = -Infinity, yMin = Infinity, yMax = -Infinity;
+  const ptsX = [];
+  const ptsY = [];
+  for (let i = i0; i < i1; i += step) {
+    const vx = getChannelDisplayValue(chX, i);
+    const vy = getChannelDisplayValue(chY, i);
+    if (!Number.isFinite(vx) || !Number.isFinite(vy)) continue;
+    if (vx < xMin) xMin = vx;
+    if (vx > xMax) xMax = vx;
+    if (vy < yMin) yMin = vy;
+    if (vy > yMax) yMax = vy;
+    ptsX.push(vx);
+    ptsY.push(vy);
+  }
+  if (ptsX.length < 2) return;
+  const xSpan = (xMax - xMin) || 1;
+  const ySpan = (yMax - yMin) || 1;
+  const padL = 44, padR = 16, padT = 10, padB = 22;
+  const plotW = Math.max(1, cssW - padL - padR);
+  const plotH = Math.max(1, cssH - padT - padB);
+
+  // Grid + axes
+  ctx.strokeStyle = dark ? '#1f2937' : '#f1f1f4';
+  ctx.lineWidth = 1;
+  for (let g = 0; g <= 4; g++) {
+    const gx = padL + (plotW * g) / 4;
+    const gy = padT + (plotH * g) / 4;
+    ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL, gy); ctx.lineTo(padL + plotW, gy); ctx.stroke();
+  }
+  ctx.strokeStyle = dark ? '#38bdf8' : '#3b82f6';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let k = 0; k < ptsX.length; k++) {
+    const px = padL + ((ptsX[k] - xMin) / xSpan) * plotW;
+    const py = padT + (1 - (ptsY[k] - yMin) / ySpan) * plotH;
+    if (k === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  ctx.fillStyle = dark ? '#94a3b8' : '#71717a';
+  ctx.font = '10px JetBrains Mono, monospace';
+  ctx.fillText(`${chY.name}: ${yMax.toPrecision(3)}`, 4, padT + 9);
+  ctx.fillText(`${yMin.toPrecision(3)}`, 4, padT + plotH);
+  ctx.fillText(`${chX.name}: ${xMin.toPrecision(3)} → ${xMax.toPrecision(3)}`, padL, cssH - 6);
+  if ($('xyInfo')) $('xyInfo').textContent = `${chX.name} vs ${chY.name} · ${ptsX.length.toLocaleString()} pts`;
+}
+
+function lockReferenceTrace() {
+  const wf = app.waveform;
+  if (!wf || wf.channels.length === 0) return;
+  const src = wf.channels.find(c => c.enabled && !c.isRef) || wf.channels[0];
+  const snapSamples = new Float32Array(src.samples.length);
+  for (let i = 0; i < src.samples.length; i++) snapSamples[i] = getChannelDisplayValue(src, i);
+  const st = computeStatsFromArray(snapSamples);
+  const refCh = {
+    name: `Ref:${src.name}`,
+    chNumber: wf.channels.length + 1,
+    unit: src.unit || 'V',
+    kind: src.kind || 'analog',
+    scale: 1,
+    offset: 0,
+    samples: snapSamples,
+    min: st.min,
+    max: st.max,
+    mean: st.mean,
+    std: st.std,
+    xIncrement: src.sampleInterval,
+    sampleInterval: src.sampleInterval,
+    enabled: true,
+    isRef: true,
+  };
+  wf.channels.push(refCh);
+  wf.nWaveforms = wf.channels.length;
+  syncXyChannelSelects();
+  rebuildChartsAndLegend();
+  populateSidebar(wf);
+  drawAllCharts();
+  showToast(`已锁定参考波形 ${refCh.name}（紫色虚线）`, 'ok');
+}
+
+function saveSessionFile() {
+  if (!app.waveform) return;
+  try {
+    const snap = buildSessionSnapshot(app);
+    const json = JSON.stringify(snap, null, 2);
+    const base = (app.fileName || 'waveform').replace(/\.[^.]+$/, '');
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${base}.wvproj`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    autoSaveSessionToStorage(app);
+    showToast(`已保存工作区 ${base}.wvproj`, 'ok');
+  } catch (err) {
+    showToast(err.message || '保存工作区失败', 'err');
+  }
+}
+
+async function importSessionFromFile(file) {
+  if (!file) return;
+  if (!app.waveform) {
+    showToast('请先打开对应的波形文件，再加载 .wvproj 工作区配置', 'err');
+    return;
+  }
+  try {
+    const text = await file.text();
+    const snap = JSON.parse(text);
+    if (!applySessionSnapshotToWaveform(app.waveform, app, snap)) {
+      throw new Error('无效的 .wvproj 工作区文件');
+    }
+    for (const dec of app.decoders) executeDecoder(dec);
+    syncXyChannelSelects();
+    rebuildChartsAndLegend();
+    populateSidebar(app.waveform);
+    renderMarkersList();
+    renderDecoderPanel();
+    drawAllCharts();
+    autoSaveSessionToStorage(app);
+    showToast(`已应用工作区配置（${file.name}）`, 'ok');
+  } catch (err) {
+    showToast(err.message || '加载工作区失败', 'err');
+  }
 }
 
 // ============================================================
@@ -753,21 +978,44 @@ function formatDecodedFrameText(frame, radix = 'hex') {
 function syncDecodeProtoFields() {
   const p = $('decodeProto') ? $('decodeProto').value : 'uart';
   const isUart = p === 'uart';
+  const isCan = p === 'can';
   const isSpi = p === 'spi';
-  if ($('decodeCh1Label')) $('decodeCh1Label').textContent = isUart ? 'TX 通道' : (p === 'i2c' ? 'SCL 通道' : 'SCLK 通道');
+  const isI2s = p === 'i2s';
+  const isOneWire = p === 'onewire';
+  const ch1Names = { uart: 'TX 通道', i2c: 'SCL 通道', spi: 'SCLK 通道', can: 'CAN 通道', i2s: 'BCLK 通道', onewire: 'DQ 通道' };
+  if ($('decodeCh1Label')) $('decodeCh1Label').textContent = ch1Names[p] || '通道 1';
+
+  const needCh2 = p === 'i2c' || isSpi || isI2s;
+  const ch2Names = { i2c: 'SDA 通道', spi: 'MOSI 通道', i2s: 'WS/LRCLK' };
   if ($('decodeCh2Label')) {
-    $('decodeCh2Label').textContent = p === 'i2c' ? 'SDA 通道' : 'MOSI 通道';
-    $('decodeCh2Label').style.display = isUart ? 'none' : 'block';
+    $('decodeCh2Label').textContent = ch2Names[p] || '通道 2';
+    $('decodeCh2Label').style.display = needCh2 ? 'block' : 'none';
   }
-  if ($('decodeCh2')) $('decodeCh2').style.display = isUart ? 'none' : 'block';
-  if ($('decodeCh3Label')) $('decodeCh3Label').style.display = isSpi ? 'block' : 'none';
-  if ($('decodeCh3')) $('decodeCh3').style.display = isSpi ? 'block' : 'none';
+  if ($('decodeCh2')) $('decodeCh2').style.display = needCh2 ? 'block' : 'none';
+
+  const needCh3 = isSpi || isI2s;
+  if ($('decodeCh3Label')) {
+    $('decodeCh3Label').textContent = isI2s ? 'SD 数据' : 'MISO 通道';
+    $('decodeCh3Label').style.display = needCh3 ? 'block' : 'none';
+  }
+  if ($('decodeCh3')) $('decodeCh3').style.display = needCh3 ? 'block' : 'none';
+
   if ($('decodeCh4Label')) $('decodeCh4Label').style.display = isSpi ? 'block' : 'none';
   if ($('decodeCh4')) $('decodeCh4').style.display = isSpi ? 'block' : 'none';
   if ($('decodeSpiModeLabel')) $('decodeSpiModeLabel').style.display = isSpi ? 'block' : 'none';
   if ($('decodeSpiMode')) $('decodeSpiMode').style.display = isSpi ? 'block' : 'none';
-  if ($('decodeBaudLabel')) $('decodeBaudLabel').style.display = isUart ? 'block' : 'none';
-  if ($('decodeBaud')) $('decodeBaud').style.display = isUart ? 'block' : 'none';
+
+  const needBaud = isUart || isCan;
+  if ($('decodeBaudLabel')) {
+    $('decodeBaudLabel').textContent = isCan ? '波特率 (bps)' : '波特率';
+    $('decodeBaudLabel').style.display = needBaud ? 'block' : 'none';
+  }
+  if ($('decodeBaud')) {
+    $('decodeBaud').style.display = needBaud ? 'block' : 'none';
+    if (isCan && $('decodeBaud').value === '115200') $('decodeBaud').value = '500000';
+    else if (isUart && $('decodeBaud').value === '500000') $('decodeBaud').value = '115200';
+  }
+  void isOneWire;
 }
 
 function openDecoderConfig(decoderId = null) {
@@ -826,6 +1074,16 @@ function executeDecoder(dec) {
     opts.misoCh = ch3;
     dec.frames = decodeSPI(ch1, ch2, ch4, opts);
     dec.channelIdx = dec.ch2Idx >= 0 ? dec.ch2Idx : (dec.ch3Idx >= 0 ? dec.ch3Idx : dec.ch1Idx);
+  } else if (dec.protocol === 'can') {
+    opts.baudRate = dec.baudRate || 500000;
+    dec.frames = decodeCAN(ch1, opts);
+    dec.channelIdx = dec.ch1Idx;
+  } else if (dec.protocol === 'i2s') {
+    dec.frames = decodeI2S(ch1, ch2, ch3, opts);
+    dec.channelIdx = dec.ch3Idx >= 0 ? dec.ch3Idx : dec.ch1Idx;
+  } else if (dec.protocol === 'onewire') {
+    dec.frames = decodeOneWire(ch1, opts);
+    dec.channelIdx = dec.ch1Idx;
   } else {
     dec.frames = [];
   }
@@ -876,6 +1134,10 @@ function runProtocolDecode() {
   }
   if (proto === 'spi' && !(ch2Idx >= 0) && !(ch3Idx >= 0)) {
     showToast('SPI 解码请至少选择 MOSI 或 MISO 通道之一', 'err');
+    return;
+  }
+  if (proto === 'i2s' && (!(ch2Idx >= 0) || !(ch3Idx >= 0))) {
+    showToast('I2S 解码需要同时选择 BCLK、WS 和 SD 通道', 'err');
     return;
   }
 
@@ -1034,13 +1296,15 @@ function renderDecodedResultsTable() {
   const dt = wf ? wf.sampleInterval : 1;
   const origin = (wf && app.timeAxisMode === 'absolute') ? (wf.tOrigin || 0) : 0;
 
+  const errorsOnly = Boolean($('decErrorsOnly') && $('decErrorsOnly').checked);
   const flat = [];
   for (const dec of app.decoders) {
     const decName = `${dec.seq}:${dec.protocol.toUpperCase()}`;
     for (let fi = 0; fi < dec.frames.length; fi++) {
       const f = dec.frames[fi];
+      if (errorsOnly && f.ok !== false) continue;
       const dataText = formatDecodedFrameText(f, dec.radix || 'hex');
-      const statusText = f.kind === 'ctrl' ? '-' : (f.protocol === 'I2C' ? (f.ok ? 'ACK' : 'NACK') : (f.ok ? 'OK' : 'ERR'));
+      const statusText = f.kind === 'ctrl' && f.ok !== false ? '-' : (f.protocol === 'I2C' ? (f.ok ? 'ACK' : 'NACK') : (f.ok ? 'OK' : 'ERR'));
       flat.push({
         decoderId: dec.id,
         frameIdx: fi,
@@ -1405,6 +1669,13 @@ function confirmCreateMathChannel() {
 function openRawModal(buffer, fileName, append) {
   app.pendingRaw = { buffer, fileName, append };
   $('rawFileInfo').textContent = `文件：${fileName}（${formatBytes(buffer.byteLength)}），请设置二进制解析参数：`;
+  const hexBox = $('rawHexBox');
+  const copyBtn = $('btnCopyRawDiag');
+  if (hexBox && typeof formatHexPreview === 'function') {
+    hexBox.textContent = formatHexPreview(buffer, 64);
+    hexBox.style.display = 'block';
+  }
+  if (copyBtn) copyBtn.style.display = 'inline-flex';
   $('rawModal').style.display = 'grid';
 }
 function closeRawModal() { $('rawModal').style.display = 'none'; app.pendingRaw = null; }
@@ -1438,23 +1709,27 @@ function getCursorSampleRange() {
   const b = Math.max(app.cursors.t1Idx, app.cursors.t2Idx);
   return { startIdx: Math.max(0, Math.floor(a)), endIdx: Math.min(wf.nSamples, Math.ceil(b) + 1) };
 }
+function cropFormatExt(fmt) {
+  return fmt === 'ksbin' ? 'bin' : fmt;
+}
 function suggestCropFilename(origName, fmt) {
-  return `${(origName || 'waveform').replace(/\.[^.]+$/, '')}_crop.${fmt}`;
+  const ext = cropFormatExt(fmt);
+  return `${(origName || 'waveform').replace(/\.[^.]+$/, '')}_crop.${ext}`;
 }
 function setCropFormat(fmt) {
-  const wf = app.waveform;
-  if (fmt === 'bin' && wf && !wf.supportsBinaryCrop) fmt = 'csv';
   app.cropFormat = fmt;
-  ['bin', 'csv', 'json', 'png'].forEach(k => {
+  ['bin', 'ksbin', 'csv', 'json', 'png'].forEach(k => {
     const id = 'cropFmt' + k[0].toUpperCase() + k.slice(1);
     $(id).classList.toggle('active', fmt === k);
   });
   const isPng = fmt === 'png';
+  const ext = cropFormatExt(fmt);
   $('cropRangeSection').style.display = isPng ? 'none' : 'block';
   $('cropSummaryBox').style.display = isPng ? 'none' : 'grid';
-  $('btnCropConfirmText').textContent = `另存为 .${fmt}`;
+  if ($('cropPngReportWrap')) $('cropPngReportWrap').style.display = isPng ? 'inline-flex' : 'none';
+  $('btnCropConfirmText').textContent = `另存为 .${ext}`;
   const curName = ($('cropFilename').value || '').trim();
-  $('cropFilename').value = curName ? curName.replace(/\.(bin|csv|json|png)$/i, '') + '.' + fmt : suggestCropFilename(app.fileName, fmt);
+  $('cropFilename').value = curName ? curName.replace(/\.(bin|csv|json|png)$/i, '') + '.' + ext : suggestCropFilename(app.fileName, fmt);
   updateCropPreview();
 }
 function getSelectedCropChannelIndices() {
@@ -1479,16 +1754,26 @@ function updateCropPreview() {
   $('cropSumChannels').textContent = `${chIndices.length} / ${wf.channels.length}`;
 
   const fmt = app.cropFormat;
+  const isLosslessBin = canLosslessRigolBinCrop(app.rawBuffer, wf, chIndices);
+  $('cropFmtBinSub').textContent = isLosslessBin ? '原格式无损裁剪' : '转为标准 RIGOL .bin';
+
   const minPts = fmt === 'bin' ? MIN_CROP_POINTS : 2;
+  const binFileHdr = isLosslessBin ? (wf.fileHdrSize || FILE_HDR_SIZE) : FILE_HDR_SIZE;
+  const binChHdr = isLosslessBin ? (wf.chHdrSize || CH_HDR_SIZE) : CH_HDR_SIZE;
+  const isExactSize = fmt === 'bin' || fmt === 'ksbin';
   const estSize = fmt === 'bin'
-    ? (wf.fileHdrSize || FILE_HDR_SIZE) + chIndices.length * ((wf.chHdrSize || CH_HDR_SIZE) + nPts * 4)
-    : (fmt === 'csv' ? nPts * (14 + chIndices.length * 11) : 512 + nPts * chIndices.length * 9);
-  $('cropSumSize').textContent = chIndices.length > 0 && nPts > 0 ? (fmt === 'bin' ? '' : '~') + formatBytes(estSize) : '-';
+    ? binFileHdr + chIndices.length * (binChHdr + nPts * 4)
+    : (fmt === 'ksbin'
+      ? KEYSIGHT_FILE_HDR_SIZE + chIndices.length * (KEYSIGHT_WF_HDR_SIZE + KEYSIGHT_BUF_HDR_SIZE + nPts * 4)
+      : (fmt === 'csv' ? nPts * (14 + chIndices.length * 11) : 512 + nPts * chIndices.length * 9));
+  $('cropSumSize').textContent = chIndices.length > 0 && nPts > 0 ? (isExactSize ? '' : '~') + formatBytes(estSize) : '-';
 
   let errMsg = '';
   if (!Number.isFinite(startIdx) || !Number.isFinite(endIdx) || startIdx < 0 || endIdx > wf.nSamples) errMsg = `采样点范围必须在 0 ~ ${wf.nSamples.toLocaleString()} 之间`;
   else if (nPts < minPts) errMsg = `该格式导出至少需要 ${minPts} 个采样点（当前 ${nPts} 点）`;
   else if (chIndices.length === 0) errMsg = '请至少选择一个通道';
+  else if (fmt === 'bin' && chIndices.length > MAX_RIGOL_BIN_CHANNELS) errMsg = `RIGOL .bin 最多支持导出 ${MAX_RIGOL_BIN_CHANNELS} 个通道（当前 ${chIndices.length} 个）`;
+  else if (fmt === 'ksbin' && chIndices.length > MAX_KEYSIGHT_BIN_CHANNELS) errMsg = `Keysight .bin 最多支持导出 ${MAX_KEYSIGHT_BIN_CHANNELS} 个通道（当前 ${chIndices.length} 个）`;
 
   $('cropError').textContent = errMsg;
   $('cropError').style.display = errMsg ? 'block' : 'none';
@@ -1508,10 +1793,9 @@ function applyCropPreset(mode) {
 function openCropModal() {
   const wf = app.waveform;
   if (!wf) { showToast('请先打开一个波形文件', 'err'); return; }
-  const canBin = Boolean(wf.supportsBinaryCrop && app.rawBuffer);
-  $('cropFmtBin').disabled = !canBin;
-  $('cropFmtBinSub').textContent = canBin ? '原格式无损裁剪' : '仅 RIGOL .bin 源文件可用';
-  if (!canBin && app.cropFormat === 'bin') app.cropFormat = 'csv';
+  const canLossless = canLosslessRigolBinCrop(app.rawBuffer, wf);
+  $('cropFmtBin').disabled = false;
+  $('cropFmtBinSub').textContent = canLossless ? '原格式无损裁剪' : '转为标准 RIGOL .bin';
 
   const curRange = getCursorSampleRange();
   const viewRange = getVisibleSampleRange();
@@ -1545,7 +1829,7 @@ async function saveCroppedOutput() {
   const wf = app.waveform;
   if (!wf) return;
   const fmt = app.cropFormat;
-  const ext = '.' + fmt;
+  const ext = '.' + cropFormatExt(fmt);
   const startIdx = parseInt($('cropStartIdx').value, 10);
   const endIdx = parseInt($('cropEndIdx').value, 10);
   const channelIndices = getSelectedCropChannelIndices();
@@ -1557,7 +1841,40 @@ async function saveCroppedOutput() {
     if (fmt === 'png') {
       const canvases = app.charts.filter(c => c.isOverlay || (c.channel && c.channel.enabled)).map(c => c.canvas);
       if (app.fftVisible && $('fftCanvas')) canvases.push($('fftCanvas'));
-      blob = await compositeChartsToPngBlob(canvases, `${app.fileName} — ${$('timeReadout').textContent}`);
+      if (app.xyVisible && $('xyCanvas')) canvases.push($('xyCanvas'));
+      let reportMeta = null;
+      if ($('cropPngReport') && $('cropPngReport').checked) {
+        const z = getCurrentGlobalZoom({ tStart: 0, tEnd: wf.nSamples });
+        const i0 = Math.max(0, Math.floor(z.tStart));
+        const i1 = Math.min(wf.nSamples, Math.ceil(z.tEnd));
+        const rows = wf.channels.filter(c => c.enabled).map(ch => {
+          const m = computeWindowMeasurements(ch, i0, i1);
+          const u = ch.unit || 'V';
+          return {
+            name: ch.name,
+            color: ch.isRef ? '#8b5cf6' : getChColor(ch.chNumber),
+            vpp: m ? `${m.vpp.toPrecision(4)} ${u}` : '-',
+            rms: m ? `${m.rms.toPrecision(4)} ${u}` : '-',
+            min: m ? `${m.min.toPrecision(4)} ${u}` : '-',
+            max: m ? `${m.max.toPrecision(4)} ${u}` : '-',
+            freq: (m && Number.isFinite(m.freq)) ? formatFreq(m.freq) : '-',
+            duty: (m && Number.isFinite(m.duty)) ? `${m.duty.toFixed(1)}%` : '-',
+          };
+        });
+        let cursorSummary = '';
+        if (app.cursors.enabled) {
+          const dtSec = Math.abs(app.cursors.t2Idx - app.cursors.t1Idx) * wf.sampleInterval;
+          const inv = dtSec > 0 ? formatFreq(1 / dtSec) : '-';
+          cursorSummary = `Cursors: T1=${formatTime(app.cursors.t1Idx * wf.sampleInterval)}  T2=${formatTime(app.cursors.t2Idx * wf.sampleInterval)}  Δt=${formatTime(dtSec)}  (1/Δt=${inv})`;
+        }
+        reportMeta = {
+          dark: isDarkTheme(),
+          subTitle: `${wf.format ? wf.format.name : ''} · ${wf.model || ''} · ${formatSampleRate(wf.sampleRate)} · ${wf.nSamples.toLocaleString()} pts`,
+          cursorSummary,
+          rows,
+        };
+      }
+      blob = await compositeChartsToPngBlob(canvases, `${app.fileName} — ${$('timeReadout').textContent}`, reportMeta);
       byteLen = blob.size;
     } else if (fmt === 'csv') {
       blob = new Blob([buildCroppedCsv(wf, { startIdx, endIdx, channelIndices })], { type: 'text/csv;charset=utf-8' });
@@ -1565,6 +1882,10 @@ async function saveCroppedOutput() {
     } else if (fmt === 'json') {
       blob = new Blob([buildCroppedJson(wf, { startIdx, endIdx, channelIndices, markers: app.markers })], { type: 'application/json;charset=utf-8' });
       byteLen = blob.size;
+    } else if (fmt === 'ksbin') {
+      const outBuf = buildKeysightBin(wf, { startIdx, endIdx, channelIndices });
+      blob = new Blob([outBuf], { type: 'application/octet-stream' });
+      byteLen = outBuf.byteLength;
     } else {
       const outBuf = buildCroppedRigolBin(app.rawBuffer, wf, { startIdx, endIdx, channelIndices });
       blob = new Blob([outBuf], { type: 'application/octet-stream' });
@@ -1842,6 +2163,7 @@ $('btnRunDecode').addEventListener('click', runProtocolDecode);
 $('btnExportDecodeCsv').addEventListener('click', exportDecodedCsv);
 $('btnLocateDecodeFrame').addEventListener('click', locateSelectedDecodeFrame);
 $('decSearchInput').addEventListener('input', () => { app.decodeSearchCur = -1; renderDecodedResultsTable(); });
+if ($('decErrorsOnly')) $('decErrorsOnly').addEventListener('change', () => { app.decodeSearchCur = -1; renderDecodedResultsTable(); });
 $('decSearchInput').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') { e.preventDefault(); stepDecodeSearch(e.shiftKey ? -1 : 1); }
 });
@@ -1869,6 +2191,7 @@ $('btnCropClose').addEventListener('click', closeCropModal);
 $('btnCropCancel').addEventListener('click', closeCropModal);
 $('btnCropConfirm').addEventListener('click', saveCroppedOutput);
 $('cropFmtBin').addEventListener('click', () => setCropFormat('bin'));
+$('cropFmtKsbin').addEventListener('click', () => setCropFormat('ksbin'));
 $('cropFmtCsv').addEventListener('click', () => setCropFormat('csv'));
 $('cropFmtJson').addEventListener('click', () => setCropFormat('json'));
 $('cropFmtPng').addEventListener('click', () => setCropFormat('png'));
@@ -1901,6 +2224,7 @@ window.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     closeAllDropdowns();
     closeCropModal(); closeChCfgModal(); closeMathModal(); closeRawModal();
+    if ($('shortcutsModal')) $('shortcutsModal').style.display = 'none';
     $('dropActionModal').style.display = 'none';
     if (app.waveform && app.interactMode !== 'pan') setInteractMode('pan');
     return;
@@ -1910,6 +2234,10 @@ window.addEventListener('keydown', (e) => {
     return;
   }
   if (inInput) return;
+  if (e.key === '?') {
+    if ($('shortcutsModal')) $('shortcutsModal').style.display = 'grid';
+    return;
+  }
   const k = e.key.toLowerCase();
   if (k === 'd') { toggleTheme(); return; }
   if (!app.waveform) return;
@@ -1952,10 +2280,93 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'm') openMathModal();
   else if (k === '/') { e.preventDefault(); toggleSearchBar(); }
   else if (k === 'p') toggleDecodeBar();
+  else if (k === 'x') toggleXyPanel();
   else if (k === 'b') addMarkerAtCurrentPos();
 });
+
+// Product-grade listeners: i18n, XY, Ref, Session, Shortcuts, Cancel, Hex Diag, PWA
+if ($('btnLang')) $('btnLang').addEventListener('click', toggleLanguage);
+if ($('btnShortcuts')) $('btnShortcuts').addEventListener('click', () => { if ($('shortcutsModal')) $('shortcutsModal').style.display = 'grid'; });
+if ($('btnShortcutsClose')) $('btnShortcutsClose').addEventListener('click', () => { $('shortcutsModal').style.display = 'none'; });
+if ($('btnShortcutsOk')) $('btnShortcutsOk').addEventListener('click', () => { $('shortcutsModal').style.display = 'none'; });
+if ($('btnXy')) $('btnXy').addEventListener('click', () => { closeAllDropdowns(); toggleXyPanel(); });
+if ($('xyChX')) $('xyChX').addEventListener('change', (e) => { app.xyChX = parseInt(e.target.value, 10) || 0; drawXYIfVisible(); });
+if ($('xyChY')) $('xyChY').addEventListener('change', (e) => { app.xyChY = parseInt(e.target.value, 10) || 0; drawXYIfVisible(); });
+if ($('btnRefLock')) $('btnRefLock').addEventListener('click', () => { closeAllDropdowns(); lockReferenceTrace(); });
+if ($('btnSaveSession')) $('btnSaveSession').addEventListener('click', () => { closeAllDropdowns(); saveSessionFile(); });
+if ($('btnLoadSession')) $('btnLoadSession').addEventListener('click', () => { closeAllDropdowns(); $('sessionFileInput').click(); });
+if ($('sessionFileInput')) $('sessionFileInput').addEventListener('change', (e) => {
+  const f = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if (f) importSessionFromFile(f);
+});
+if ($('btnCancelLoad')) $('btnCancelLoad').addEventListener('click', () => {
+  app.loadSeq++;
+  hideLoading();
+  setStatus('已取消', 'warn');
+  showToast('已取消文件加载', 'ok');
+});
+if ($('btnCopyRawDiag')) $('btnCopyRawDiag').addEventListener('click', async () => {
+  if (!app.pendingRaw) return;
+  const { buffer, fileName } = app.pendingRaw;
+  const text = [
+    `File: ${fileName}`,
+    `Size: ${buffer.byteLength} bytes`,
+    `Head (64B):`,
+    formatHexPreview(buffer, 64),
+  ].join('\n');
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast('已复制文件头诊断信息，可直接粘贴到 GitHub Issue', 'ok');
+  } catch (_) {
+    showToast('复制失败，请手动选中上方 Hex 文本', 'err');
+  }
+});
+
+// Auto-save workspace session before leaving page
+window.addEventListener('beforeunload', () => { autoSaveSessionToStorage(app); });
+
+// Initialize language
+if (typeof applyLanguage === 'function') applyLanguage(detectInitialLang());
+
+// Optional PWA registration (strictly HTTPS / localhost; silent no-op on standalone file://)
+if (
+  typeof navigator !== 'undefined' &&
+  'serviceWorker' in navigator &&
+  (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+) {
+  navigator.serviceWorker.register('./sw.js').catch(() => {});
+}
+// PWA OS File Handling API (double-click .bin / .wfm in desktop OS)
+if (typeof window !== 'undefined' && 'launchQueue' in window && window.launchQueue && typeof window.launchQueue.setConsumer === 'function') {
+  window.launchQueue.setConsumer(async (launchParams) => {
+    if (!launchParams || !launchParams.files || launchParams.files.length === 0) return;
+    try {
+      const file = await launchParams.files[0].getFile();
+      if (file) loadFile(file);
+    } catch (_) {}
+  });
+}
 
 window.addEventListener('resize', () => {
   syncMobileDrawerBackdrop();
   resizeChartsSoon();
 });
+
+if (typeof ResizeObserver !== 'undefined') {
+  const layoutRO = new ResizeObserver(() => resizeChartsSoon());
+  const chartsEl = $('chartsContainer');
+  if (chartsEl) layoutRO.observe(chartsEl);
+  const fftEl = $('fftPanel');
+  if (fftEl) layoutRO.observe(fftEl);
+  const xyEl = $('xyPanel');
+  if (xyEl) layoutRO.observe(xyEl);
+}
+const _mainLayoutEl = document.querySelector('main');
+if (_mainLayoutEl) {
+  _mainLayoutEl.addEventListener('transitionend', (e) => {
+    if (e.target === _mainLayoutEl && e.propertyName === 'grid-template-columns') {
+      resizeChartsSoon();
+    }
+  });
+}

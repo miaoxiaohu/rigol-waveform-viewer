@@ -1,13 +1,14 @@
 {
   "name": "waveform-viewer",
-  "version": "2.1.0",
-  "description": "Single-file, zero-dependency universal oscilloscope & waveform viewer (RIGOL .bin/.wfm, Keysight .bin, Siglent .bin, Tektronix .isf/.wfm, CSV/TSV, WAV, VCD, Raw Binary)",
+  "version": "3.0.0",
+  "description": "Single-file, zero-dependency universal oscilloscope & waveform viewer (RIGOL, Keysight, Siglent, Tektronix, LeCroy, OWON, GW Instek, R&S, CSV/TSV, WAV, VCD, Raw Binary) with optional PWA shell",
   "private": true,
   "license": "MIT",
   "scripts": {
     "build": "node tools/build.js",
     "sample": "node tools/make-sample-bin.js",
     "verify": "node tools/verify-sample.js",
+    "ui-test": "node tools/ui-smoke-test.js",
     "test": "npm run build && npm run sample && npm run verify"
   },
   "engines": {

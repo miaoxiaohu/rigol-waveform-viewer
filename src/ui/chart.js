@@ -498,13 +498,28 @@ class WaveformChart {
       e.preventDefault();
       const n = this._getSampleCount();
       if (n <= 0) return;
-      const factor = e.deltaY > 0 ? 1.2 : 1 / 1.2;
       const z = getCurrentGlobalZoom(this.zoom);
+      const curSpan = z.tEnd - z.tStart;
       const rect = this.canvas.getBoundingClientRect();
       const pL = getPadL();
       const plotW = Math.max(1, this.width - pL - getPadR());
+
+      // Two-finger horizontal trackpad pan (when not pinching with ctrlKey)
+      if (!e.ctrlKey && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 0) {
+        const shiftSamples = (e.deltaX / plotW) * curSpan;
+        let newStart = z.tStart + shiftSamples;
+        let newEnd = newStart + curSpan;
+        if (newStart < 0) { newStart = 0; newEnd = curSpan; }
+        else if (newEnd > n) { newEnd = n; newStart = Math.max(0, n - curSpan); }
+        if (app.waveform) syncGlobalZoom(newStart, newEnd);
+        return;
+      }
+
+      // Trackpad pinch-to-zoom (ctrlKey) uses smooth exponential factor; mouse wheel uses 1.2x step
+      const factor = e.ctrlKey
+        ? Math.exp(Math.max(-0.5, Math.min(0.5, e.deltaY * 0.01)))
+        : (e.deltaY > 0 ? 1.2 : 1 / 1.2);
       const anchorFrac = Math.max(0, Math.min(1, (e.clientX - rect.left - pL) / plotW));
-      const curSpan = z.tEnd - z.tStart;
       const newSpan = Math.max(16, Math.min(n, curSpan * factor));
       const anchorIdx = z.tStart + anchorFrac * curSpan;
       let newStart = anchorIdx - anchorFrac * newSpan;
@@ -849,8 +864,13 @@ class WaveformChart {
       const { xs, ys } = ds;
       const chMin = ds.yMin;
       const chSpan = (ds.yMax - ds.yMin) || 1;
-      ctx.strokeStyle = getChColor(ch.chNumber);
-      ctx.lineWidth = this.isOverlay ? 1.4 : 1.3;
+      ctx.save();
+      ctx.strokeStyle = ch.isRef ? '#8b5cf6' : getChColor(ch.chNumber);
+      ctx.lineWidth = ch.isRef ? 1.4 : (this.isOverlay ? 1.4 : 1.3);
+      if (ch.isRef) {
+        ctx.globalAlpha = 0.72;
+        ctx.setLineDash([6, 4]);
+      }
       ctx.beginPath();
 
       const isDigital = ch.kind === 'digital';
@@ -868,6 +888,7 @@ class WaveformChart {
         prevPy = py;
       }
       ctx.stroke();
+      ctx.restore();
     }
 
     // Search event markers (if active on one of this chart's channels)

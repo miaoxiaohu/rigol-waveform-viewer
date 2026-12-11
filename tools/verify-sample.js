@@ -25,6 +25,7 @@ const api = new Function(`
     computeWindowFFT,
     createMathChannel,
     buildCroppedRigolBin,
+    buildKeysightBin,
     buildCroppedCsv,
     buildCroppedJson,
     generateDemoWaveform,
@@ -33,6 +34,13 @@ const api = new Function(`
     decodeUART,
     decodeI2C,
     decodeSPI,
+    decodeCAN,
+    decodeI2S,
+    decodeOneWire,
+    buildSessionSnapshot,
+    applySessionSnapshotToWaveform,
+    formatHexPreview,
+    t,
     WORKER_PARSER_SOURCE,
   };
 `)();
@@ -216,10 +224,31 @@ const jsonOut = JSON.parse(api.buildCroppedJson(wfCsv, {
 assert(jsonOut.channels[0].samples.length === 10, 'JSON 导出点数不符');
 assert(Array.isArray(jsonOut.markers) && jsonOut.markers.length === 1 && jsonOut.markers[0].label === 'M1', 'JSON 导出书签丢失');
 
-// ------------------------------------------------------------------ 13. Demo Waveform Generator
+// ------------------------------------------------------------------ 13. Demo Waveform Generator + Generic .bin Encode Round-Trip
 const wfDemo = api.generateDemoWaveform();
 assert(wfDemo && wfDemo.channels.length === 4, `演示波形通道数应为 4，实际 ${wfDemo && wfDemo.channels.length}`);
 assert(wfDemo.nSamples === 50000 && wfDemo.sampleRate === 10e6, '演示波形点数或采样率不符');
+const demoBin = api.buildCroppedRigolBin(null, wfDemo, {
+  startIdx: 100, endIdx: 612, channelIndices: [0, 1, 2, 3],
+});
+const wfDemoRoundTrip = api.parseRigolBin(demoBin);
+assert(wfDemoRoundTrip.nSamples === 512, `通用编码 .bin 回读点数应为 512，实际 ${wfDemoRoundTrip.nSamples}`);
+assert(wfDemoRoundTrip.channels.length === 4, `通用编码 .bin 回读通道数应为 4，实际 ${wfDemoRoundTrip.channels.length}`);
+assert(wfDemoRoundTrip.channels[0].name === 'SW' && wfDemoRoundTrip.channels[3].name === 'UART_TX', `通用编码 .bin 通道名未保留: ${wfDemoRoundTrip.channels.map(c => c.name).join(',')}`);
+assert(Math.abs(wfDemoRoundTrip.sampleRate - wfDemo.sampleRate) < 1, '通用编码 .bin 采样率不一致');
+assert(Math.abs(wfDemoRoundTrip.channels[0].samples[0] - wfDemo.channels[0].samples[100]) < 1e-4, '通用编码 .bin 采样值回读不一致');
+
+// Keysight AG10 .bin export + round-trip parse
+const demoKsBin = api.buildKeysightBin(wfDemo, {
+  startIdx: 100, endIdx: 612, channelIndices: [0, 1, 2, 3],
+});
+const wfDemoKsRoundTrip = api.parseWaveformFile(demoKsBin, 'demo_ks.bin');
+assert(wfDemoKsRoundTrip.parserId === 'keysight-bin', `Keysight AG10 导出回读识别失败: ${wfDemoKsRoundTrip.parserId}`);
+assert(wfDemoKsRoundTrip.nSamples === 512, `Keysight AG10 回读点数应为 512，实际 ${wfDemoKsRoundTrip.nSamples}`);
+assert(wfDemoKsRoundTrip.channels.length === 4, `Keysight AG10 回读通道数应为 4，实际 ${wfDemoKsRoundTrip.channels.length}`);
+assert(wfDemoKsRoundTrip.channels[0].name === 'SW' && wfDemoKsRoundTrip.channels[2].unit === 'A', `Keysight AG10 通道名或单位未保留: ${wfDemoKsRoundTrip.channels.map(c => c.name + '/' + c.unit).join(',')}`);
+assert(Math.abs(wfDemoKsRoundTrip.sampleRate - wfDemo.sampleRate) < 1, 'Keysight AG10 采样率不一致');
+assert(Math.abs(wfDemoKsRoundTrip.channels[1].samples[0] - wfDemo.channels[1].samples[100]) < 1e-4, 'Keysight AG10 采样值回读不一致');
 
 // ------------------------------------------------------------------ 14. Auto Waveform Measurements
 const measSw = api.computeWindowMeasurements(wfDemo.channels[0], 0, wfDemo.nSamples);
@@ -306,12 +335,204 @@ try {
   assert(false, `WORKER_PARSER_SOURCE 语法校验失败: ${err.message}`);
 }
 
+// ------------------------------------------------------------------ 18. Teledyne LeCroy .trc (WAVEDESC)
+function makeLeCroySample() {
+  const n = 256;
+  const hdr = 346;
+  const buf = Buffer.alloc(hdr + n * 2);
+  buf.write('WAVEDESC', 0, 'ascii');
+  buf.write('LECROY_2_3', 16, 'ascii');
+  buf.writeUInt16LE(1, 32);       // word (int16)
+  buf.writeUInt16LE(1, 34);       // LOFIRST (LE)
+  buf.writeInt32LE(hdr, 36);      // waveDescLen
+  buf.writeInt32LE(n * 2, 60);    // waveArray1Len
+  buf.write('HDO6054A', 76, 'ascii');
+  buf.writeInt32LE(n, 116);       // waveArrayCount
+  buf.writeFloatLE(0.001, 156);   // verticalGain = 1 mV/code
+  buf.writeFloatLE(0.0, 160);     // verticalOffset
+  buf.writeFloatLE(1e-6, 176);    // horizInterval = 1 us
+  buf.writeDoubleLE(0.0, 180);
+  buf.write('V', 196, 'ascii');
+  buf.writeUInt16LE(1, 344);      // C2
+  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(1500 * Math.sin(i * 0.1)), hdr + i * 2);
+  return buf;
+}
+const wfLc = api.parseWaveformFile(toArrayBuffer(makeLeCroySample()), 'trace.trc');
+assert(wfLc.parserId === 'lecroy-trc', `LeCroy .trc 识别失败: ${wfLc.parserId}`);
+assert(wfLc.nSamples === 256 && wfLc.channels[0].name === 'C2', 'LeCroy .trc 点数或通道名错误');
+assert(Math.abs(wfLc.sampleRate - 1e6) < 1, 'LeCroy .trc 采样率错误');
+
+// ------------------------------------------------------------------ 19. OWON .bin (SPBV)
+function makeOwonSample() {
+  const n = 200;
+  const chHdr = 51;
+  const chBlock = chHdr + n * 2;
+  const buf = Buffer.alloc(10 + chBlock);
+  buf.write('SPBV01', 0, 'ascii');
+  buf.writeInt32LE(buf.length, 6);
+  const off = 10;
+  buf.write('CH1', off, 'ascii');
+  buf.writeInt32LE(chBlock, off + 3);
+  buf.writeInt32LE(n, off + 7);
+  buf.writeInt32LE(8, off + 19);    // timebaseIdx
+  buf.writeInt32LE(0, off + 23);    // zeroOffset
+  buf.writeInt32LE(8, off + 27);    // 1V/div
+  buf.writeInt32LE(0, off + 31);    // 1x
+  buf.writeFloatLE(2.0, off + 35);  // 2 us/pt -> 500 kSa/s
+  for (let i = 0; i < n; i++) buf.writeInt16LE(Math.round(2560 * Math.sin(i * 0.1)), off + chHdr + i * 2);
+  return buf;
+}
+const wfOwon = api.parseWaveformFile(toArrayBuffer(makeOwonSample()), 'owon.bin');
+assert(wfOwon.parserId === 'owon-bin', `OWON .bin 识别失败: ${wfOwon.parserId}`);
+assert(wfOwon.nSamples === 200 && Math.abs(wfOwon.sampleRate - 5e5) < 10, 'OWON .bin 参数解析错误');
+
+// ------------------------------------------------------------------ 20. GW Instek .lsf
+function makeGwInstekSample() {
+  const n = 128;
+  const head = `Format,0.08;Memory Length,${n};Vertical Scale,1.0;Vertical Position,0;Sampling Period,1e-6;Horizontal Scale,1e-5;Source,CH1;Model,GDS-2204E;`;
+  const dataBytes = n * 2;
+  const lenStr = String(dataBytes);
+  const prefix = Buffer.from(`${head}#${lenStr.length}${lenStr}`, 'ascii');
+  const payload = Buffer.alloc(dataBytes);
+  for (let i = 0; i < n; i++) payload.writeInt16LE(Math.round(25 * Math.sin(i * 0.2)), i * 2);
+  return Buffer.concat([prefix, payload]);
+}
+const wfGw = api.parseWaveformFile(toArrayBuffer(makeGwInstekSample()), 'ds0001.lsf');
+assert(wfGw.parserId === 'gwinstek-lsf', `GW Instek .lsf 识别失败: ${wfGw.parserId}`);
+assert(wfGw.nSamples === 128 && Math.abs(wfGw.sampleRate - 1e6) < 1, 'GW Instek .lsf 参数错误');
+
+// ------------------------------------------------------------------ 21. Rohde & Schwarz .bin
+function makeRsSample() {
+  const n = 160;
+  const hdr = 64;
+  const buf = Buffer.alloc(hdr + n * 2 * 4);
+  buf.write('RSWFM', 0, 'ascii');
+  buf.writeUInt32LE(2, 8);
+  buf.writeUInt32LE(n, 12);
+  buf.writeDoubleLE(1e-7, 16); // 10 MSa/s
+  buf.writeDoubleLE(0, 24);
+  buf.write('RTM3004', 32, 'ascii');
+  for (let i = 0; i < n; i++) {
+    buf.writeFloatLE(Math.sin(i * 0.1), hdr + i * 4);
+    buf.writeFloatLE(Math.cos(i * 0.1), hdr + (n + i) * 4);
+  }
+  return buf;
+}
+const wfRs = api.parseWaveformFile(toArrayBuffer(makeRsSample()), 'rtm3004.bin');
+assert(wfRs.parserId === 'rs-bin', `R&S .bin 识别失败: ${wfRs.parserId}`);
+assert(wfRs.channels.length === 2 && wfRs.nSamples === 160, 'R&S .bin 通道或点数错误');
+
+// ------------------------------------------------------------------ 22. Extended Protocol Decoders (CAN / I2S / 1-Wire)
+function makeCanSynthetic() {
+  const spb = 10;
+  const bits = [];
+  const rawFields = [];
+  const pushBits = (val, cnt) => { for (let k = cnt - 1; k >= 0; k--) rawFields.push((val >> k) & 1); };
+  pushBits(0, 1);     // SOF
+  pushBits(0x123, 11);// Standard ID
+  pushBits(0, 1);     // RTR=0
+  pushBits(0, 1);     // IDE=0
+  pushBits(0, 1);     // r0=0
+  pushBits(2, 4);     // DLC=2
+  pushBits(0xAB, 8);
+  pushBits(0xCD, 8);
+  // Compute CRC-15
+  let crc = 0;
+  for (const b of rawFields) {
+    const nxt = ((crc >> 14) & 1) ^ b;
+    crc = (crc << 1) & 0x7FFF;
+    if (nxt) crc ^= 0x4599;
+  }
+  pushBits(crc, 15);
+  // Apply bit-stuffing
+  const stuffed = [];
+  let last = -1, run = 0;
+  for (const b of rawFields) {
+    stuffed.push(b);
+    if (b === last) run++; else { last = b; run = 1; }
+    if (run === 5) { stuffed.push(b ^ 1); last = b ^ 1; run = 1; }
+  }
+  // Idle high + stuffed + CRC delim (1) + ACK (0) + ACK delim (1) + EOF (7x1)
+  for (let k = 0; k < 8; k++) bits.push(1);
+  for (const b of stuffed) bits.push(b);
+  bits.push(1, 0, 1, 1, 1, 1, 1, 1, 1, 1);
+  const samples = new Float32Array(bits.length * spb);
+  for (let bi = 0; bi < bits.length; bi++) {
+    for (let s = 0; s < spb; s++) samples[bi * spb + s] = bits[bi] ? 3.3 : 0;
+  }
+  return { samples, min: 0, max: 3.3, scale: 1, offset: 0, sampleInterval: 1 / (500000 * spb) };
+}
+const canFrames = api.decodeCAN(makeCanSynthetic(), { baudRate: 500000, threshold: 1.65 });
+assert(canFrames.length === 1 && canFrames[0].id === 0x123 && canFrames[0].ok && canFrames[0].data[0] === 0xAB && canFrames[0].data[1] === 0xCD, `CAN 解码异常: ${JSON.stringify(canFrames)}`);
+
+function makeI2SSynthetic() {
+  const bclk = [], ws = [], sd = [];
+  const pushBit = (w, d) => {
+    for (let k = 0; k < 2; k++) { bclk.push(0); ws.push(w); sd.push(d); }
+    for (let k = 0; k < 2; k++) { bclk.push(1); ws.push(w); sd.push(d); }
+  };
+  // Initial R idle -> switch to L (0), 1-BCLK Philips delay, then 16-bit 0x1234 -> switch to R (1)
+  pushBit(1, 0);
+  pushBit(0, 0); // WS changes to 0; delay slot
+  const wordL = 0x1234;
+  for (let b = 15; b >= 0; b--) pushBit(b === 0 ? 1 : 0, (wordL >> b) & 1);
+  pushBit(1, 0);
+  return [
+    { samples: Float32Array.from(bclk), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+    { samples: Float32Array.from(ws), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+    { samples: Float32Array.from(sd), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+  ];
+}
+const [i2sB, i2sW, i2sD] = makeI2SSynthetic();
+const i2sFrames = api.decodeI2S(i2sB, i2sW, i2sD, { threshold: 0.5, wordBits: 16 });
+assert(i2sFrames.length >= 1 && i2sFrames[0].channel === 'L' && i2sFrames[0].value === 0x1234, `I2S 解码异常: ${JSON.stringify(i2sFrames)}`);
+
+function makeOneWireSynthetic() {
+  // 1 sample = 1 us
+  const arr = [];
+  const push = (v, us) => { for (let k = 0; k < us; k++) arr.push(v); };
+  push(1, 50);
+  push(0, 480); // Reset
+  push(1, 30);
+  push(0, 100); // Presence
+  push(1, 200);
+  // Send 0xCC (Skip ROM) LSB-first: 0,0,1,1,0,0,1,1
+  const byteVal = 0xCC;
+  for (let b = 0; b < 8; b++) {
+    const bit = (byteVal >> b) & 1;
+    push(0, bit ? 6 : 60);
+    push(1, bit ? 64 : 10);
+  }
+  push(1, 50);
+  return { samples: Float32Array.from(arr), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 };
+}
+const owFrames = api.decodeOneWire(makeOneWireSynthetic(), { threshold: 0.5 });
+assert(owFrames.length === 2 && owFrames[0].ok && owFrames[1].value === 0xCC, `1-Wire 解码异常: ${JSON.stringify(owFrames)}`);
+
+// ------------------------------------------------------------------ 23. Session Snapshot + Hex Diag + i18n
+const sessSnap = api.buildSessionSnapshot({
+  waveform: wfDemo,
+  fileName: 'demo_buck_uart.sim',
+  globalZoom: { tStart: 100, tEnd: 2000 },
+  overlayMode: true,
+  normalizeOverlay: false,
+  yLocked: true,
+  timeAxisMode: 'relative',
+  cursors: { enabled: true, t1Idx: 200, t2Idx: 800 },
+  markers: [{ id: 1, idx: 500, label: 'M1' }],
+  decoders: [],
+});
+assert(sessSnap.schema === 'waveform-viewer-project' && sessSnap.markers.length === 1, '工作区快照生成异常');
+const hexText = api.formatHexPreview(toArrayBuffer(rigolBuf), 32);
+assert(hexText.includes('52 47 30 31') && hexText.includes('RG01'), `Hex 诊断预览异常: ${hexText}`);
+assert(typeof api.t === 'function' && api.t('menuFile').length > 0, 'i18n 函数异常');
+
 if (failures.length) {
   console.error('\n❌ 校验失败:\n  - ' + failures.join('\n  - '));
   process.exit(1);
 }
 
-console.log('✅ 全部 17 项端到端校验通过（从单文件 index.html 提取验证）：');
+console.log('✅ 全部 23 项端到端校验通过（从单文件 index.html 提取验证）：');
 console.log('   1. RIGOL .bin (RG01) + 无损 .bin 裁剪回读');
 console.log('   2. Keysight / Agilent .bin (AG)');
 console.log('   3. Siglent SDS .bin (V2)');
@@ -324,8 +545,14 @@ console.log('   9. Raw Binary 自定义二进制');
 console.log(`  10. 窗口 FFT 频谱峰值检测 (${fftRes.peakFreq.toFixed(1)} Hz ≈ 1500 Hz)`);
 console.log('  11. 数学通道 (V × A → W)');
 console.log('  12. 多文件追加对比 + CSV / JSON (含书签) 导出');
-console.log('  13. 内置演示波形生成 (4ch × 50k @ 10 MSa/s)');
+console.log('  13. 内置演示波形 + 通用 RIGOL .bin & Keysight AG10 .bin 编码回读');
 console.log(`  14. 自动参数测量 (Freq ${(measSw.freq / 1000).toFixed(2)} kHz, Duty ${measSw.duty.toFixed(1)}%, RMS ${measSw.rms.toFixed(2)} V)`);
 console.log('  15. 事件 / 毛刺检索 (VOUT 高/低毛刺精确定位)');
-console.log('  16. 数字协议解码 (UART "OK\\r\\n"×2 / I2C 0x50:W 0x42 / SPI 0xA5)');
+console.log('  16. 数字协议解码 (UART / I2C / SPI)');
 console.log(`  17. 内联 Blob Web Worker 解析包注入与语法校验 (${(api.WORKER_PARSER_SOURCE.length / 1024).toFixed(1)} KB)`);
+console.log('  18. Teledyne LeCroy .trc (WAVEDESC)');
+console.log('  19. OWON .bin (SPBV)');
+console.log('  20. GW Instek .lsf');
+console.log('  21. Rohde & Schwarz .bin (RSWFM)');
+console.log('  22. 扩展协议解码 (CAN 2.0A 0x123 / I2S L:0x1234 / 1-Wire RESET+0xCC)');
+console.log('  23. 工作区快照 (.wvproj) + Hex 诊断预览 + i18n 双语字典');

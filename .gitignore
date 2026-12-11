@@ -7,6 +7,9 @@ yarn.lock
 # 生成的示例波形文件（用 node tools/make-sample-bin.js 重新生成）
 sample/*.bin
 
+# 无头浏览器冒烟测试临时配置目录
+.tmp-ui-profile/
+
 # 编辑器 / 系统
 .vscode/
 .idea/

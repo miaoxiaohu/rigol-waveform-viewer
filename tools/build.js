@@ -18,6 +18,10 @@ const PARSER_MODULES = [
   'parsers/rigol-wfm.js',
   'parsers/keysight-bin.js',
   'parsers/siglent-bin.js',
+  'parsers/lecroy-trc.js',
+  'parsers/owon-bin.js',
+  'parsers/gwinstek-lsf.js',
+  'parsers/rs-bin.js',
   'parsers/tektronix.js',
   'parsers/csv.js',
   'parsers/wav.js',
@@ -28,6 +32,7 @@ const PARSER_MODULES = [
 
 const JS_ORDER = [
   ...PARSER_MODULES,
+  'core/i18n.js',
   'core/lttb.js',
   'core/fft.js',
   'core/measure.js',
@@ -37,6 +42,7 @@ const JS_ORDER = [
   'core/demo.js',
   'core/worker.js',
   'core/export.js',
+  'core/session.js',
   'ui/chart.js',
   'ui/app.js',
 ];

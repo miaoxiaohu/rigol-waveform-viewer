@@ -1057,7 +1057,7 @@
 
   /* RESPONSIVE */
   @media (max-width: 1100px) {
-    main { grid-template-columns: 240px 1fr 300px; }
+    main { --left-w: 240px; --right-w: 300px; }
   }
   @media (max-width: 900px) {
     main,
@@ -1269,6 +1269,37 @@
   /* Export 3-4 format grid */
   .crop-presets.cols-4 {
     grid-template-columns: repeat(2, 1fr);
+  }
+  .crop-preset-btn.span-2 {
+    grid-column: 1 / -1;
+  }
+  .hex-preview {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    line-height: 1.45;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 10px;
+    overflow-x: auto;
+    color: var(--muted);
+    margin: 0;
+  }
+  .shortcuts-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 16px;
+    align-items: center;
+    font-size: 13px;
+  }
+  .shortcuts-grid kbd {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    color: var(--text);
   }
   .crop-preset-btn:disabled {
     opacity: 0.42;

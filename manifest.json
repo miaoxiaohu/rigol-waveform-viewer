@@ -1,0 +1,29 @@
+{
+  "name": "Universal Waveform Viewer",
+  "short_name": "Waveform",
+  "description": "Zero-dependency universal oscilloscope & waveform viewer (RIGOL, Keysight, Siglent, Tektronix, LeCroy, OWON, GW Instek, R&S, CSV, WAV, VCD)",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b0f17",
+  "theme_color": "#3b82f6",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "application/octet-stream": [".bin", ".wfm", ".isf", ".trc", ".lsf", ".raw"],
+        "text/csv": [".csv", ".tsv"],
+        "audio/wav": [".wav"],
+        "text/plain": [".vcd"],
+        "application/json": [".wvproj"]
+      }
+    }
+  ]
+}
