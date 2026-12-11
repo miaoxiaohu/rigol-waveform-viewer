@@ -2,8 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>通用波形查看器 · Universal Waveform Viewer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>波形查看器</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -14,29 +14,79 @@
 <body>
 
 <header>
-  <div class="brand">
-    <div class="brand-mark">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l3-9 4 18 3-9h4"/></svg>
+  <div class="header-left">
+    <div class="dropdown" id="fileDropdown">
+      <button type="button" class="crop-btn dropdown-trigger" id="btnFileMenu" aria-haspopup="true" aria-expanded="false">
+        文件 <span class="dd-caret">▾</span>
+      </button>
+      <div class="dropdown-menu" id="fileMenu" role="menu">
+        <button type="button" class="dropdown-item" id="btnOpen" title="打开本地波形文件">
+          <span class="dd-check"></span><span class="dd-label">打开波形…</span><span class="dd-kbd"></span>
+        </button>
+        <button type="button" class="dropdown-item" id="btnLoadDemoMenu" title="加载内置 4 通道演示波形">
+          <span class="dd-check"></span><span class="dd-label">⚡ 加载演示波形</span><span class="dd-kbd"></span>
+        </button>
+        <button type="button" class="dropdown-item" id="btnAppendFile" title="追加另一个文件的通道进行对比" disabled>
+          <span class="dd-check"></span><span class="dd-label">+ 追加对比文件…</span><span class="dd-kbd"></span>
+        </button>
+        <div class="dropdown-sep"></div>
+        <button type="button" class="dropdown-item" id="btnCropSave" title="剪切波形并导出为 .bin / .csv / .json / .png (Ctrl+S)" disabled>
+          <span class="dd-check"></span><span class="dd-label">导出波形…</span><span class="dd-kbd">Ctrl+S</span>
+        </button>
+      </div>
     </div>
-    通用波形查看器
+    <div class="tool-group" id="viewToolbar" style="display:none">
+      <div class="dropdown" id="viewDropdown">
+        <button type="button" class="crop-btn dropdown-trigger" id="btnViewMenu" aria-haspopup="true" aria-expanded="false">
+          视图 <span class="dd-badge" id="viewMenuBadge" style="display:none"></span><span class="dd-caret">▾</span>
+        </button>
+        <div class="dropdown-menu" id="viewMenu" role="menu">
+          <button type="button" class="dropdown-item" id="btnLockY" title="锁定 / 解锁各通道纵轴范围 (L)">
+            <span class="dd-check">✓</span><span class="dd-label">锁定纵轴</span><span class="dd-kbd">L</span>
+          </button>
+          <button type="button" class="dropdown-item" id="btnOverlay" title="切换堆叠分图 / 单轴叠加模式 (O)">
+            <span class="dd-check">✓</span><span class="dd-label">单轴叠加</span><span class="dd-kbd">O</span>
+          </button>
+          <button type="button" class="dropdown-item" id="btnNormalize" title="叠加模式下各通道归一化到 0–100% (N)" style="display:none">
+            <span class="dd-check">✓</span><span class="dd-label">归一化 (0–100%)</span><span class="dd-kbd">N</span>
+          </button>
+          <button type="button" class="dropdown-item" id="btnTimeMode" title="切换相对时间 / 绝对时间轴 (T)">
+            <span class="dd-check">✓</span><span class="dd-label">绝对时间轴</span><span class="dd-kbd">T</span>
+          </button>
+        </div>
+      </div>
+      <div class="dropdown" id="analysisDropdown">
+        <button type="button" class="crop-btn dropdown-trigger" id="btnAnalysisMenu" aria-haspopup="true" aria-expanded="false">
+          分析 <span class="dd-badge" id="analysisMenuBadge" style="display:none"></span><span class="dd-caret">▾</span>
+        </button>
+        <div class="dropdown-menu" id="analysisMenu" role="menu">
+          <button type="button" class="dropdown-item" id="btnFft" title="显示 / 隐藏窗口 FFT 频谱 (S)">
+            <span class="dd-check">✓</span><span class="dd-label">窗口 FFT 频谱</span><span class="dd-kbd">S</span>
+          </button>
+          <button type="button" class="dropdown-item" id="btnMath" title="新建数学运算通道 (M)">
+            <span class="dd-check">✓</span><span class="dd-label">新建数学通道…</span><span class="dd-kbd">M</span>
+          </button>
+          <button type="button" class="dropdown-item" id="btnSearch" title="边沿 / 阈值毛刺搜索 (/)">
+            <span class="dd-check">✓</span><span class="dd-label">事件 / 毛刺搜索</span><span class="dd-kbd">/</span>
+          </button>
+          <button type="button" class="dropdown-item" id="btnDecode" title="数字协议解码 UART / I2C / SPI (P)">
+            <span class="dd-check">✓</span><span class="dd-label">协议解码 (UART/I2C/SPI)</span><span class="dd-kbd">P</span>
+          </button>
+          <button type="button" class="dropdown-item" id="btnMarker" title="在当前位置添加时间轴书签 (B)">
+            <span class="dd-check">✓</span><span class="dd-label">添加时间轴书签…</span><span class="dd-kbd">B</span>
+          </button>
+        </div>
+      </div>
+      <button class="zoom-btn" id="btnFullZoom" title="恢复完整波形显示 (F)">全波形</button>
+      <div class="mode-seg" id="modeSeg" role="group" aria-label="鼠标交互模式">
+        <button type="button" class="mode-btn active" id="btnModePan" title="拖动模式：左键拖拽平移波形 (1)">拖动</button>
+        <button type="button" class="mode-btn" id="btnModeCursor" title="光标模式：左键拖拽设置 T1/T2 光标 (2)">光标</button>
+        <button type="button" class="mode-btn" id="btnModeMarker" title="书签模式：左键单击波形直接放置书签 (3)">书签</button>
+      </div>
+    </div>
   </div>
   <div class="header-actions">
     <span class="file-name" id="fileName">未加载文件</span>
-    <div class="divider"></div>
-    <div class="tool-group" id="viewToolbar" style="display:none">
-      <button class="zoom-btn" id="btnFullZoom" title="恢复完整波形显示 (F)">全波形</button>
-      <button class="crop-btn" id="btnLockY" title="锁定 / 解锁各通道纵轴范围 (L)">锁纵轴</button>
-      <button class="crop-btn" id="btnOverlay" title="切换堆叠分图 / 单轴叠加模式 (O)">叠加</button>
-      <button class="crop-btn" id="btnNormalize" title="叠加模式下各通道归一化到 0–100% (N)" style="display:none">归一化</button>
-      <button class="crop-btn" id="btnTimeMode" title="切换相对时间 / 绝对时间轴 (T)">相对时间</button>
-      <button class="crop-btn" id="btnFft" title="显示 / 隐藏窗口 FFT 频谱 (S)">FFT</button>
-      <button class="crop-btn" id="btnMath" title="新建数学运算通道 (M)">数学</button>
-      <button class="crop-btn" id="btnSearch" title="边沿 / 阈值毛刺搜索 (/)">搜索</button>
-      <button class="crop-btn" id="btnDecode" title="数字协议解码 UART / I2C / SPI (P)">解码</button>
-      <button class="crop-btn" id="btnMarker" title="在当前位置添加时间轴书签 (B)">标记</button>
-      <button class="crop-btn" id="btnAppendFile" title="追加另一个文件的通道进行对比">+ 对比</button>
-      <button class="crop-btn" id="btnCropSave" title="剪切波形并导出为 .bin / .csv / .json / .png (Ctrl+S)">导出</button>
-    </div>
     <span class="time-readout" id="timeReadout" style="display:none">-</span>
     <div class="divider"></div>
     <button class="icon-btn" id="btnTheme" title="切换亮色 / 暗黑示波器主题 (D)">☀</button>
@@ -46,8 +96,6 @@
     <button class="icon-btn" id="btnToggleRight" title="显示 / 隐藏右侧统计面板">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="15" y1="3" x2="15" y2="21"/></svg>
     </button>
-    <div class="divider"></div>
-    <button class="file-btn" id="btnOpen">打开波形</button>
     <input type="file" id="fileInput" accept=".bin,.wfm,.isf,.csv,.tsv,.txt,.wav,.vcd,.raw,*/*" hidden>
     <input type="file" id="appendFileInput" accept=".bin,.wfm,.isf,.csv,.tsv,.txt,.wav,.vcd,.raw,*/*" hidden>
   </div>
@@ -55,6 +103,10 @@
 
 <main>
   <aside class="left-aside">
+    <div class="drawer-header">
+      <span>文件与采集信息</span>
+      <button type="button" class="drawer-close-btn" id="btnCloseLeftDrawer" aria-label="关闭面板">✕</button>
+    </div>
     <div>
       <div class="section-title">文件</div>
       <div class="card">
@@ -96,18 +148,22 @@
         <div class="hint-list">
           <div class="hint-row">
             <div class="hint-keys"><span class="kbd k-blue">左键拖拽</span></div>
-            <div class="hint-text">框选设 T1/T2 光标</div>
+            <div class="hint-text">平移波形（滚轮缩放，双击复位）</div>
           </div>
           <div class="hint-row">
-            <div class="hint-keys"><span class="kbd k-green">右键拖拽</span></div>
-            <div class="hint-text">框选区域放大</div>
+            <div class="hint-keys"><span class="kbd k-green">Shift</span><span class="kbd k-green">左键</span></div>
+            <div class="hint-text">框选区域放大（或右键拖拽）</div>
           </div>
           <div class="hint-row">
-            <div class="hint-keys"><span class="kbd">Shift</span><span class="kbd">左键</span></div>
-            <div class="hint-text">平移波形（滚轮缩放）</div>
+            <div class="hint-keys"><span class="kbd k-violet">1</span><span class="kbd k-violet">2</span><span class="kbd k-violet">3</span><span class="kbd">Esc</span></div>
+            <div class="hint-text">拖动 / 光标 / 书签（Esc 返回拖动）</div>
           </div>
           <div class="hint-row">
-            <div class="hint-keys"><span class="kbd k-violet">F</span><span class="kbd k-violet">C</span><span class="kbd k-violet">L</span><span class="kbd k-violet">D</span></div>
+            <div class="hint-keys"><span class="kbd">←</span><span class="kbd">→</span><span class="kbd">+</span><span class="kbd">-</span></div>
+            <div class="hint-text">键盘平移与缩放（Shift 加速）</div>
+          </div>
+          <div class="hint-row">
+            <div class="hint-keys"><span class="kbd">F</span><span class="kbd">C</span><span class="kbd">L</span><span class="kbd">D</span></div>
             <div class="hint-text">全波形 / 光标 / 锁轴 / 暗黑</div>
           </div>
           <div class="hint-row">
@@ -121,11 +177,13 @@
         </div>
         <div class="hint-sep"></div>
         <div class="hint-note">
-          点底部图例齿轮 ⚙ 配探头倍率/偏移/单位；拖入第二个文件可替换或追加对比。
+          光标与书签整条竖线任意高度可直接拖动；按住 Ctrl 自动吸附最近边沿；双击书签标签重命名、右键快速删除；任意模式下 Alt+左键可预览并放置书签。
         </div>
       </div>
     </div>
   </aside>
+
+  <div class="splitter" id="leftSplitter" title="拖动调整左侧面板宽度（双击恢复默认）"></div>
 
   <section class="chart-area" id="chartArea">
     <div class="drop-zone" id="dropZone">
@@ -175,29 +233,6 @@
       </div>
     </div>
 
-    <!-- Inline Protocol Decode Bar -->
-    <div class="action-bar" id="decodeBar">
-      <div class="action-bar-group">
-        <strong>协议解码</strong>
-        <select id="decodeProto" class="fft-select">
-          <option value="uart">UART</option>
-          <option value="i2c">I2C</option>
-          <option value="spi">SPI</option>
-        </select>
-        <select id="decodeCh1" class="fft-select" title="TX / SCL / SCLK"></select>
-        <select id="decodeCh2" class="fft-select" style="display:none" title="SDA / MOSI"></select>
-        <span id="decodeBaudWrap" style="display:inline-flex;align-items:center;gap:4px">
-          <label style="color:var(--muted)">波特率</label>
-          <input type="number" id="decodeBaud" class="mini-input" value="115200">
-        </span>
-        <button type="button" class="mini-btn primary" id="btnRunDecode">解码</button>
-      </div>
-      <div class="action-bar-group">
-        <span class="mini-badge" id="decodeSummary">未解码</span>
-        <button type="button" class="mini-btn" id="btnDecodeClear">清除</button>
-      </div>
-    </div>
-
     <div id="chartsContainer" style="display:none"></div>
 
     <div class="fft-panel" id="fftPanel" style="display:none">
@@ -227,68 +262,181 @@
     <div class="chart-legend" id="chartLegend" style="display:none"></div>
   </section>
 
+  <div class="splitter" id="rightSplitter" title="拖动调整右侧面板宽度（双击恢复默认）"></div>
+
   <aside class="right-aside" id="statsAside">
-    <div>
-      <div class="section-title">
-        自动测量
-        <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;color:var(--subtle);font-size:10px">可见窗口</span>
-      </div>
-      <div class="card stats-card">
-        <div class="stats-tabs">
-          <button type="button" class="stats-tab active" id="tabAmpStats">幅值 / RMS</button>
-          <button type="button" class="stats-tab" id="tabTimingStats">频率 / 边沿</button>
+    <div class="drawer-header">
+      <span>测量与协议解码</span>
+      <button type="button" class="drawer-close-btn" id="btnCloseRightDrawer" aria-label="关闭面板">✕</button>
+    </div>
+
+    <div class="aside-tabs">
+      <button type="button" class="aside-tab active" id="tabAsideMeasure">测量</button>
+      <button type="button" class="aside-tab" id="tabAsideDecode">解码器 <span class="aside-tab-badge" id="decodeTabBadge" style="display:none">0</span></button>
+    </div>
+
+    <div class="aside-pane active" id="paneAsideMeasure">
+      <div>
+        <div class="section-title">
+          自动测量
+          <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;color:var(--subtle);font-size:10px">可见窗口</span>
         </div>
-        <table class="stats-table" id="statsTable">
-          <thead>
-            <tr>
-              <th>通道</th><th>最小</th><th>最大</th><th>峰峰</th><th>均值</th><th>RMS</th><th>σ</th>
-            </tr>
-          </thead>
-          <tbody id="statsTbody"></tbody>
-        </table>
-        <table class="stats-table" id="timingTable" style="display:none">
-          <thead>
-            <tr>
-              <th>通道</th><th>频率</th><th>占空比</th><th>上升沿</th><th>下降沿</th>
-            </tr>
-          </thead>
-          <tbody id="timingTbody"></tbody>
-        </table>
+        <div class="card stats-card">
+          <div class="stats-tabs">
+            <button type="button" class="stats-tab active" id="tabAmpStats">幅值 / RMS</button>
+            <button type="button" class="stats-tab" id="tabTimingStats">频率 / 边沿</button>
+          </div>
+          <div class="table-scroll">
+            <table class="stats-table" id="statsTable">
+              <thead>
+                <tr>
+                  <th>通道</th><th>最小</th><th>最大</th><th>峰峰</th><th>均值</th><th>RMS</th><th>σ</th>
+                </tr>
+              </thead>
+              <tbody id="statsTbody"></tbody>
+            </table>
+            <table class="stats-table" id="timingTable" style="display:none">
+              <thead>
+                <tr>
+                  <th>通道</th><th>频率</th><th>占空比</th><th>上升沿</th><th>下降沿</th>
+                </tr>
+              </thead>
+              <tbody id="timingTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-title">
+          游标测量
+          <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;color:var(--subtle);font-size:10px">T1 / T2</span>
+        </div>
+        <div class="card">
+          <button class="cursor-toggle" id="btnToggleCursors">启用光标</button>
+          <div class="cursor-readout" id="cursorReadout" style="display:none">
+            <dl class="kv">
+              <dt>T1</dt><dd id="curT1" class="cur-dim">-</dd>
+              <dt>T2</dt><dd id="curT2" class="cur-dim">-</dd>
+              <dt>ΔT</dt><dd id="curDt" class="cur-delta">-</dd>
+              <dt>频率</dt><dd id="curFreq" class="cur-delta">-</dd>
+            </dl>
+            <div class="table-scroll">
+              <table class="cursor-table">
+                <thead>
+                  <tr><th>通道</th><th>@T1</th><th>@T2</th><th>Δ</th></tr>
+                </thead>
+                <tbody id="cursorTbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="markersSection" style="display:none">
+        <div class="section-title">时间轴书签</div>
+        <div class="card">
+          <div class="marker-list" id="markerList"></div>
+        </div>
       </div>
     </div>
 
-    <div>
-      <div class="section-title">
-        游标测量
-        <span style="font-weight:400;text-transform:none;letter-spacing:0;margin-left:6px;color:var(--subtle);font-size:10px">T1 / T2</span>
+    <div class="aside-pane dec-pane" id="paneAsideDecode">
+      <!-- Top half: Decoder instances manager -->
+      <div class="dec-top">
+        <div class="dec-toolbar">
+          <button type="button" class="dec-icon-btn primary" id="btnAddDecoder" title="添加协议解码器">＋</button>
+          <button type="button" class="dec-icon-btn" id="btnClearDecoders" title="清空所有解码器">✕</button>
+          <input type="text" class="dec-search-input" id="decFilterInput" placeholder="解码器搜索…">
+        </div>
+
+        <div class="dec-config-box" id="decConfigBox" style="display:none">
+          <div class="dec-cfg-grid">
+            <label>协议</label>
+            <select id="decodeProto" class="fft-select">
+              <option value="uart">UART</option>
+              <option value="i2c">I2C</option>
+              <option value="spi">SPI</option>
+            </select>
+            <label id="decodeCh1Label">TX 通道</label>
+            <select id="decodeCh1" class="fft-select"></select>
+            <label id="decodeCh2Label" style="display:none">SDA 通道</label>
+            <select id="decodeCh2" class="fft-select" style="display:none"></select>
+            <label id="decodeCh3Label" style="display:none">MISO 通道</label>
+            <select id="decodeCh3" class="fft-select" style="display:none"></select>
+            <label id="decodeCh4Label" style="display:none">CS 片选</label>
+            <select id="decodeCh4" class="fft-select" style="display:none"></select>
+            <label id="decodeSpiModeLabel" style="display:none">SPI 模式</label>
+            <select id="decodeSpiMode" class="fft-select" style="display:none">
+              <option value="0" selected>Mode 0 (0,0 上升沿)</option>
+              <option value="1">Mode 1 (0,1 下降沿)</option>
+              <option value="2">Mode 2 (1,0 下降沿)</option>
+              <option value="3">Mode 3 (1,1 上升沿)</option>
+            </select>
+            <label id="decodeBaudLabel">波特率</label>
+            <input type="number" id="decodeBaud" class="mini-input" value="115200" style="width:100%">
+            <label>显示格式</label>
+            <select id="decodeRadix" class="fft-select">
+              <option value="hex" selected>hex</option>
+              <option value="ascii">ascii</option>
+              <option value="dec">dec</option>
+              <option value="bin">bin</option>
+            </select>
+            <label>逻辑阈值</label>
+            <input type="number" id="decodeThreshold" class="mini-input" step="any" placeholder="自动" style="width:100%">
+          </div>
+          <div class="dec-cfg-actions">
+            <button type="button" class="mini-btn" id="btnCancelDecoder">取消</button>
+            <button type="button" class="mini-btn primary" id="btnRunDecode">应用并解码</button>
+          </div>
+        </div>
+
+        <div class="dec-list" id="decoderList">
+          <div class="dec-empty">点击上方「＋」添加 UART / I2C / SPI 解码器</div>
+        </div>
       </div>
-      <div class="card stats-card">
-        <button class="cursor-toggle" id="btnToggleCursors">启用光标</button>
-        <div class="cursor-readout" id="cursorReadout" style="display:none">
-          <dl class="kv">
-            <dt>T1</dt><dd id="curT1" class="cur-dim">-</dd>
-            <dt>T2</dt><dd id="curT2" class="cur-dim">-</dd>
-            <dt>ΔT</dt><dd id="curDt" class="cur-delta">-</dd>
-            <dt>频率</dt><dd id="curFreq" class="cur-delta">-</dd>
-          </dl>
-          <table class="cursor-table">
+
+      <div class="dec-divider"></div>
+
+      <!-- Bottom half: Decoded results table + search + export -->
+      <div class="dec-bottom">
+        <div class="dec-res-header">
+          <div class="dec-res-left">
+            <button type="button" class="dec-icon-btn" id="btnExportDecodeCsv" title="导出解码结果为 CSV">💾</button>
+            <span class="dec-res-title">解码结果</span>
+          </div>
+          <button type="button" class="dec-icon-btn" id="btnLocateDecodeFrame" title="在波形中定位当前选中帧">➤</button>
+        </div>
+
+        <div class="dec-search-row">
+          <button type="button" class="dec-icon-btn" id="btnDecSearchPrev" title="上一匹配项">◀</button>
+          <input type="text" class="dec-search-input" id="decSearchInput" placeholder="查找数据 (如 4F / OK / ACK)…">
+          <button type="button" class="dec-icon-btn" id="btnDecSearchNext" title="下一匹配项">▶</button>
+        </div>
+
+        <div class="dec-meta-row">
+          <span>匹配项：<strong id="decMatchCount">0</strong></span>
+          <span id="decTotalCount">共 0 帧</span>
+        </div>
+
+        <div class="dec-result-wrap">
+          <table class="dec-table">
             <thead>
-              <tr><th>通道</th><th>@T1</th><th>@T2</th><th>Δ</th></tr>
+              <tr>
+                <th>时间</th><th>解码器</th><th>数据</th><th>状态</th>
+              </tr>
             </thead>
-            <tbody id="cursorTbody"></tbody>
+            <tbody id="decResultTbody">
+              <tr><td colspan="4" class="dec-empty-cell">暂无解码数据</td></tr>
+            </tbody>
           </table>
         </div>
       </div>
     </div>
-
-    <div id="markersSection" style="display:none">
-      <div class="section-title">时间轴书签</div>
-      <div class="card stats-card">
-        <div class="marker-list" id="markerList"></div>
-      </div>
-    </div>
   </aside>
 </main>
+
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
 
 <footer>
   <span><span class="status-dot" id="statusDot"></span><span id="statusText">就绪</span></span>

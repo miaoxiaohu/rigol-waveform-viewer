@@ -272,27 +272,31 @@ assert(
   `I2C 解码异常: ${JSON.stringify(i2cFrames.map(f => f.label))}`
 );
 
-// Synthetic SPI: CS=0, send 0xA5 MSB-first on SCLK rising edge
+// Synthetic SPI: CS=0, full-duplex MOSI=0xA5 & MISO=0x3C MSB-first on SCLK rising edge
 function makeSPISynthetic() {
-  const clk = [], mosi = [], cs = [];
-  const push = (c, m, s, rep = 4) => { for (let k = 0; k < rep; k++) { clk.push(c); mosi.push(m); cs.push(s); } };
-  push(0, 0, 1, 6);
-  push(0, 0, 0, 4);
-  const val = 0xA5;
+  const clk = [], mosi = [], miso = [], cs = [];
+  const push = (c, m, mi, s, rep = 4) => { for (let k = 0; k < rep; k++) { clk.push(c); mosi.push(m); miso.push(mi); cs.push(s); } };
+  push(0, 0, 0, 1, 6);
+  push(0, 0, 0, 0, 4);
+  const valMosi = 0xA5, valMiso = 0x3C;
   for (let b = 7; b >= 0; b--) {
-    const bit = (val >> b) & 1;
-    push(0, bit, 0, 3); push(1, bit, 0, 4); push(0, bit, 0, 3);
+    const bm = (valMosi >> b) & 1;
+    const bs = (valMiso >> b) & 1;
+    push(0, bm, bs, 0, 3); push(1, bm, bs, 0, 4); push(0, bm, bs, 0, 3);
   }
-  push(0, 0, 1, 6);
+  push(0, 0, 0, 1, 6);
   return [
     { samples: Float32Array.from(clk), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
     { samples: Float32Array.from(mosi), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
+    { samples: Float32Array.from(miso), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
     { samples: Float32Array.from(cs), min: 0, max: 1, scale: 1, offset: 0, sampleInterval: 1e-6 },
   ];
 }
-const [spiClk, spiMosi, spiCs] = makeSPISynthetic();
-const spiFrames = api.decodeSPI(spiClk, spiMosi, spiCs, { threshold: 0.5, cpha: 0 });
-assert(spiFrames.length === 1 && spiFrames[0].value === 0xA5, `SPI 解码异常: ${JSON.stringify(spiFrames)}`);
+const [spiClk, spiMosi, spiMiso, spiCs] = makeSPISynthetic();
+const spiFrames = api.decodeSPI(spiClk, spiMosi, spiCs, { misoCh: spiMiso, threshold: 0.5, cpol: 0, cpha: 0 });
+assert(spiFrames.length === 1 && spiFrames[0].mosi === 0xA5 && spiFrames[0].miso === 0x3C, `SPI 全双工解码异常: ${JSON.stringify(spiFrames)}`);
+const spiMisoOnly = api.decodeSPI(spiClk, null, spiCs, { misoCh: spiMiso, threshold: 0.5, cpol: 0, cpha: 0 });
+assert(spiMisoOnly.length === 1 && spiMisoOnly[0].miso === 0x3C, `SPI 仅 MISO 解码异常: ${JSON.stringify(spiMisoOnly)}`);
 
 // ------------------------------------------------------------------ 17. Inline Web Worker Parser Bundle
 assert(typeof api.WORKER_PARSER_SOURCE === 'string' && api.WORKER_PARSER_SOURCE.length > 5000, 'WORKER_PARSER_SOURCE 未正确注入');

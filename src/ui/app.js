@@ -18,6 +18,16 @@ let app = {
   search: { channelIdx: 0, mode: 'rising', threshold: 0, matches: [], currentIdx: -1 },
   decodeVisible: false,
   decode: { protocol: 'uart', channelIdx: 0, frames: [] },
+  decoders: [],             // [{ id, seq, protocol, ch1Idx, ch2Idx, channelIdx, baudRate, threshold, radix, frames }]
+  decoderSeq: 1,
+  editingDecoderId: null,
+  decodeSelected: null,     // { decoderId, frameIdx }
+  decodeFlatRows: [],       // flattened & sorted rows for results table
+  decodeSearchMatches: [],  // indices into decodeFlatRows
+  decodeSearchCur: -1,
+  rightTab: 'measure',      // 'measure' | 'decode'
+  interactMode: 'pan',      // 'pan' | 'cursor' | 'marker'
+  hoverPreview: { active: false, idx: 0, hoverTarget: null },
   markers: [],              // [{ id, idx, label }]
   cropFormat: 'csv',        // 'bin' | 'csv' | 'json' | 'png'
   outlierMaxAbsVolt: 100,
@@ -161,13 +171,6 @@ async function loadFile(file, options = {}) {
 function loadDemoWaveform() {
   const wf = generateDemoWaveform();
   applyParsedWaveform(wf, null, 'demo_buck_uart.sim', false);
-  // Pre-seed two helpful markers on the demo glitches
-  app.markers = [
-    { id: 1, idx: 14230, label: 'VOUT 过冲毛刺' },
-    { id: 2, idx: 6000,  label: 'UART "OK"' },
-  ];
-  renderMarkersList();
-  drawAllCharts();
 }
 
 function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
@@ -192,6 +195,13 @@ function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
   app.fftChannelIdx = 0;
   app.search = { channelIdx: 0, mode: 'rising', threshold: 0, matches: [], currentIdx: -1 };
   app.decode = { protocol: 'uart', channelIdx: 0, frames: [] };
+  app.decoders = [];
+  app.decoderSeq = 1;
+  app.editingDecoderId = null;
+  app.decodeSelected = null;
+  app.decodeFlatRows = [];
+  app.decodeSearchMatches = [];
+  app.decodeSearchCur = -1;
   app.markers = [];
   app.cropFormat = parsed.supportsBinaryCrop ? 'bin' : 'csv';
 
@@ -207,15 +217,19 @@ function applyParsedWaveform(parsed, arrayBuffer, fileName, append) {
   $('chartLegend').style.flexShrink = '0';
   $('viewToolbar').style.display = 'inline-flex';
   $('timeReadout').style.display = 'inline-block';
+  $('btnAppendFile').disabled = false;
+  $('btnCropSave').disabled = false;
   $('btnLockY').classList.remove('active');
   $('btnFullZoom').classList.add('active');
   $('fileName').textContent = fileName;
   $('searchCount').textContent = '0 处';
-  $('decodeSummary').textContent = '未解码';
+  if ($('decConfigBox')) $('decConfigBox').style.display = 'none';
+  renderDecoderPanel();
 
   rebuildChartsAndLegend();
   populateSidebar(parsed);
   renderMarkersList();
+  updateToolbarMenuBadges();
   drawAllCharts();
   updateTimeReadout(0, parsed.nSamples);
   updateFooterInfo();
@@ -240,10 +254,17 @@ function updateFooterInfo() {
 // ============================================================
 
 function populateChannelSelectors(wf) {
-  const fill = (selId, selectedIdx) => {
+  const fill = (selId, selectedIdx, includeNone = false) => {
     const sel = $(selId);
     if (!sel) return;
     sel.innerHTML = '';
+    if (includeNone) {
+      const noneOpt = document.createElement('option');
+      noneOpt.value = '-1';
+      noneOpt.textContent = '(无 / 不选)';
+      if (selectedIdx === -1) noneOpt.selected = true;
+      sel.appendChild(noneOpt);
+    }
     wf.channels.forEach((ch, idx) => {
       const opt = document.createElement('option');
       opt.value = String(idx);
@@ -256,7 +277,9 @@ function populateChannelSelectors(wf) {
   fill('searchChSelect', Math.min(app.search.channelIdx, wf.channels.length - 1));
   const defaultDecodeCh = wf.channels.findIndex(c => c.kind === 'digital');
   fill('decodeCh1', defaultDecodeCh >= 0 ? defaultDecodeCh : 0);
-  fill('decodeCh2', Math.min(1, wf.channels.length - 1));
+  fill('decodeCh2', Math.min(1, wf.channels.length - 1), true);
+  fill('decodeCh3', -1, true);
+  fill('decodeCh4', -1, true);
 
   // Auto-fill search threshold with selected channel midpoint
   const sCh = wf.channels[parseInt($('searchChSelect').value, 10) || 0];
@@ -284,6 +307,7 @@ function rebuildChartsAndLegend() {
     const box = document.createElement('div');
     box.className = 'chart-container';
     const canvas = document.createElement('canvas');
+    canvas.className = `mode-${app.interactMode || 'pan'}`;
     canvas.style.width = '100%';
     canvas.style.display = 'block';
     box.appendChild(canvas);
@@ -301,6 +325,7 @@ function rebuildChartsAndLegend() {
       box.className = 'chart-container';
       box.style.display = ch.enabled ? 'block' : 'none';
       const canvas = document.createElement('canvas');
+      canvas.className = `mode-${app.interactMode || 'pan'}`;
       canvas.style.width = '100%';
       canvas.style.display = 'block';
       box.appendChild(canvas);
@@ -561,6 +586,41 @@ function resizeChartsSoon() {
 // TOOLBAR TOGGLES & EVENT SEARCH / PROTOCOL DECODE / MARKERS
 // ============================================================
 
+function closeAllDropdowns() {
+  document.querySelectorAll('.dropdown.open').forEach((el) => {
+    el.classList.remove('open');
+    const trig = el.querySelector('.dropdown-trigger');
+    if (trig) trig.setAttribute('aria-expanded', 'false');
+  });
+}
+
+function updateToolbarMenuBadges() {
+  const viewCount =
+    (app.yLocked ? 1 : 0) +
+    (app.overlayMode ? 1 : 0) +
+    (app.overlayMode && app.overlayNormalized ? 1 : 0) +
+    (app.timeAxisMode === 'absolute' ? 1 : 0);
+  const vBadge = $('viewMenuBadge');
+  const vBtn = $('btnViewMenu');
+  if (vBadge && vBtn) {
+    vBadge.textContent = String(viewCount);
+    vBadge.style.display = viewCount > 0 ? 'inline-flex' : 'none';
+    vBtn.classList.toggle('active', viewCount > 0);
+  }
+
+  const analysisCount =
+    (app.fftVisible ? 1 : 0) +
+    (app.searchVisible ? 1 : 0) +
+    (app.decodeVisible ? 1 : 0);
+  const aBadge = $('analysisMenuBadge');
+  const aBtn = $('btnAnalysisMenu');
+  if (aBadge && aBtn) {
+    aBadge.textContent = String(analysisCount);
+    aBadge.style.display = analysisCount > 0 ? 'inline-flex' : 'none';
+    aBtn.classList.toggle('active', analysisCount > 0);
+  }
+}
+
 function toggleYLock() {
   if (!app.waveform) return;
   app.yLocked = !app.yLocked;
@@ -568,6 +628,7 @@ function toggleYLock() {
   for (const chart of app.charts) {
     chart.lockedYRange = (app.yLocked && chart._lastYRange) ? { ...chart._lastYRange } : null;
   }
+  updateToolbarMenuBadges();
   drawAllCharts();
 }
 
@@ -575,8 +636,8 @@ function toggleOverlayMode() {
   if (!app.waveform) return;
   app.overlayMode = !app.overlayMode;
   $('btnOverlay').classList.toggle('active', app.overlayMode);
-  $('btnOverlay').textContent = app.overlayMode ? '分图' : '叠加';
-  $('btnNormalize').style.display = app.overlayMode ? 'inline-flex' : 'none';
+  $('btnNormalize').style.display = app.overlayMode ? 'flex' : 'none';
+  updateToolbarMenuBadges();
   rebuildChartsAndLegend();
   drawAllCharts();
 }
@@ -585,6 +646,7 @@ function toggleOverlayNormalize() {
   if (!app.waveform || !app.overlayMode) return;
   app.overlayNormalized = !app.overlayNormalized;
   $('btnNormalize').classList.toggle('active', app.overlayNormalized);
+  updateToolbarMenuBadges();
   drawAllCharts();
 }
 
@@ -593,7 +655,7 @@ function toggleTimeAxisMode() {
   app.timeAxisMode = app.timeAxisMode === 'relative' ? 'absolute' : 'relative';
   const isAbs = app.timeAxisMode === 'absolute';
   $('btnTimeMode').classList.toggle('active', isAbs);
-  $('btnTimeMode').textContent = isAbs ? '绝对时间' : '相对时间';
+  updateToolbarMenuBadges();
   const z = getCurrentGlobalZoom({ tStart: 0, tEnd: app.waveform.nSamples });
   updateTimeReadout(z.tStart, z.tEnd);
   drawAllCharts();
@@ -605,6 +667,7 @@ function toggleFFT() {
   app.fftVisible = !app.fftVisible;
   $('btnFft').classList.toggle('active', app.fftVisible);
   $('fftPanel').style.display = app.fftVisible ? 'flex' : 'none';
+  updateToolbarMenuBadges();
   resizeChartsSoon();
 }
 
@@ -620,6 +683,7 @@ function toggleSearchBar() {
       $('searchThreshold').value = ((ch.min + ch.max) * 0.5).toPrecision(4);
     }
   }
+  updateToolbarMenuBadges();
   resizeChartsSoon();
 }
 
@@ -646,73 +710,609 @@ function stepSearchMatch(dir) {
   jumpToSampleIndex(m[app.search.currentIdx]);
 }
 
+function switchRightAsideTab(tab) {
+  app.rightTab = tab === 'decode' ? 'decode' : 'measure';
+  const isDec = app.rightTab === 'decode';
+  if ($('tabAsideMeasure')) $('tabAsideMeasure').classList.toggle('active', !isDec);
+  if ($('tabAsideDecode')) $('tabAsideDecode').classList.toggle('active', isDec);
+  if ($('paneAsideMeasure')) $('paneAsideMeasure').classList.toggle('active', !isDec);
+  if ($('paneAsideDecode')) $('paneAsideDecode').classList.toggle('active', isDec);
+}
+
+function formatSingleByteRadix(v, radix = 'hex') {
+  const b = v & 0xFF;
+  if (radix === 'ascii') {
+    if (b === 0x0D) return '\\r';
+    if (b === 0x0A) return '\\n';
+    if (b === 0x09) return '\\t';
+    if (b >= 0x20 && b <= 0x7E) return `'${String.fromCharCode(b)}'`;
+    return '0x' + b.toString(16).toUpperCase().padStart(2, '0');
+  }
+  if (radix === 'dec') return String(b);
+  if (radix === 'bin') return '0b' + b.toString(2).padStart(8, '0');
+  return '0x' + b.toString(16).toUpperCase().padStart(2, '0');
+}
+
+function formatDecodedFrameText(frame, radix = 'hex') {
+  if (!frame) return '';
+  if (frame.kind === 'ctrl' || frame.value === undefined) return frame.label || '';
+  if (frame.protocol === 'I2C' && frame.label && frame.label.includes(':')) {
+    return frame.label.replace(/\s+(ACK|NACK)$/, '');
+  }
+  if (frame.protocol === 'SPI' && frame.mosi !== undefined && frame.miso !== undefined) {
+    return `M:${formatSingleByteRadix(frame.mosi, radix)} S:${formatSingleByteRadix(frame.miso, radix)}`;
+  }
+  const v = frame.value & 0xFF;
+  const base = formatSingleByteRadix(v, radix);
+  if (radix === 'hex' && v >= 0x20 && v <= 0x7E) {
+    return `${base} '${String.fromCharCode(v)}'`;
+  }
+  return base;
+}
+
+function syncDecodeProtoFields() {
+  const p = $('decodeProto') ? $('decodeProto').value : 'uart';
+  const isUart = p === 'uart';
+  const isSpi = p === 'spi';
+  if ($('decodeCh1Label')) $('decodeCh1Label').textContent = isUart ? 'TX 通道' : (p === 'i2c' ? 'SCL 通道' : 'SCLK 通道');
+  if ($('decodeCh2Label')) {
+    $('decodeCh2Label').textContent = p === 'i2c' ? 'SDA 通道' : 'MOSI 通道';
+    $('decodeCh2Label').style.display = isUart ? 'none' : 'block';
+  }
+  if ($('decodeCh2')) $('decodeCh2').style.display = isUart ? 'none' : 'block';
+  if ($('decodeCh3Label')) $('decodeCh3Label').style.display = isSpi ? 'block' : 'none';
+  if ($('decodeCh3')) $('decodeCh3').style.display = isSpi ? 'block' : 'none';
+  if ($('decodeCh4Label')) $('decodeCh4Label').style.display = isSpi ? 'block' : 'none';
+  if ($('decodeCh4')) $('decodeCh4').style.display = isSpi ? 'block' : 'none';
+  if ($('decodeSpiModeLabel')) $('decodeSpiModeLabel').style.display = isSpi ? 'block' : 'none';
+  if ($('decodeSpiMode')) $('decodeSpiMode').style.display = isSpi ? 'block' : 'none';
+  if ($('decodeBaudLabel')) $('decodeBaudLabel').style.display = isUart ? 'block' : 'none';
+  if ($('decodeBaud')) $('decodeBaud').style.display = isUart ? 'block' : 'none';
+}
+
+function openDecoderConfig(decoderId = null) {
+  if (!app.waveform) {
+    showToast('请先加载波形文件', 'err');
+    return;
+  }
+  app.editingDecoderId = decoderId;
+  const existing = decoderId ? app.decoders.find(d => d.id === decoderId) : null;
+  if (existing) {
+    $('decodeProto').value = existing.protocol;
+    $('decodeCh1').value = String(existing.ch1Idx);
+    $('decodeCh2').value = String(existing.ch2Idx !== undefined ? existing.ch2Idx : -1);
+    if ($('decodeCh3')) $('decodeCh3').value = String(existing.ch3Idx !== undefined ? existing.ch3Idx : -1);
+    if ($('decodeCh4')) $('decodeCh4').value = String(existing.ch4Idx !== undefined ? existing.ch4Idx : -1);
+    if ($('decodeSpiMode')) $('decodeSpiMode').value = String(existing.spiMode || 0);
+    $('decodeBaud').value = String(existing.baudRate || 115200);
+    $('decodeRadix').value = existing.radix || 'hex';
+    $('decodeThreshold').value = Number.isFinite(existing.threshold) ? String(existing.threshold) : '';
+  } else {
+    $('decodeProto').value = 'uart';
+    const digIdx = app.waveform.channels.findIndex(c => c.kind === 'digital');
+    $('decodeCh1').value = String(digIdx >= 0 ? digIdx : 0);
+    $('decodeCh2').value = String(app.waveform.channels.length > 1 ? 1 : -1);
+    if ($('decodeCh3')) $('decodeCh3').value = '-1';
+    if ($('decodeCh4')) $('decodeCh4').value = '-1';
+    if ($('decodeSpiMode')) $('decodeSpiMode').value = '0';
+    $('decodeBaud').value = '115200';
+    $('decodeRadix').value = 'hex';
+    $('decodeThreshold').value = '';
+  }
+  syncDecodeProtoFields();
+  $('decConfigBox').style.display = 'flex';
+}
+
+function executeDecoder(dec) {
+  const wf = app.waveform;
+  if (!wf) { dec.frames = []; return; }
+  const ch1 = wf.channels[dec.ch1Idx] || null;
+  const ch2 = (dec.ch2Idx >= 0) ? (wf.channels[dec.ch2Idx] || null) : null;
+  const ch3 = (dec.ch3Idx >= 0) ? (wf.channels[dec.ch3Idx] || null) : null;
+  const ch4 = (dec.ch4Idx >= 0) ? (wf.channels[dec.ch4Idx] || null) : null;
+  const opts = {};
+  if (Number.isFinite(dec.threshold)) opts.threshold = dec.threshold;
+  if (dec.protocol === 'uart') {
+    opts.baudRate = dec.baudRate || 115200;
+    dec.frames = decodeUART(ch1, opts);
+    dec.channelIdx = dec.ch1Idx;
+  } else if (dec.protocol === 'i2c') {
+    dec.frames = decodeI2C(ch1, ch2, opts);
+    dec.channelIdx = dec.ch2Idx >= 0 ? dec.ch2Idx : dec.ch1Idx;
+  } else if (dec.protocol === 'spi') {
+    const mode = parseInt(dec.spiMode, 10) || 0;
+    opts.cpol = (mode >> 1) & 1;
+    opts.cpha = mode & 1;
+    opts.misoCh = ch3;
+    dec.frames = decodeSPI(ch1, ch2, ch4, opts);
+    dec.channelIdx = dec.ch2Idx >= 0 ? dec.ch2Idx : (dec.ch3Idx >= 0 ? dec.ch3Idx : dec.ch1Idx);
+  } else {
+    dec.frames = [];
+  }
+}
+
 function toggleDecodeBar() {
   if (!app.waveform) return;
-  app.decodeVisible = !app.decodeVisible;
+  const mainEl = document.querySelector('main');
+  const rightCollapsed = mainEl && mainEl.classList.contains('right-collapsed');
+  if (rightCollapsed || app.rightTab !== 'decode') {
+    if (mainEl) {
+      mainEl.classList.remove('right-collapsed');
+      if (isMobileViewport()) {
+        mainEl.classList.add('left-collapsed');
+        $('btnToggleLeft').classList.remove('active');
+      }
+      $('btnToggleRight').classList.add('active');
+      syncMobileDrawerBackdrop();
+    }
+    switchRightAsideTab('decode');
+    if (app.decoders.length === 0) openDecoderConfig(null);
+    resizeChartsSoon();
+  } else {
+    switchRightAsideTab('measure');
+  }
+  app.decodeVisible = app.decoders.length > 0;
   $('btnDecode').classList.toggle('active', app.decodeVisible);
-  $('decodeBar').style.display = app.decodeVisible ? 'flex' : 'none';
-  resizeChartsSoon();
+  updateToolbarMenuBadges();
 }
 
 function runProtocolDecode() {
   const wf = app.waveform;
   if (!wf) return;
   const proto = $('decodeProto').value;
-  const idx1 = parseInt($('decodeCh1').value, 10) || 0;
-  const idx2 = parseInt($('decodeCh2').value, 10) || 0;
-  const ch1 = wf.channels[idx1];
-  const ch2 = wf.channels[idx2];
-  let frames = [];
-  if (proto === 'uart') {
-    frames = decodeUART(ch1, { baudRate: parseFloat($('decodeBaud').value) || 115200 });
-  } else if (proto === 'i2c') {
-    frames = decodeI2C(ch1, ch2);
-  } else if (proto === 'spi') {
-    frames = decodeSPI(ch1, ch2, null);
+  const ch1Idx = parseInt($('decodeCh1').value, 10) || 0;
+  const ch2Idx = parseInt($('decodeCh2').value, 10);
+  const ch3Idx = $('decodeCh3') ? parseInt($('decodeCh3').value, 10) : -1;
+  const ch4Idx = $('decodeCh4') ? parseInt($('decodeCh4').value, 10) : -1;
+  const spiMode = $('decodeSpiMode') ? (parseInt($('decodeSpiMode').value, 10) || 0) : 0;
+  const baudRate = parseFloat($('decodeBaud').value) || 115200;
+  const radix = $('decodeRadix').value || 'hex';
+  const thrRaw = $('decodeThreshold').value.trim();
+  const threshold = thrRaw === '' ? NaN : parseFloat(thrRaw);
+
+  if (proto === 'i2c' && !(ch2Idx >= 0)) {
+    showToast('I2C 解码需要选择 SDA 通道', 'err');
+    return;
   }
-  app.decode = { protocol: proto, channelIdx: proto === 'uart' ? idx1 : idx2, frames };
-  const preview = frames.slice(0, 6).map(f => f.label).join(' ');
-  $('decodeSummary').textContent = frames.length ? `${frames.length} 帧: ${preview}` : '未解码到帧';
-  if (frames.length > 0) jumpToSampleIndex(frames[0].startIdx, Math.max(400, (frames[Math.min(frames.length - 1, 5)].endIdx - frames[0].startIdx) * 1.6));
-  else drawAllCharts();
+  if (proto === 'spi' && !(ch2Idx >= 0) && !(ch3Idx >= 0)) {
+    showToast('SPI 解码请至少选择 MOSI 或 MISO 通道之一', 'err');
+    return;
+  }
+
+  let target = app.editingDecoderId ? app.decoders.find(d => d.id === app.editingDecoderId) : null;
+  if (target) {
+    target.protocol = proto;
+    target.ch1Idx = ch1Idx;
+    target.ch2Idx = Number.isFinite(ch2Idx) ? ch2Idx : -1;
+    target.ch3Idx = Number.isFinite(ch3Idx) ? ch3Idx : -1;
+    target.ch4Idx = Number.isFinite(ch4Idx) ? ch4Idx : -1;
+    target.spiMode = spiMode;
+    target.baudRate = baudRate;
+    target.radix = radix;
+    target.threshold = threshold;
+  } else {
+    target = {
+      id: Date.now() + Math.random(),
+      seq: app.decoderSeq++,
+      protocol: proto,
+      ch1Idx,
+      ch2Idx: Number.isFinite(ch2Idx) ? ch2Idx : -1,
+      ch3Idx: Number.isFinite(ch3Idx) ? ch3Idx : -1,
+      ch4Idx: Number.isFinite(ch4Idx) ? ch4Idx : -1,
+      spiMode,
+      channelIdx: ch1Idx,
+      baudRate,
+      threshold,
+      radix,
+      frames: [],
+    };
+    app.decoders.push(target);
+  }
+  executeDecoder(target);
+  app.editingDecoderId = null;
+  $('decConfigBox').style.display = 'none';
+  app.decodeVisible = app.decoders.length > 0;
+  $('btnDecode').classList.toggle('active', app.decodeVisible);
+  updateToolbarMenuBadges();
+  renderDecoderPanel();
+
+  if (target.frames.length > 0) {
+    app.decodeSelected = { decoderId: target.id, frameIdx: 0 };
+    const f0 = target.frames[0];
+    const fLast = target.frames[Math.min(target.frames.length - 1, 5)];
+    jumpToSampleIndex(f0.startIdx, Math.max(400, (fLast.endIdx - f0.startIdx) * 1.6));
+    renderDecodedResultsTable();
+    showToast(`${proto.toUpperCase()} 解码完成：共 ${target.frames.length} 帧`, 'ok');
+  } else {
+    drawAllCharts();
+    showToast(`${proto.toUpperCase()} 未解码到有效帧，请检查通道/波特率/阈值`, 'err');
+  }
+}
+
+function renderDecoderPanel() {
+  const listEl = $('decoderList');
+  const badgeEl = $('decodeTabBadge');
+  if (!listEl) return;
+
+  const filterQ = ($('decFilterInput') ? $('decFilterInput').value : '').trim().toLowerCase();
+  if (badgeEl) {
+    badgeEl.textContent = String(app.decoders.length);
+    badgeEl.style.display = app.decoders.length > 0 ? 'inline-flex' : 'none';
+  }
+  app.decodeVisible = app.decoders.length > 0;
+  if ($('btnDecode')) $('btnDecode').classList.toggle('active', app.decodeVisible);
+  updateToolbarMenuBadges();
+
+  listEl.innerHTML = '';
+  const visible = app.decoders.filter((d) => {
+    if (!filterQ) return true;
+    const chName = (app.waveform && app.waveform.channels[d.channelIdx]) ? app.waveform.channels[d.channelIdx].name : '';
+    return `${d.seq}:${d.protocol} ${chName}`.toLowerCase().includes(filterQ);
+  });
+
+  if (visible.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'dec-empty';
+    empty.textContent = app.decoders.length === 0
+      ? '点击上方「＋」添加 UART / I2C / SPI 解码器'
+      : '无匹配解码器';
+    listEl.appendChild(empty);
+  } else {
+    for (const dec of visible) {
+      const row = document.createElement('div');
+      row.className = 'dec-row';
+
+      const btnCfg = document.createElement('button');
+      btnCfg.type = 'button';
+      btnCfg.className = 'dec-row-btn';
+      btnCfg.title = '配置解码器参数';
+      btnCfg.textContent = '⚙';
+      btnCfg.addEventListener('click', () => openDecoderConfig(dec.id));
+
+      const btnDel = document.createElement('button');
+      btnDel.type = 'button';
+      btnDel.className = 'dec-row-btn del';
+      btnDel.title = '移除解码器';
+      btnDel.textContent = '✕';
+      btnDel.addEventListener('click', () => {
+        app.decoders = app.decoders.filter(x => x.id !== dec.id);
+        if (app.decodeSelected && app.decodeSelected.decoderId === dec.id) app.decodeSelected = null;
+        renderDecoderPanel();
+        drawAllCharts();
+      });
+
+      const selRadix = document.createElement('select');
+      selRadix.className = 'dec-radix-select';
+      selRadix.title = '数据显示进制';
+      ['hex', 'ascii', 'dec', 'bin'].forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r;
+        opt.textContent = r;
+        if ((dec.radix || 'hex') === r) opt.selected = true;
+        selRadix.appendChild(opt);
+      });
+      selRadix.addEventListener('change', () => {
+        dec.radix = selRadix.value;
+        renderDecodedResultsTable();
+        drawAllCharts();
+      });
+
+      const chNameOf = (idx) => (idx >= 0 && app.waveform && app.waveform.channels[idx]) ? app.waveform.channels[idx].name : null;
+      const parts = [chNameOf(dec.ch1Idx)];
+      if (dec.protocol !== 'uart') {
+        if (chNameOf(dec.ch2Idx)) parts.push(chNameOf(dec.ch2Idx));
+        if (dec.protocol === 'spi') {
+          if (chNameOf(dec.ch3Idx)) parts.push(chNameOf(dec.ch3Idx));
+          if (chNameOf(dec.ch4Idx)) parts.push(chNameOf(dec.ch4Idx));
+        }
+      }
+      const chDesc = parts.filter(Boolean).join('/');
+      const lbl = document.createElement('span');
+      lbl.className = 'dec-row-label';
+      lbl.textContent = `${dec.seq} : ${dec.protocol.toUpperCase()} · ${chDesc}`;
+      lbl.title = lbl.textContent;
+
+      const cnt = document.createElement('span');
+      cnt.className = 'dec-row-count';
+      cnt.textContent = `${dec.frames.length}帧`;
+
+      row.appendChild(btnCfg);
+      row.appendChild(btnDel);
+      row.appendChild(selRadix);
+      row.appendChild(lbl);
+      row.appendChild(cnt);
+      listEl.appendChild(row);
+    }
+  }
+  renderDecodedResultsTable();
+}
+
+function renderDecodedResultsTable() {
+  const tbody = $('decResultTbody');
+  if (!tbody) return;
+  const wf = app.waveform;
+  const dt = wf ? wf.sampleInterval : 1;
+  const origin = (wf && app.timeAxisMode === 'absolute') ? (wf.tOrigin || 0) : 0;
+
+  const flat = [];
+  for (const dec of app.decoders) {
+    const decName = `${dec.seq}:${dec.protocol.toUpperCase()}`;
+    for (let fi = 0; fi < dec.frames.length; fi++) {
+      const f = dec.frames[fi];
+      const dataText = formatDecodedFrameText(f, dec.radix || 'hex');
+      const statusText = f.kind === 'ctrl' ? '-' : (f.protocol === 'I2C' ? (f.ok ? 'ACK' : 'NACK') : (f.ok ? 'OK' : 'ERR'));
+      flat.push({
+        decoderId: dec.id,
+        frameIdx: fi,
+        decName,
+        startIdx: f.startIdx,
+        endIdx: f.endIdx,
+        timeSec: origin + f.startIdx * dt,
+        dataText,
+        statusText,
+        ok: f.ok !== false,
+      });
+    }
+  }
+  flat.sort((a, b) => a.startIdx - b.startIdx);
+  app.decodeFlatRows = flat;
+
+  const q = ($('decSearchInput') ? $('decSearchInput').value : '').trim().toLowerCase();
+  const matches = [];
+  if (q) {
+    flat.forEach((r, idx) => {
+      if (`${r.decName} ${r.dataText} ${r.statusText}`.toLowerCase().includes(q)) matches.push(idx);
+    });
+  }
+  app.decodeSearchMatches = matches;
+  if (app.decodeSearchCur >= matches.length) app.decodeSearchCur = matches.length ? 0 : -1;
+
+  if ($('decMatchCount')) $('decMatchCount').textContent = String(matches.length);
+  if ($('decTotalCount')) $('decTotalCount').textContent = `共 ${flat.length} 帧`;
+
+  tbody.innerHTML = '';
+  if (flat.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="dec-empty-cell">暂无解码数据</td></tr>';
+    return;
+  }
+
+  const matchSet = new Set(matches);
+  const frag = document.createDocumentFragment();
+  for (let i = 0; i < flat.length; i++) {
+    const r = flat[i];
+    const tr = document.createElement('tr');
+    const isSel = app.decodeSelected && app.decodeSelected.decoderId === r.decoderId && app.decodeSelected.frameIdx === r.frameIdx;
+    if (matchSet.has(i)) tr.classList.add('dec-row-match');
+    if (isSel) tr.classList.add('dec-row-selected');
+    tr.dataset.rowIdx = String(i);
+    tr.innerHTML = `
+      <td>${formatTime(r.timeSec)}</td>
+      <td>${r.decName}</td>
+      <td>${r.dataText}</td>
+      <td class="${r.ok ? 'dec-status-ok' : 'dec-status-err'}">${r.statusText}</td>
+    `;
+    tr.addEventListener('click', () => {
+      app.decodeSelected = { decoderId: r.decoderId, frameIdx: r.frameIdx };
+      jumpToSampleIndex(r.startIdx, Math.max(200, (r.endIdx - r.startIdx) * 8));
+      renderDecodedResultsTable();
+    });
+    frag.appendChild(tr);
+  }
+  tbody.appendChild(frag);
+}
+
+function stepDecodeSearch(dir) {
+  const m = app.decodeSearchMatches;
+  if (!m || m.length === 0) return;
+  if (app.decodeSearchCur < 0) app.decodeSearchCur = dir > 0 ? 0 : m.length - 1;
+  else app.decodeSearchCur = (app.decodeSearchCur + dir + m.length) % m.length;
+  const rowIdx = m[app.decodeSearchCur];
+  const r = app.decodeFlatRows[rowIdx];
+  if (!r) return;
+  app.decodeSelected = { decoderId: r.decoderId, frameIdx: r.frameIdx };
+  jumpToSampleIndex(r.startIdx, Math.max(200, (r.endIdx - r.startIdx) * 8));
+  renderDecodedResultsTable();
+  const tr = $('decResultTbody') && $('decResultTbody').querySelector(`tr[data-row-idx="${rowIdx}"]`);
+  if (tr) tr.scrollIntoView({ block: 'nearest' });
+}
+
+function locateSelectedDecodeFrame() {
+  if (!app.decodeFlatRows || app.decodeFlatRows.length === 0) return;
+  let r = null;
+  if (app.decodeSelected) {
+    r = app.decodeFlatRows.find(x => x.decoderId === app.decodeSelected.decoderId && x.frameIdx === app.decodeSelected.frameIdx);
+  }
+  if (!r) r = app.decodeFlatRows[0];
+  app.decodeSelected = { decoderId: r.decoderId, frameIdx: r.frameIdx };
+  jumpToSampleIndex(r.startIdx, Math.max(200, (r.endIdx - r.startIdx) * 8));
+  renderDecodedResultsTable();
+}
+
+function exportDecodedCsv() {
+  if (!app.decodeFlatRows || app.decodeFlatRows.length === 0) {
+    showToast('当前没有可导出的解码结果', 'err');
+    return;
+  }
+  const lines = ['time_s,decoder,data,status'];
+  for (const r of app.decodeFlatRows) {
+    const esc = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+    lines.push(`${r.timeSec.toExponential(6)},${esc(r.decName)},${esc(r.dataText)},${esc(r.statusText)}`);
+  }
+  const blob = new Blob([lines.join('\n') + '\n'], { type: 'text/csv;charset=utf-8' });
+  const base = (app.fileName || 'waveform').replace(/\.[^.]+$/, '');
+  const outName = `${base}_decoded.csv`;
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = outName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast(`已导出 ${outName}（${app.decodeFlatRows.length} 帧）`, 'ok');
+}
+
+function setInteractMode(mode, silent = false) {
+  const valid = (mode === 'cursor' || mode === 'marker') ? mode : 'pan';
+  app.interactMode = valid;
+  if (app.hoverPreview) {
+    app.hoverPreview.active = false;
+    app.hoverPreview.hoverTarget = null;
+  }
+  if ($('btnModePan')) $('btnModePan').classList.toggle('active', valid === 'pan');
+  if ($('btnModeCursor')) $('btnModeCursor').classList.toggle('active', valid === 'cursor');
+  if ($('btnModeMarker')) $('btnModeMarker').classList.toggle('active', valid === 'marker');
+  for (const ch of app.charts) {
+    if (!ch || !ch.canvas) continue;
+    ch.canvas.classList.remove('mode-pan', 'mode-cursor', 'mode-marker');
+    ch.canvas.classList.add(`mode-${valid}`);
+    ch.canvas.style.cursor = '';
+  }
+  if (app.waveform) drawAllCharts();
+  if (!silent) {
+    const hints = {
+      pan: '拖动模式：左键平移波形，滚轮缩放，Shift+左键或右键框选放大',
+      cursor: '光标模式：移动预览准星与时间，左键拖选放置 T1/T2，整条光标线任意高度可拖动微调',
+      marker: '书签模式：移动预览紫色书签线，左键单击直接落下，整条书签线任意高度可拖动微调',
+    };
+    showToast(hints[valid]);
+  }
+}
+
+function getNextMarkerLabel() {
+  const used = new Set((app.markers || []).map(m => m.label));
+  let n = (app.markers ? app.markers.length : 0) + 1;
+  while (used.has(`M${n}`)) n++;
+  return `M${n}`;
+}
+
+function placeMarkerAtIndex(idx) {
+  const wf = app.waveform;
+  if (!wf) return;
+  const clamped = Math.max(0, Math.min(wf.nSamples - 1, Math.round(idx)));
+  const text = getNextMarkerLabel();
+  app.markers.push({ id: Date.now() + Math.random(), idx: clamped, label: text });
+  renderMarkersList();
+  drawAllCharts();
+  showToast(`已放置书签「${text}」 @ ${formatTime(clamped * wf.sampleInterval)}`, 'ok');
 }
 
 function addMarkerAtCurrentPos() {
-  const wf = app.waveform;
-  if (!wf) return;
-  const z = getCurrentGlobalZoom({ tStart: 0, tEnd: wf.nSamples });
-  const idx = app.cursors.enabled ? app.cursors.t1Idx : Math.round((z.tStart + z.tEnd) * 0.5);
-  const label = window.prompt('输入书签标注文字：', `M${app.markers.length + 1}`);
-  if (!label || !label.trim()) return;
-  app.markers.push({ id: Date.now(), idx, label: label.trim() });
+  if (!app.waveform) return;
+  setInteractMode('marker');
+}
+
+function deleteMarkerById(id) {
+  if (!app.markers || app.markers.length === 0) return false;
+  const idx = app.markers.findIndex(m => m.id === id);
+  if (idx === -1) return false;
+  const [removed] = app.markers.splice(idx, 1);
+  if (app.hoverPreview && app.hoverPreview.hoverTarget === ('marker:' + id)) {
+    app.hoverPreview.hoverTarget = null;
+  }
   renderMarkersList();
   drawAllCharts();
-  showToast(`已添加书签「${label.trim()}」`, 'ok');
+  showToast(`已删除书签「${removed.label}」`);
+  return true;
+}
+
+function renameMarkerById(id) {
+  if (!app.markers) return false;
+  const mk = app.markers.find(m => m.id === id);
+  if (!mk) return false;
+  const next = window.prompt('重命名书签：', mk.label);
+  if (next === null) return false;
+  const trimmed = next.trim();
+  if (!trimmed || trimmed === mk.label) return false;
+  mk.label = trimmed.slice(0, 32);
+  renderMarkersList();
+  drawAllCharts();
+  showToast(`书签已重命名为「${mk.label}」`, 'ok');
+  return true;
 }
 
 function renderMarkersList() {
   const sec = $('markersSection');
   const list = $('markerList');
   if (!sec || !list || !app.waveform) return;
+  updateToolbarMenuBadges();
   sec.style.display = app.markers.length > 0 ? 'block' : 'none';
   list.innerHTML = '';
   const dt = app.waveform.sampleInterval;
-  app.markers.forEach((mk, i) => {
+  app.markers.forEach((mk) => {
     const row = document.createElement('div');
     row.className = 'marker-item';
-    row.innerHTML = `
-      <div><strong>${mk.label}</strong> <span class="marker-time">@ ${formatTime(mk.idx * dt)}</span></div>
-      <button type="button" class="marker-del" title="删除">&times;</button>
-    `;
+    row.title = '单击跳转，双击重命名';
+
+    const main = document.createElement('div');
+    main.className = 'marker-main';
+
+    const lblEl = document.createElement('strong');
+    lblEl.className = 'marker-label';
+    lblEl.textContent = mk.label;
+
+    const timeEl = document.createElement('span');
+    timeEl.className = 'marker-time';
+    timeEl.textContent = `@ ${formatTime(mk.idx * dt)}`;
+
+    main.appendChild(lblEl);
+    main.appendChild(timeEl);
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'marker-del';
+    delBtn.title = '删除';
+    delBtn.innerHTML = '&times;';
+
+    row.appendChild(main);
+    row.appendChild(delBtn);
+
     row.addEventListener('click', (e) => {
-      if (e.target.closest('.marker-del')) return;
+      if (e.target.closest('.marker-del') || e.target.closest('.marker-rename-input')) return;
       jumpToSampleIndex(mk.idx);
     });
-    row.querySelector('.marker-del').addEventListener('click', (e) => {
+
+    row.addEventListener('dblclick', (e) => {
+      if (e.target.closest('.marker-del') || e.target.closest('.marker-rename-input')) return;
       e.stopPropagation();
-      app.markers.splice(i, 1);
-      renderMarkersList();
-      drawAllCharts();
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.className = 'marker-rename-input';
+      input.value = mk.label;
+      input.maxLength = 32;
+      lblEl.replaceWith(input);
+      input.focus();
+      input.select();
+
+      let finished = false;
+      const finish = (save) => {
+        if (finished) return;
+        finished = true;
+        if (save) {
+          const next = input.value.trim();
+          if (next && next !== mk.label) {
+            mk.label = next;
+            showToast(`已重命名书签为「${next}」`, 'ok');
+          }
+        }
+        renderMarkersList();
+        drawAllCharts();
+      };
+
+      input.addEventListener('click', (ev) => ev.stopPropagation());
+      input.addEventListener('keydown', (ev) => {
+        ev.stopPropagation();
+        if (ev.key === 'Enter') {
+          ev.preventDefault();
+          finish(true);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          finish(false);
+        }
+      });
+      input.addEventListener('blur', () => finish(true));
+    });
+
+    delBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      deleteMarkerById(mk.id);
     });
     list.appendChild(row);
   });
@@ -1006,6 +1606,7 @@ function reparseWithOutlierLimit(val) {
 $('btnOpen').addEventListener('click', () => $('fileInput').click());
 $('btnOpen2').addEventListener('click', () => $('fileInput').click());
 $('btnLoadDemo').addEventListener('click', loadDemoWaveform);
+if ($('btnLoadDemoMenu')) $('btnLoadDemoMenu').addEventListener('click', loadDemoWaveform);
 $('btnAppendFile').addEventListener('click', () => $('appendFileInput').click());
 $('btnTheme').addEventListener('click', toggleTheme);
 
@@ -1028,7 +1629,30 @@ $('btnDropActionClose').addEventListener('click', () => { $('dropActionModal').s
 $('btnDropActionReplace').addEventListener('click', () => { const f = app.pendingDropFile; $('dropActionModal').style.display = 'none'; app.pendingDropFile = null; if (f) loadFile(f, { append: false }); });
 $('btnDropActionAppend').addEventListener('click', () => { const f = app.pendingDropFile; $('dropActionModal').style.display = 'none'; app.pendingDropFile = null; if (f) loadFile(f, { append: true }); });
 
+// Dropdown menu wiring (视图 / 分析)
+document.querySelectorAll('.dropdown-trigger').forEach((btn) => {
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wrap = btn.closest('.dropdown');
+    const willOpen = !wrap.classList.contains('open');
+    closeAllDropdowns();
+    if (willOpen) {
+      wrap.classList.add('open');
+      btn.setAttribute('aria-expanded', 'true');
+    }
+  });
+});
+document.querySelectorAll('.dropdown-item').forEach((item) => {
+  item.addEventListener('click', () => closeAllDropdowns());
+});
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.dropdown')) closeAllDropdowns();
+});
+
 $('btnFullZoom').addEventListener('click', setFullZoom);
+if ($('btnModePan')) $('btnModePan').addEventListener('click', () => setInteractMode('pan'));
+if ($('btnModeCursor')) $('btnModeCursor').addEventListener('click', () => setInteractMode('cursor'));
+if ($('btnModeMarker')) $('btnModeMarker').addEventListener('click', () => setInteractMode('marker'));
 $('btnLockY').addEventListener('click', toggleYLock);
 $('btnOverlay').addEventListener('click', toggleOverlayMode);
 $('btnNormalize').addEventListener('click', toggleOverlayNormalize);
@@ -1040,8 +1664,143 @@ $('btnDecode').addEventListener('click', toggleDecodeBar);
 $('btnMarker').addEventListener('click', addMarkerAtCurrentPos);
 $('btnCropSave').addEventListener('click', openCropModal);
 
-$('btnToggleLeft').addEventListener('click', () => { document.querySelector('main').classList.toggle('left-collapsed'); $('btnToggleLeft').classList.toggle('active'); resizeChartsSoon(); });
-$('btnToggleRight').addEventListener('click', () => { document.querySelector('main').classList.toggle('right-collapsed'); $('btnToggleRight').classList.toggle('active'); resizeChartsSoon(); });
+function isMobileViewport() {
+  return window.innerWidth <= 900;
+}
+
+function syncMobileDrawerBackdrop() {
+  const mainEl = document.querySelector('main');
+  const bd = $('drawerBackdrop');
+  if (!mainEl || !bd) return;
+  const open = isMobileViewport() && (
+    !mainEl.classList.contains('left-collapsed') ||
+    !mainEl.classList.contains('right-collapsed')
+  );
+  bd.classList.toggle('show', open);
+}
+
+function closeMobileDrawers() {
+  if (!isMobileViewport()) return;
+  const mainEl = document.querySelector('main');
+  if (!mainEl) return;
+  mainEl.classList.add('left-collapsed', 'right-collapsed');
+  $('btnToggleLeft').classList.remove('active');
+  $('btnToggleRight').classList.remove('active');
+  syncMobileDrawerBackdrop();
+}
+
+// Default to collapsed sidebars on narrow/mobile screens so waveform gets full width
+(function initMobileLayout() {
+  if (isMobileViewport()) {
+    const mainEl = document.querySelector('main');
+    if (mainEl) mainEl.classList.add('left-collapsed', 'right-collapsed');
+  }
+})();
+
+// Resizable left & right sidebar splitters (desktop) with localStorage persistence
+(function initSidebarSplitters() {
+  const mainEl = document.querySelector('main');
+  const leftSp = $('leftSplitter');
+  const rightSp = $('rightSplitter');
+  if (!mainEl || !leftSp || !rightSp) return;
+
+  const DEF_LEFT = 270;
+  const DEF_RIGHT = 370;
+
+  try {
+    const savedL = parseInt(localStorage.getItem('wv_left_w'), 10);
+    const savedR = parseInt(localStorage.getItem('wv_right_w'), 10);
+    if (savedL >= 180 && savedL <= 560) mainEl.style.setProperty('--left-w', savedL + 'px');
+    if (savedR >= 240 && savedR <= 720) mainEl.style.setProperty('--right-w', savedR + 'px');
+  } catch (_) {}
+
+  function bindSplitter(el, side) {
+    let dragging = false;
+    let startX = 0;
+    let startW = 0;
+
+    el.addEventListener('pointerdown', (e) => {
+      if (isMobileViewport() || e.button !== 0) return;
+      dragging = true;
+      startX = e.clientX;
+      const curStr = getComputedStyle(mainEl).getPropertyValue(side === 'left' ? '--left-w' : '--right-w');
+      startW = parseFloat(curStr) || (side === 'left' ? DEF_LEFT : DEF_RIGHT);
+      mainEl.classList.add('resizing');
+      el.classList.add('dragging');
+      document.body.style.cursor = 'col-resize';
+      try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      e.preventDefault();
+    });
+
+    el.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      const vw = window.innerWidth || 1280;
+      let nextW;
+      if (side === 'left') {
+        nextW = Math.max(180, Math.min(Math.min(540, Math.round(vw * 0.45)), Math.round(startW + dx)));
+        mainEl.style.setProperty('--left-w', nextW + 'px');
+      } else {
+        nextW = Math.max(240, Math.min(Math.min(720, Math.round(vw * 0.58)), Math.round(startW - dx)));
+        mainEl.style.setProperty('--right-w', nextW + 'px');
+      }
+      resizeChartsSoon();
+    });
+
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      mainEl.classList.remove('resizing');
+      el.classList.remove('dragging');
+      document.body.style.cursor = '';
+      try {
+        const val = parseInt(mainEl.style.getPropertyValue(side === 'left' ? '--left-w' : '--right-w'), 10);
+        if (val > 0) localStorage.setItem(side === 'left' ? 'wv_left_w' : 'wv_right_w', String(val));
+      } catch (_) {}
+      resizeChartsSoon();
+    };
+    el.addEventListener('pointerup', endDrag);
+    el.addEventListener('pointercancel', endDrag);
+
+    el.addEventListener('dblclick', () => {
+      const defW = side === 'left' ? DEF_LEFT : DEF_RIGHT;
+      mainEl.style.setProperty(side === 'left' ? '--left-w' : '--right-w', defW + 'px');
+      try { localStorage.removeItem(side === 'left' ? 'wv_left_w' : 'wv_right_w'); } catch (_) {}
+      resizeChartsSoon();
+    });
+  }
+
+  bindSplitter(leftSp, 'left');
+  bindSplitter(rightSp, 'right');
+})();
+
+$('btnToggleLeft').addEventListener('click', () => {
+  const mainEl = document.querySelector('main');
+  const opening = mainEl.classList.contains('left-collapsed');
+  mainEl.classList.toggle('left-collapsed');
+  $('btnToggleLeft').classList.toggle('active', opening);
+  if (isMobileViewport() && opening) {
+    mainEl.classList.add('right-collapsed');
+    $('btnToggleRight').classList.remove('active');
+  }
+  syncMobileDrawerBackdrop();
+  resizeChartsSoon();
+});
+$('btnToggleRight').addEventListener('click', () => {
+  const mainEl = document.querySelector('main');
+  const opening = mainEl.classList.contains('right-collapsed');
+  mainEl.classList.toggle('right-collapsed');
+  $('btnToggleRight').classList.toggle('active', opening);
+  if (isMobileViewport() && opening) {
+    mainEl.classList.add('left-collapsed');
+    $('btnToggleLeft').classList.remove('active');
+  }
+  syncMobileDrawerBackdrop();
+  resizeChartsSoon();
+});
+if ($('drawerBackdrop')) $('drawerBackdrop').addEventListener('click', closeMobileDrawers);
+if ($('btnCloseLeftDrawer')) $('btnCloseLeftDrawer').addEventListener('click', closeMobileDrawers);
+if ($('btnCloseRightDrawer')) $('btnCloseRightDrawer').addEventListener('click', closeMobileDrawers);
 
 // Right panel stats tabs (Amplitude/RMS vs Timing/Edges)
 $('tabAmpStats').addEventListener('click', () => {
@@ -1063,14 +1822,31 @@ $('btnSearchPrev').addEventListener('click', () => stepSearchMatch(-1));
 $('btnSearchNext').addEventListener('click', () => stepSearchMatch(1));
 $('btnSearchClear').addEventListener('click', () => { app.search.matches = []; app.search.currentIdx = -1; $('searchCount').textContent = '0 处'; drawAllCharts(); });
 
-// Decode controls
-$('decodeProto').addEventListener('change', () => {
-  const p = $('decodeProto').value;
-  $('decodeCh2').style.display = p === 'uart' ? 'none' : 'inline-block';
-  $('decodeBaudWrap').style.display = p === 'uart' ? 'inline-flex' : 'none';
+// Right aside top-level tabs (测量 / 解码器)
+$('tabAsideMeasure').addEventListener('click', () => switchRightAsideTab('measure'));
+$('tabAsideDecode').addEventListener('click', () => switchRightAsideTab('decode'));
+
+// Decode controls (right sidebar DSView-style decoder panel)
+$('btnAddDecoder').addEventListener('click', () => openDecoderConfig(null));
+$('btnCancelDecoder').addEventListener('click', () => { app.editingDecoderId = null; $('decConfigBox').style.display = 'none'; });
+$('btnClearDecoders').addEventListener('click', () => {
+  app.decoders = [];
+  app.decodeSelected = null;
+  $('decConfigBox').style.display = 'none';
+  renderDecoderPanel();
+  drawAllCharts();
 });
+$('decFilterInput').addEventListener('input', renderDecoderPanel);
+$('decodeProto').addEventListener('change', syncDecodeProtoFields);
 $('btnRunDecode').addEventListener('click', runProtocolDecode);
-$('btnDecodeClear').addEventListener('click', () => { app.decode.frames = []; $('decodeSummary').textContent = '未解码'; drawAllCharts(); });
+$('btnExportDecodeCsv').addEventListener('click', exportDecodedCsv);
+$('btnLocateDecodeFrame').addEventListener('click', locateSelectedDecodeFrame);
+$('decSearchInput').addEventListener('input', () => { app.decodeSearchCur = -1; renderDecodedResultsTable(); });
+$('decSearchInput').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') { e.preventDefault(); stepDecodeSearch(e.shiftKey ? -1 : 1); }
+});
+$('btnDecSearchPrev').addEventListener('click', () => stepDecodeSearch(-1));
+$('btnDecSearchNext').addEventListener('click', () => stepDecodeSearch(1));
 
 // Cursors, outlier, FFT
 $('btnToggleCursors').addEventListener('click', () => {
@@ -1123,8 +1899,10 @@ window.addEventListener('keydown', (e) => {
   const tag = (e.target && e.target.tagName || '').toLowerCase();
   const inInput = tag === 'input' || tag === 'textarea' || tag === 'select';
   if (e.key === 'Escape') {
+    closeAllDropdowns();
     closeCropModal(); closeChCfgModal(); closeMathModal(); closeRawModal();
     $('dropActionModal').style.display = 'none';
+    if (app.waveform && app.interactMode !== 'pan') setInteractMode('pan');
     return;
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
@@ -1135,6 +1913,35 @@ window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (k === 'd') { toggleTheme(); return; }
   if (!app.waveform) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    e.preventDefault();
+    const n = app.waveform.nSamples;
+    const z = getCurrentGlobalZoom({ tStart: 0, tEnd: n });
+    const span = z.tEnd - z.tStart;
+    if (span >= n) return;
+    const step = span * (e.shiftKey ? 0.5 : 0.15) * (e.key === 'ArrowLeft' ? -1 : 1);
+    const newStart = Math.max(0, Math.min(n - span, z.tStart + step));
+    syncGlobalZoom(newStart, Math.min(n, newStart + span));
+    return;
+  }
+  if (e.key === '+' || e.key === '=' || e.key === '-' || e.key === '_') {
+    e.preventDefault();
+    const n = app.waveform.nSamples;
+    const z = getCurrentGlobalZoom({ tStart: 0, tEnd: n });
+    const curSpan = z.tEnd - z.tStart;
+    const factor = (e.key === '-' || e.key === '_') ? 1.5 : (1 / 1.5);
+    const newSpan = Math.max(16, Math.min(n, curSpan * factor));
+    const mid = (z.tStart + z.tEnd) * 0.5;
+    let newStart = mid - newSpan * 0.5;
+    let newEnd = newStart + newSpan;
+    if (newStart < 0) { newStart = 0; newEnd = Math.min(n, newSpan); }
+    else if (newEnd > n) { newEnd = n; newStart = Math.max(0, n - newSpan); }
+    syncGlobalZoom(newStart, newEnd);
+    return;
+  }
+  if (k === '1') { setInteractMode('pan'); return; }
+  if (k === '2') { setInteractMode('cursor'); return; }
+  if (k === '3') { setInteractMode('marker'); return; }
   if (k === 'f') setFullZoom();
   else if (k === 'c') $('btnToggleCursors').click();
   else if (k === 'l') toggleYLock();
@@ -1148,4 +1955,7 @@ window.addEventListener('keydown', (e) => {
   else if (k === 'b') addMarkerAtCurrentPos();
 });
 
-window.addEventListener('resize', resizeChartsSoon);
+window.addEventListener('resize', () => {
+  syncMobileDrawerBackdrop();
+  resizeChartsSoon();
+});

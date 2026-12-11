@@ -63,6 +63,15 @@ function formatAxisNumber(v) {
   return v.toFixed(3);
 }
 
+let _hoverRafId = 0;
+function scheduleHoverRedraw() {
+  if (_hoverRafId) return;
+  _hoverRafId = requestAnimationFrame(() => {
+    _hoverRafId = 0;
+    if (typeof drawAllCharts === 'function') drawAllCharts();
+  });
+}
+
 class WaveformChart {
   constructor(canvas, channelOrList, isOverlay = false) {
     this.canvas = canvas;
@@ -101,8 +110,9 @@ class WaveformChart {
     const parent = this.canvas.parentElement;
     if (!parent) return;
     const rect = parent.getBoundingClientRect();
-    const padY = 12;
-    const cssW = Math.max(1, Math.round(rect.width - 20));
+    const padX = rect.width < 460 ? 12 : 20;
+    const padY = rect.width < 460 ? 8 : 12;
+    const cssW = Math.max(1, Math.round(rect.width - padX));
     const cssH = Math.max(1, Math.round(rect.height - padY));
     const dpr = window.devicePixelRatio || 1;
     if (this.width === cssW && this.height === cssH && this.dpr === dpr) return;
@@ -134,66 +144,250 @@ class WaveformChart {
     let dragStart = null;
     let dragZoomStart = null;
     let dragMode = 'pan';
+    let dragMarkerRef = null;
     let boxStartIdx = 0;
     let boxEndIdx = 0;
     if (!app.boxSelect) app.boxSelect = { active: false, startX: 0, endX: 0, startIdx: 0, endIdx: 0 };
 
     const HANDLE_W = 11;
     const HANDLE_H = 12;
+    const LINE_HIT_PX = 6;
     const padL = 52, padR = 12;
+    const getPadL = () => (this.width < 460 ? 40 : padL);
+    const getPadR = () => (this.width < 460 ? 8 : padR);
 
-    this.canvas.addEventListener('mousedown', (e) => {
-      isDragging = true;
-      dragStart = { x: e.clientX, y: e.clientY };
-      dragMode = 'pan';
-      const n = this._getSampleCount();
-      if (n <= 0) return;
+    const xToSampleIdx = (localX, n) => {
+      const pL = getPadL(), pR = getPadR();
+      const cw = Math.max(1, this.width - pL - pR);
+      const frac = Math.max(0, Math.min(1, (localX - pL) / cw));
+      const i0 = Math.max(0, Math.floor(this.zoom.tStart));
+      const i1 = Math.min(n, Math.ceil(this.zoom.tEnd));
+      return Math.round(i0 + frac * (i1 - i0));
+    };
 
+    const snapIdxToEdge = (rawIdx, n) => {
+      const ch = this.channel || (this.channels && this.channels[0]);
+      if (!ch || !ch.samples || n < 3) return { idx: rawIdx, snapped: false };
+      const span = Math.max(1, this.zoom.tEnd - this.zoom.tStart);
+      const cw = Math.max(1, this.width - getPadL() - getPadR());
+      const pxRadius = Math.max(2, Math.min(512, Math.ceil((20 / cw) * span)));
+      const lo = Math.max(1, rawIdx - pxRadius);
+      const hi = Math.min(n - 1, rawIdx + pxRadius);
+      const thr = (ch.min + ch.max) * 0.5;
+      const samples = ch.samples;
+      let bestIdx = -1;
+      let bestDist = Infinity;
+      for (let i = lo; i <= hi; i++) {
+        const a = samples[i - 1], b = samples[i];
+        if ((a < thr && b >= thr) || (a >= thr && b < thr)) {
+          const d = Math.abs(i - rawIdx);
+          if (d < bestDist) { bestDist = d; bestIdx = i; }
+        }
+      }
+      return bestIdx >= 0 ? { idx: bestIdx, snapped: true } : { idx: rawIdx, snapped: false };
+    };
+
+    const resolveIdx = (localX, n, ctrlKey) => {
+      const raw = xToSampleIdx(localX, n);
+      return ctrlKey ? snapIdxToEdge(raw, n) : { idx: raw, snapped: false };
+    };
+
+    const getMarkerTagRect = (mk, pL, cw, span) => {
+      const mx = pL + (mk.idx - this.zoom.tStart) / span * cw;
+      this.ctx.save();
+      this.ctx.font = '600 9px JetBrains Mono, monospace';
+      const tw = this.ctx.measureText(mk.label).width;
+      this.ctx.restore();
+      const pw = Math.max(20, tw + 8);
+      const pxBox = Math.min(pL + cw - pw, Math.max(pL, mx));
+      return { mx, x: pxBox, y: 22, w: pw, h: 13 };
+    };
+
+    const hitTestMarkerTag = (localX, localY) => {
+      if (!app.markers || app.markers.length === 0) return null;
+      const pL = getPadL(), pR = getPadR();
+      const cw = this.width - pL - pR;
+      const span = this.zoom.tEnd - this.zoom.tStart;
+      if (cw <= 0 || span <= 0) return null;
+      // Search top-most (last drawn) first
+      for (let i = app.markers.length - 1; i >= 0; i--) {
+        const mk = app.markers[i];
+        if (mk.idx < this.zoom.tStart || mk.idx > this.zoom.tEnd) continue;
+        const r = getMarkerTagRect(mk, pL, cw, span);
+        if (localX >= r.x - 3 && localX <= r.x + r.w + 3 && localY >= r.y - 3 && localY <= r.y + r.h + 3) {
+          return mk;
+        }
+      }
+      return null;
+    };
+
+    const hitTestOverlay = (localX, localY) => {
+      const pL = getPadL(), pR = getPadR();
+      const cw = this.width - pL - pR;
+      const span = this.zoom.tEnd - this.zoom.tStart;
+      if (cw <= 0 || span <= 0) return null;
+      if (localY < 0 || localY > this.height) return null;
+
+      // 1. T1 / T2 cursor vertical lines (full height) + top triangle handles
       if (app.cursors && app.cursors.enabled) {
-        const rect = this.canvas.getBoundingClientRect();
-        const localX = e.clientX - rect.left;
-        const localY = e.clientY - rect.top;
-        if (localY >= 0 && localY <= HANDLE_H + 6) {
-          const cw = this.width - padL - padR;
-          const span = this.zoom.tEnd - this.zoom.tStart;
-          if (cw > 0 && span > 0) {
-            const t1X = padL + (app.cursors.t1Idx - this.zoom.tStart) / span * cw;
-            const t2X = padL + (app.cursors.t2Idx - this.zoom.tStart) / span * cw;
-            if (Math.abs(localX - t1X) <= HANDLE_W / 2 + 4) dragMode = 't1';
-            else if (Math.abs(localX - t2X) <= HANDLE_W / 2 + 4) dragMode = 't2';
-          }
+        const tol = (localY <= HANDLE_H + 8) ? (HANDLE_W / 2 + 5) : LINE_HIT_PX;
+        const t1X = pL + (app.cursors.t1Idx - this.zoom.tStart) / span * cw;
+        const t2X = pL + (app.cursors.t2Idx - this.zoom.tStart) / span * cw;
+        const d1 = (app.cursors.t1Idx >= this.zoom.tStart && app.cursors.t1Idx <= this.zoom.tEnd) ? Math.abs(localX - t1X) : Infinity;
+        const d2 = (app.cursors.t2Idx >= this.zoom.tStart && app.cursors.t2Idx <= this.zoom.tEnd) ? Math.abs(localX - t2X) : Infinity;
+        if (d1 <= tol || d2 <= tol) {
+          return d1 <= d2 ? { type: 't1' } : { type: 't2' };
         }
       }
 
-      if (e.button === 0 && !e.shiftKey && dragMode === 'pan') {
-        dragMode = 'box';
-        const rect = this.canvas.getBoundingClientRect();
-        const localX = e.clientX - rect.left;
-        const cw = this.width - padL - padR;
-        const frac = Math.max(0, Math.min(1, (localX - padL) / cw));
-        const i0 = Math.max(0, Math.floor(this.zoom.tStart));
-        const i1 = Math.min(n, Math.ceil(this.zoom.tEnd));
-        const idx = Math.round(i0 + frac * (i1 - i0));
-        boxStartIdx = idx;
-        boxEndIdx = idx;
-        app.boxSelect = { active: true, startIdx: idx, endIdx: idx, startX: localX, endX: localX, mode: 'measure' };
-        document.body.style.cursor = 'col-resize';
-      } else if (e.button === 2 && dragMode === 'pan') {
+      // 2. Existing bookmark vertical lines (full height) + top tag pills
+      if (app.markers && app.markers.length > 0) {
+        const tagMk = hitTestMarkerTag(localX, localY);
+        if (tagMk) return { type: 'marker', marker: tagMk };
+        let bestMk = null;
+        let bestDist = Infinity;
+        for (const mk of app.markers) {
+          if (mk.idx < this.zoom.tStart || mk.idx > this.zoom.tEnd) continue;
+          const mx = pL + (mk.idx - this.zoom.tStart) / span * cw;
+          const distLine = Math.abs(localX - mx);
+          if (distLine <= LINE_HIT_PX && distLine < bestDist) {
+            bestDist = distLine;
+            bestMk = mk;
+          }
+        }
+        if (bestMk) return { type: 'marker', marker: bestMk };
+      }
+
+      return null;
+    };
+
+    this.canvas.addEventListener('mousedown', (e) => {
+      const n = this._getSampleCount();
+      if (n <= 0) return;
+
+      const rect = this.canvas.getBoundingClientRect();
+      const localX = e.clientX - rect.left;
+      const localY = e.clientY - rect.top;
+
+      // 0. Right-click on a bookmark tag pill: quick-delete bookmark
+      if (e.button === 2) {
+        const tagMk = hitTestMarkerTag(localX, localY);
+        if (tagMk && typeof deleteMarkerById === 'function') {
+          e.preventDefault();
+          this.canvas.style.cursor = '';
+          deleteMarkerById(tagMk.id);
+          return;
+        }
+      }
+
+      // 1 & 2. Check T1 / T2 cursor lines and bookmark lines at any height (draggable in any mode)
+      dragMode = null;
+      dragMarkerRef = null;
+      if (e.button === 0) {
+        const hit = hitTestOverlay(localX, localY);
+        if (hit) {
+          if (hit.type === 't1' || hit.type === 't2') {
+            dragMode = hit.type;
+          } else if (hit.type === 'marker') {
+            dragMode = 'marker-drag';
+            dragMarkerRef = hit.marker;
+          }
+          if (app.hoverPreview) app.hoverPreview.active = false;
+          document.body.style.cursor = 'ew-resize';
+        }
+      }
+
+      // 3. Alt+Left-click or Marker mode: place bookmark directly where clicked
+      if (!dragMode && e.button === 0 && (e.altKey || app.interactMode === 'marker')) {
+        const { idx } = resolveIdx(localX, n, e.ctrlKey);
+        if (typeof placeMarkerAtIndex === 'function') placeMarkerAtIndex(idx);
+        return;
+      }
+
+      // 4. Right-drag or Shift+Left-drag: box zoom
+      if (!dragMode && (e.button === 2 || (e.button === 0 && e.shiftKey))) {
         dragMode = 'zoombox';
-        const rect = this.canvas.getBoundingClientRect();
-        const localX = e.clientX - rect.left;
-        const cw = this.width - padL - padR;
-        const frac = Math.max(0, Math.min(1, (localX - padL) / cw));
-        const i0 = Math.max(0, Math.floor(this.zoom.tStart));
-        const i1 = Math.min(n, Math.ceil(this.zoom.tEnd));
-        const idx = Math.round(i0 + frac * (i1 - i0));
+        const idx = xToSampleIdx(localX, n);
         boxStartIdx = idx;
         boxEndIdx = idx;
         app.boxSelect = { active: true, startIdx: idx, endIdx: idx, startX: localX, endX: localX, mode: 'zoom' };
+        if (app.hoverPreview) app.hoverPreview.active = false;
         document.body.style.cursor = 'col-resize';
+      } else if (!dragMode && e.button === 0 && app.interactMode === 'cursor') {
+        // 5. Cursor mode: left-drag sets T1/T2 cursors (single-click places/moves nearest cursor)
+        dragMode = 'box';
+        const { idx } = resolveIdx(localX, n, e.ctrlKey);
+        boxStartIdx = idx;
+        boxEndIdx = idx;
+        app.boxSelect = { active: true, startIdx: idx, endIdx: idx, startX: localX, endX: localX, mode: 'measure' };
+        if (app.hoverPreview) app.hoverPreview.active = false;
+        document.body.style.cursor = 'col-resize';
+      } else if (!dragMode && (e.button === 0 || e.button === 1)) {
+        // 6. Default Pan mode (or middle button in any mode): smooth horizontal pan
+        dragMode = 'pan';
+        if (app.hoverPreview) app.hoverPreview.active = false;
+        document.body.style.cursor = 'grabbing';
       }
 
+      if (!dragMode) return;
+      isDragging = true;
+      dragStart = { x: e.clientX, y: e.clientY };
       dragZoomStart = { ...getCurrentGlobalZoom(this.zoom) };
+    }, { signal });
+
+    // Hover preview & full-height cursor/bookmark line hover detection
+    this.canvas.addEventListener('mousemove', (e) => {
+      if (isDragging) return;
+      const n = this._getSampleCount();
+      if (n <= 0) return;
+
+      const rect = this.canvas.getBoundingClientRect();
+      const localX = e.clientX - rect.left;
+      const localY = e.clientY - rect.top;
+      const pL = getPadL(), pR = getPadR();
+      const cw = this.width - pL - pR;
+
+      if (!app.hoverPreview) app.hoverPreview = { active: false, idx: 0, hoverTarget: null };
+
+      const hit = hitTestOverlay(localX, localY);
+      if (hit) {
+        this.canvas.style.cursor = 'ew-resize';
+        const nextTarget = hit.type === 'marker' ? ('marker:' + hit.marker.id) : hit.type;
+        if (app.hoverPreview.active || app.hoverPreview.hoverTarget !== nextTarget) {
+          app.hoverPreview.active = false;
+          app.hoverPreview.hoverTarget = nextTarget;
+          scheduleHoverRedraw();
+        }
+        return;
+      }
+
+      this.canvas.style.cursor = '';
+      const hadTarget = Boolean(app.hoverPreview.hoverTarget);
+      app.hoverPreview.hoverTarget = null;
+
+      if ((app.interactMode === 'marker' || app.interactMode === 'cursor' || e.altKey) && cw > 0 && localX >= pL && localX <= pL + cw) {
+        const { idx, snapped } = resolveIdx(localX, n, e.ctrlKey);
+        const previewKind = (app.interactMode === 'marker' || e.altKey) ? 'marker' : 'cursor';
+        if (!app.hoverPreview.active || app.hoverPreview.idx !== idx || app.hoverPreview.previewKind !== previewKind || app.hoverPreview.snapped !== snapped || hadTarget) {
+          app.hoverPreview.active = true;
+          app.hoverPreview.idx = idx;
+          app.hoverPreview.previewKind = previewKind;
+          app.hoverPreview.snapped = snapped;
+          scheduleHoverRedraw();
+        }
+      } else if (app.hoverPreview.active || hadTarget) {
+        app.hoverPreview.active = false;
+        scheduleHoverRedraw();
+      }
+    }, { signal });
+
+    this.canvas.addEventListener('mouseleave', () => {
+      this.canvas.style.cursor = '';
+      if (app.hoverPreview && (app.hoverPreview.active || app.hoverPreview.hoverTarget)) {
+        app.hoverPreview.active = false;
+        app.hoverPreview.hoverTarget = null;
+        scheduleHoverRedraw();
+      }
     }, { signal });
 
     window.addEventListener('mousemove', (e) => {
@@ -204,33 +398,29 @@ class WaveformChart {
       if (dragMode === 'box' || dragMode === 'zoombox') {
         const rect = this.canvas.getBoundingClientRect();
         const localX = e.clientX - rect.left;
-        const cw = this.width - padL - padR;
-        const frac = Math.max(0, Math.min(1, (localX - padL) / cw));
-        const i0 = Math.max(0, Math.floor(this.zoom.tStart));
-        const i1 = Math.min(n, Math.ceil(this.zoom.tEnd));
-        boxEndIdx = Math.round(i0 + frac * (i1 - i0));
+        boxEndIdx = dragMode === 'box' ? resolveIdx(localX, n, e.ctrlKey).idx : xToSampleIdx(localX, n);
         app.boxSelect.endIdx = boxEndIdx;
         app.boxSelect.endX = localX;
         drawAllCharts();
       } else if (dragMode === 'pan') {
         const dx = e.clientX - dragStart.x;
-        const plotW = Math.max(1, this.width - padL - padR);
+        const plotW = Math.max(1, this.width - getPadL() - getPadR());
         const frac = -dx / plotW;
         const span = dragZoomStart.tEnd - dragZoomStart.tStart;
         const maxStart = Math.max(0, n - span);
         const newStart = Math.max(0, Math.min(maxStart, dragZoomStart.tStart + frac * span));
         const newEnd = Math.min(n, newStart + span);
         if (app.waveform) syncGlobalZoom(newStart, newEnd);
-      } else {
+      } else if (dragMode === 'marker-drag' && dragMarkerRef) {
         const rect = this.canvas.getBoundingClientRect();
-        const localX = e.clientX - rect.left;
-        const cw = this.width - padL - padR;
-        const frac = Math.max(0, Math.min(1, (localX - padL) / cw));
-        const i0 = Math.max(0, Math.floor(this.zoom.tStart));
-        const i1 = Math.min(n, Math.ceil(this.zoom.tEnd));
-        const newIdx = Math.round(i0 + frac * (i1 - i0));
+        dragMarkerRef.idx = resolveIdx(e.clientX - rect.left, n, e.ctrlKey).idx;
+        drawAllCharts();
+        if (typeof renderMarkersList === 'function') renderMarkersList();
+      } else if (dragMode === 't1' || dragMode === 't2') {
+        const rect = this.canvas.getBoundingClientRect();
+        const newIdx = resolveIdx(e.clientX - rect.left, n, e.ctrlKey).idx;
         if (dragMode === 't1') app.cursors.t1Idx = newIdx;
-        else if (dragMode === 't2') app.cursors.t2Idx = newIdx;
+        else app.cursors.t2Idx = newIdx;
         drawAllCharts();
         updateCursorReadout();
       }
@@ -238,11 +428,12 @@ class WaveformChart {
 
     window.addEventListener('mouseup', () => {
       if (!isDragging) return;
+      document.body.style.cursor = '';
       if (dragMode === 'box') {
         app.boxSelect.active = false;
-        document.body.style.cursor = '';
         const idx1 = Math.min(boxStartIdx, boxEndIdx);
         const idx2 = Math.max(boxStartIdx, boxEndIdx);
+        const n = this._getSampleCount();
         if (idx2 - idx1 > 2) {
           if (!app.cursors.enabled) {
             app.cursors.enabled = true;
@@ -254,11 +445,29 @@ class WaveformChart {
           app.cursors.t1Idx = idx1;
           app.cursors.t2Idx = idx2;
           updateCursorReadout();
+        } else if (n > 1) {
+          // Single-click in Cursor mode: enable cursors or move nearest cursor to click point
+          if (!app.cursors.enabled) {
+            app.cursors.enabled = true;
+            const btn = $('btnToggleCursors');
+            if (btn) { btn.classList.add('active'); btn.textContent = '关闭光标'; }
+            const cr = $('cursorReadout');
+            if (cr) cr.style.display = 'block';
+            const span = Math.max(16, this.zoom.tEnd - this.zoom.tStart);
+            const delta = Math.max(4, Math.round(span * 0.08));
+            app.cursors.t1Idx = boxStartIdx;
+            app.cursors.t2Idx = (boxStartIdx + delta < n) ? (boxStartIdx + delta) : Math.max(0, boxStartIdx - delta);
+          } else {
+            const d1 = Math.abs(boxStartIdx - app.cursors.t1Idx);
+            const d2 = Math.abs(boxStartIdx - app.cursors.t2Idx);
+            if (d1 <= d2) app.cursors.t1Idx = boxStartIdx;
+            else app.cursors.t2Idx = boxStartIdx;
+          }
+          updateCursorReadout();
         }
         drawAllCharts();
       } else if (dragMode === 'zoombox') {
         app.boxSelect.active = false;
-        document.body.style.cursor = '';
         const idx1 = Math.min(boxStartIdx, boxEndIdx);
         const idx2 = Math.max(boxStartIdx, boxEndIdx);
         if (idx2 - idx1 > 2 && app.waveform) {
@@ -271,6 +480,18 @@ class WaveformChart {
       }
       isDragging = false;
       dragMode = 'pan';
+      dragMarkerRef = null;
+    }, { signal });
+
+    this.canvas.addEventListener('dblclick', (e) => {
+      const rect = this.canvas.getBoundingClientRect();
+      const tagMk = hitTestMarkerTag(e.clientX - rect.left, e.clientY - rect.top);
+      if (tagMk && typeof renameMarkerById === 'function') {
+        e.preventDefault();
+        renameMarkerById(tagMk.id);
+        return;
+      }
+      if (app.waveform) setFullZoom();
     }, { signal });
 
     this.canvas.addEventListener('wheel', (e) => {
@@ -280,8 +501,9 @@ class WaveformChart {
       const factor = e.deltaY > 0 ? 1.2 : 1 / 1.2;
       const z = getCurrentGlobalZoom(this.zoom);
       const rect = this.canvas.getBoundingClientRect();
-      const plotW = Math.max(1, this.width - padL - padR);
-      const anchorFrac = Math.max(0, Math.min(1, (e.clientX - rect.left - padL) / plotW));
+      const pL = getPadL();
+      const plotW = Math.max(1, this.width - pL - getPadR());
+      const anchorFrac = Math.max(0, Math.min(1, (e.clientX - rect.left - pL) / plotW));
       const curSpan = z.tEnd - z.tStart;
       const newSpan = Math.max(16, Math.min(n, curSpan * factor));
       const anchorIdx = z.tStart + anchorFrac * curSpan;
@@ -293,6 +515,169 @@ class WaveformChart {
     }, { passive: false, signal });
 
     this.canvas.addEventListener('contextmenu', (e) => e.preventDefault(), { signal });
+
+    // ------------------------------------------------------------
+    // MOBILE / TOUCH GESTURES: 1-finger pan or T1/T2 cursor drag,
+    // 2-finger pinch-to-zoom + pan, double-tap zoom/reset
+    // ------------------------------------------------------------
+    let touchMode = null; // 'pan' | 'pinch' | 't1' | 't2'
+    let touchStartX = 0;
+    let touchStartZoom = null;
+    let pinchStartDist = 0;
+    let pinchStartMidX = 0;
+    let pinchStartZoom = null;
+    let lastTapTime = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+    let touchMoved = false;
+
+    this.canvas.addEventListener('touchstart', (e) => {
+      const n = this._getSampleCount();
+      if (n <= 0) return;
+      if (e.touches.length === 1) {
+        const t = e.touches[0];
+        touchStartX = t.clientX;
+        touchMoved = false;
+        touchStartZoom = { ...getCurrentGlobalZoom(this.zoom) };
+        touchMode = 'pan';
+
+        // Check generous touch hit-target on T1 / T2 cursor handles
+        if (app.cursors && app.cursors.enabled) {
+          const rect = this.canvas.getBoundingClientRect();
+          const localX = t.clientX - rect.left;
+          const localY = t.clientY - rect.top;
+          if (localY >= 0 && localY <= 34) {
+            const pL = getPadL();
+            const cw = this.width - pL - padR;
+            const span = this.zoom.tEnd - this.zoom.tStart;
+            if (cw > 0 && span > 0) {
+              const t1X = pL + (app.cursors.t1Idx - this.zoom.tStart) / span * cw;
+              const t2X = pL + (app.cursors.t2Idx - this.zoom.tStart) / span * cw;
+              if (Math.abs(localX - t1X) <= 24) touchMode = 't1';
+              else if (Math.abs(localX - t2X) <= 24) touchMode = 't2';
+            }
+          }
+        }
+        e.preventDefault();
+      } else if (e.touches.length === 2) {
+        const t0 = e.touches[0], t1 = e.touches[1];
+        touchMode = 'pinch';
+        touchMoved = true;
+        pinchStartDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+        pinchStartMidX = (t0.clientX + t1.clientX) * 0.5;
+        pinchStartZoom = { ...getCurrentGlobalZoom(this.zoom) };
+        e.preventDefault();
+      }
+    }, { passive: false, signal });
+
+    this.canvas.addEventListener('touchmove', (e) => {
+      const n = this._getSampleCount();
+      if (n <= 0 || !touchMode) return;
+      const pL = getPadL();
+      const plotW = Math.max(1, this.width - pL - padR);
+
+      if (touchMode === 'pinch' && e.touches.length >= 2 && pinchStartZoom) {
+        e.preventDefault();
+        const t0 = e.touches[0], t1 = e.touches[1];
+        const dist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
+        const midX = (t0.clientX + t1.clientX) * 0.5;
+        const rect = this.canvas.getBoundingClientRect();
+        const anchorFrac = Math.max(0, Math.min(1, (pinchStartMidX - rect.left - pL) / plotW));
+        const scale = pinchStartDist / dist;
+        const origSpan = pinchStartZoom.tEnd - pinchStartZoom.tStart;
+        const newSpan = Math.max(16, Math.min(n, origSpan * scale));
+        const anchorIdx = pinchStartZoom.tStart + anchorFrac * origSpan;
+        const panDeltaIdx = -((midX - pinchStartMidX) / plotW) * newSpan;
+        let newStart = anchorIdx - anchorFrac * newSpan + panDeltaIdx;
+        let newEnd = newStart + newSpan;
+        if (newStart < 0) { newStart = 0; newEnd = Math.min(n, newSpan); }
+        else if (newEnd > n) { newEnd = n; newStart = Math.max(0, n - newSpan); }
+        if (app.waveform) syncGlobalZoom(newStart, newEnd);
+      } else if (e.touches.length === 1 && touchStartZoom) {
+        const t = e.touches[0];
+        if (Math.abs(t.clientX - touchStartX) > 4) touchMoved = true;
+        e.preventDefault();
+        if (touchMode === 'pan') {
+          const dx = t.clientX - touchStartX;
+          const span = touchStartZoom.tEnd - touchStartZoom.tStart;
+          const maxStart = Math.max(0, n - span);
+          const newStart = Math.max(0, Math.min(maxStart, touchStartZoom.tStart - (dx / plotW) * span));
+          const newEnd = Math.min(n, newStart + span);
+          if (app.waveform) syncGlobalZoom(newStart, newEnd);
+        } else if (touchMode === 't1' || touchMode === 't2') {
+          const rect = this.canvas.getBoundingClientRect();
+          const localX = t.clientX - rect.left;
+          const frac = Math.max(0, Math.min(1, (localX - pL) / plotW));
+          const i0 = Math.max(0, Math.floor(this.zoom.tStart));
+          const i1 = Math.min(n, Math.ceil(this.zoom.tEnd));
+          const newIdx = Math.round(i0 + frac * (i1 - i0));
+          if (touchMode === 't1') app.cursors.t1Idx = newIdx;
+          else app.cursors.t2Idx = newIdx;
+          drawAllCharts();
+          updateCursorReadout();
+        }
+      }
+    }, { passive: false, signal });
+
+    this.canvas.addEventListener('touchend', (e) => {
+      if (e.touches.length === 0) {
+        // Single-tap in Marker mode places a bookmark directly
+        if (!touchMoved && app.interactMode === 'marker' && e.changedTouches && e.changedTouches.length === 1) {
+          const n = this._getSampleCount();
+          if (n > 0) {
+            const t = e.changedTouches[0];
+            const rect = this.canvas.getBoundingClientRect();
+            const idx = xToSampleIdx(t.clientX - rect.left, n);
+            if (typeof placeMarkerAtIndex === 'function') placeMarkerAtIndex(idx);
+          }
+          touchMode = null;
+          return;
+        }
+        // Double-tap detection (toggle between 2.5x zoom and full view)
+        if (!touchMoved && e.changedTouches && e.changedTouches.length === 1) {
+          const t = e.changedTouches[0];
+          const now = Date.now();
+          if (now - lastTapTime < 300 && Math.hypot(t.clientX - lastTapX, t.clientY - lastTapY) < 28) {
+            const n = this._getSampleCount();
+            const z = getCurrentGlobalZoom(this.zoom);
+            if (z.tEnd - z.tStart < n * 0.96) {
+              setFullZoom();
+            } else if (n > 32) {
+              const pL = getPadL();
+              const rect = this.canvas.getBoundingClientRect();
+              const plotW = Math.max(1, this.width - pL - padR);
+              const frac = Math.max(0, Math.min(1, (t.clientX - rect.left - pL) / plotW));
+              const center = z.tStart + frac * (z.tEnd - z.tStart);
+              const half = Math.max(16, (z.tEnd - z.tStart) * 0.2);
+              let s = Math.max(0, center - half);
+              let en = Math.min(n, s + half * 2);
+              if (en === n) s = Math.max(0, n - half * 2);
+              syncGlobalZoom(s, en);
+            }
+            lastTapTime = 0;
+          } else {
+            lastTapTime = now;
+            lastTapX = t.clientX;
+            lastTapY = t.clientY;
+          }
+        }
+        touchMode = null;
+        touchStartZoom = null;
+        pinchStartZoom = null;
+      } else if (e.touches.length === 1 && touchMode === 'pinch') {
+        // Smooth transition from 2-finger pinch back to 1-finger pan
+        touchMode = 'pan';
+        touchStartX = e.touches[0].clientX;
+        touchStartZoom = { ...getCurrentGlobalZoom(this.zoom) };
+        pinchStartZoom = null;
+      }
+    }, { signal });
+
+    this.canvas.addEventListener('touchcancel', () => {
+      touchMode = null;
+      touchStartZoom = null;
+      pinchStartZoom = null;
+    }, { signal });
   }
 
   _getDownsampled(ch, i0, i1, targetPoints) {
@@ -378,6 +763,15 @@ class WaveformChart {
       yMax += yPad;
     }
 
+    const isFirstVisible = this.isOverlay || (() => {
+      if (!app.waveform) return true;
+      const chs = app.waveform.channels;
+      for (let k = 0; k < chs.length; k++) {
+        if (chs[k].enabled) return chs[k].chNumber === this.channel.chNumber;
+      }
+      return true;
+    })();
+
     const isLastVisible = this.isOverlay || (() => {
       if (!app.waveform) return true;
       const chs = app.waveform.channels;
@@ -387,7 +781,7 @@ class WaveformChart {
       return true;
     })();
 
-    const padL = 52, padR = 12, padT = 8;
+    const padL = w < 460 ? 40 : 52, padR = w < 460 ? 8 : 12, padT = 8;
     const padB = isLastVisible ? 18 : 6;
     const plotW = w - padL - padR;
     const plotH = h - padT - padB;
@@ -505,34 +899,46 @@ class WaveformChart {
       }
     }
 
-    // Protocol decoder bubbles (UART / I2C / SPI)
-    if (app.decode && app.decode.frames.length > 0) {
-      const dCh = app.waveform && app.waveform.channels[app.decode.channelIdx];
-      if (dCh && activeChannels.some(c => c.chNumber === dCh.chNumber)) {
-        const frames = app.decode.frames;
+    // Protocol decoder bubbles (supports multiple active decoders + selected highlight)
+    const activeDecoders = (app.decoders && app.decoders.length > 0)
+      ? app.decoders
+      : (app.decode && app.decode.frames && app.decode.frames.length > 0 ? [app.decode] : []);
+    if (activeDecoders.length > 0 && app.waveform) {
+      let laneOffset = 0;
+      for (const dec of activeDecoders) {
+        if (!dec.frames || dec.frames.length === 0) continue;
+        const dCh = app.waveform.channels[dec.channelIdx];
+        if (!dCh || !activeChannels.some(c => c.chNumber === dCh.chNumber)) continue;
         const bh = 16;
-        const by = padT + plotH - bh - 3;
+        const by = padT + plotH - bh - 3 - laneOffset * (bh + 3);
+        if (by < padT) break;
+        laneOffset++;
         ctx.save();
         ctx.font = '600 10px JetBrains Mono, monospace';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        for (const f of frames) {
+        for (let fi = 0; fi < dec.frames.length; fi++) {
+          const f = dec.frames[fi];
           if (f.endIdx < i0 || f.startIdx > i1) continue;
           const x1 = Math.max(padL, padL + (f.startIdx - i0) * xScale);
           const x2 = Math.min(padL + plotW, padL + (f.endIdx - i0) * xScale);
           const bw = Math.max(6, x2 - x1);
-          ctx.fillStyle = f.ok ? theme.bubbleBg : theme.bubbleErrBg;
-          ctx.strokeStyle = f.ok ? theme.bubbleStroke : theme.bubbleErrStroke;
-          ctx.lineWidth = 1;
+          const isSel = app.decodeSelected && app.decodeSelected.decoderId === dec.id && app.decodeSelected.frameIdx === fi;
+          ctx.fillStyle = isSel ? 'rgba(245, 158, 11, 0.34)' : (f.ok ? theme.bubbleBg : theme.bubbleErrBg);
+          ctx.strokeStyle = isSel ? '#f59e0b' : (f.ok ? theme.bubbleStroke : theme.bubbleErrStroke);
+          ctx.lineWidth = isSel ? 2 : 1;
           ctx.beginPath();
           ctx.rect(x1, by, bw, bh);
           ctx.fill();
           ctx.stroke();
-          if (bw >= 26) {
+          if (bw >= 24) {
+            const lbl = (typeof formatDecodedFrameText === 'function')
+              ? formatDecodedFrameText(f, dec.radix || 'hex')
+              : f.label;
             ctx.fillStyle = theme.bubbleText;
-            const tw = ctx.measureText(f.label).width;
+            const tw = ctx.measureText(lbl).width;
             if (tw + 6 <= bw) {
-              ctx.fillText(f.label, x1 + bw / 2, by + bh / 2);
+              ctx.fillText(lbl, x1 + bw / 2, by + bh / 2);
             } else if (f.value !== undefined) {
               const shortHex = f.value.toString(16).toUpperCase().padStart(2, '0');
               if (ctx.measureText(shortHex).width + 4 <= bw) {
@@ -552,9 +958,10 @@ class WaveformChart {
       for (const mk of app.markers) {
         if (mk.idx < i0 || mk.idx > i1) continue;
         const px = padL + (mk.idx - i0) * xScale;
-        ctx.strokeStyle = '#8b5cf6';
-        ctx.lineWidth = 1;
-        ctx.setLineDash([2, 2]);
+        const isHovered = app.hoverPreview && app.hoverPreview.hoverTarget === ('marker:' + mk.id);
+        ctx.strokeStyle = isHovered ? '#7c3aed' : '#8b5cf6';
+        ctx.lineWidth = isHovered ? 2 : 1;
+        ctx.setLineDash(isHovered ? [] : [2, 2]);
         ctx.beginPath();
         ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH);
         ctx.stroke();
@@ -562,7 +969,7 @@ class WaveformChart {
         const tw = ctx.measureText(mk.label).width;
         const pw = tw + 8;
         const pxBox = Math.min(padL + plotW - pw, Math.max(padL, px));
-        ctx.fillStyle = '#8b5cf6';
+        ctx.fillStyle = isHovered ? '#7c3aed' : '#8b5cf6';
         ctx.fillRect(pxBox, padT + 14, pw, 13);
         ctx.fillStyle = '#ffffff';
         ctx.textAlign = 'left';
@@ -618,7 +1025,153 @@ class WaveformChart {
           ctx.moveTo(cx2, padT); ctx.lineTo(cx2, padT + plotH);
           ctx.stroke();
           ctx.setLineDash([]);
+
+          if (isFirstVisible && cx2 - cx1 > 10) {
+            const dSamples = Math.abs(app.boxSelect.endIdx - app.boxSelect.startIdx);
+            const dtSec = dSamples * activeChannels[0].sampleInterval;
+            const pillText = isZoom
+              ? `放大 ${formatTime(dtSec)}`
+              : (dtSec > 0 ? `Δt ${formatTime(dtSec)} · ${formatFreq(1 / dtSec)}` : `Δt 0`);
+            ctx.save();
+            ctx.font = '600 10px JetBrains Mono, monospace';
+            const pw = ctx.measureText(pillText).width + 12;
+            const ph = 17;
+            const pxBox = Math.max(padL, Math.min(padL + plotW - pw, (cx1 + cx2 - pw) * 0.5));
+            const pyBox = padT + 4;
+            ctx.fillStyle = isZoom ? 'rgba(22, 163, 74, 0.90)' : 'rgba(37, 99, 235, 0.90)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(pxBox, pyBox, pw, ph, 4);
+            else ctx.rect(pxBox, pyBox, pw, ph);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(pillText, pxBox + pw / 2, pyBox + ph / 2 + 0.5);
+            ctx.restore();
+          }
         }
+      }
+    }
+
+    // Live hover preview line, per-channel value dot/badge & top label (Bookmark / Cursor / Alt)
+    if (app.hoverPreview && app.hoverPreview.active && !(app.boxSelect && app.boxSelect.active)) {
+      const hIdx = app.hoverPreview.idx;
+      const previewKind = app.hoverPreview.previewKind || app.interactMode;
+      if (hIdx >= i0 && hIdx <= i1 && (previewKind === 'marker' || previewKind === 'cursor')) {
+        const px = padL + (hIdx - i0) * xScale;
+        const dt = activeChannels[0].sampleInterval;
+        const isAbs = app.timeAxisMode === 'absolute';
+        const tSec = isAbs
+          ? ((app.waveform ? app.waveform.tOrigin : 0) + hIdx * dt)
+          : ((hIdx - i0) * dt);
+        const timeStr = formatTime(tSec) + (app.hoverPreview.snapped ? ' · 吸附' : '');
+
+        ctx.save();
+        if (previewKind === 'marker') {
+          ctx.strokeStyle = 'rgba(139, 92, 246, 0.60)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([4, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (isFirstVisible) {
+            const nextLbl = (typeof getNextMarkerLabel === 'function')
+              ? getNextMarkerLabel()
+              : ('M' + ((app.markers ? app.markers.length : 0) + 1));
+            const tagText = `${nextLbl} · ${timeStr}`;
+            ctx.font = '600 10px JetBrains Mono, monospace';
+            const pillW = ctx.measureText(tagText).width + 12;
+            const pillH = 17;
+            const pillX = Math.max(padL, Math.min(padL + plotW - pillW, px - pillW / 2));
+            const pillY = padT + 2;
+            ctx.fillStyle = 'rgba(139, 92, 246, 0.90)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(pillX, pillY, pillW, pillH, 4);
+            else ctx.rect(pillX, pillY, pillW, pillH);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(tagText, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+          }
+        } else {
+          ctx.strokeStyle = isDarkTheme() ? 'rgba(96, 165, 250, 0.68)' : 'rgba(59, 130, 246, 0.62)';
+          ctx.lineWidth = 1.25;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath();
+          ctx.moveTo(px, padT); ctx.lineTo(px, padT + plotH);
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          if (isFirstVisible) {
+            const tagText = timeStr;
+            ctx.font = '600 10px JetBrains Mono, monospace';
+            const pillW = ctx.measureText(tagText).width + 12;
+            const pillH = 17;
+            const pillX = Math.max(padL, Math.min(padL + plotW - pillW, px - pillW / 2));
+            const pillY = padT + 2;
+            ctx.fillStyle = isDarkTheme() ? 'rgba(30, 58, 138, 0.92)' : 'rgba(37, 99, 235, 0.90)';
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(pillX, pillY, pillW, pillH, 4);
+            else ctx.rect(pillX, pillY, pillW, pillH);
+            ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(tagText, pillX + pillW / 2, pillY + pillH / 2 + 0.5);
+          }
+        }
+
+        // Per-channel live value dot & compact readout pill
+        const yScaleHover = plotH / Math.max(1e-12, yMax - yMin);
+        const maxChReadouts = this.isOverlay ? Math.min(activeChannels.length, 4) : 1;
+        for (let k = 0; k < maxChReadouts; k++) {
+          const ch = activeChannels[k];
+          if (!ch || !ch.samples || hIdx < 0 || hIdx >= ch.samples.length) continue;
+          const rawVal = ch.samples[hIdx];
+          if (!Number.isFinite(rawVal)) continue;
+          const scaledVal = rawVal * (ch.scale || 1) + (ch.offset || 0);
+          const plotVal = isNormalized
+            ? (ch.max > ch.min ? ((rawVal - ch.min) / (ch.max - ch.min)) : 0.5)
+            : scaledVal;
+          const py = Math.max(padT + 3, Math.min(padT + plotH - 3, padT + plotH - (plotVal - yMin) * yScaleHover));
+          const col = getChColor(ch.chNumber);
+
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = isDarkTheme() ? '#0d1117' : '#ffffff';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+
+          if (!this.isOverlay) {
+            const valText = ch.kind === 'digital'
+              ? (rawVal > (ch.min + ch.max) * 0.5 ? 'HIGH (1)' : 'LOW (0)')
+              : `${formatAxisNumber(scaledVal)}${ch.unit ? ' ' + ch.unit : ''}`;
+            ctx.font = '600 9.5px JetBrains Mono, monospace';
+            const vw = ctx.measureText(valText).width + 10;
+            const vh = 15;
+            const placeLeft = (px + 8 + vw > padL + plotW);
+            const vx = placeLeft ? Math.max(padL + 2, px - 8 - vw) : (px + 8);
+            const vy = Math.max(padT + 20, Math.min(padT + plotH - vh - 3, py - vh / 2));
+            ctx.fillStyle = theme.badgeBg;
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(vx, vy, vw, vh, 3);
+            else ctx.rect(vx, vy, vw, vh);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = theme.badgeText;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(valText, vx + vw / 2, vy + vh / 2 + 0.5);
+          }
+        }
+        ctx.restore();
       }
     }
 
@@ -643,10 +1196,11 @@ function drawCursorOverlay(ctx, channels, i0, i1, padL, padT, plotW, plotH, yMin
     if (offset < 0 || offset > span) return;
     const x = padL + offset * xScale;
 
+    const isHovered = app.hoverPreview && app.hoverPreview.hoverTarget === (label === 'T1' ? 't1' : 't2');
     ctx.save();
     ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 3]);
+    ctx.lineWidth = isHovered ? 2 : 1;
+    ctx.setLineDash(isHovered ? [] : [4, 3]);
     ctx.beginPath();
     ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH);
     ctx.stroke();

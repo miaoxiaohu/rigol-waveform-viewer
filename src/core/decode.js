@@ -146,23 +146,36 @@ function decodeI2C(sclCh, sdaCh, options = {}) {
 }
 
 function decodeSPI(sclkCh, mosiCh, csCh, options = {}) {
-  if (!sclkCh || !mosiCh) return [];
-  const n = Math.min(sclkCh.samples.length, mosiCh.samples.length, csCh ? csCh.samples.length : Infinity);
+  const misoCh = options.misoCh || null;
+  if (!sclkCh || (!mosiCh && !misoCh)) return [];
+  const n = Math.min(
+    sclkCh.samples.length,
+    mosiCh ? mosiCh.samples.length : Infinity,
+    misoCh ? misoCh.samples.length : Infinity,
+    csCh ? csCh.samples.length : Infinity
+  );
   const thrClk = Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(sclkCh);
-  const thrMosi = Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(mosiCh);
+  const thrMosi = mosiCh ? (Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(mosiCh)) : 0.5;
+  const thrMiso = misoCh ? (Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(misoCh)) : 0.5;
   const thrCs = csCh ? (Number.isFinite(options.threshold) ? options.threshold : autoChannelThreshold(csCh)) : 0.5;
-  const sampleOnFalling = Boolean(options.cpha);
+  const cpol = options.cpol ? 1 : 0;
+  const cpha = options.cpha ? 1 : 0;
+  // Mode 0 (0,0) & Mode 3 (1,1) sample on rising edge; Mode 1 (0,1) & Mode 2 (1,0) sample on falling edge
+  const sampleOnFalling = (cpol ^ cpha) === 1;
+  const csInactiveLevel = options.csActiveHigh ? 0 : 1;
 
   const frames = [];
   let bitCount = 0;
-  let curByte = 0;
+  let curMosi = 0;
+  let curMiso = 0;
   let byteStart = 0;
   let prevClk = getLogicBit(sclkCh, 0, thrClk);
 
   for (let i = 1; i < n && frames.length < 500; i++) {
-    if (csCh && getLogicBit(csCh, i, thrCs) === 1) {
+    if (csCh && getLogicBit(csCh, i, thrCs) === csInactiveLevel) {
       bitCount = 0;
-      curByte = 0;
+      curMosi = 0;
+      curMiso = 0;
       prevClk = getLogicBit(sclkCh, i, thrClk);
       continue;
     }
@@ -170,19 +183,33 @@ function decodeSPI(sclkCh, mosiCh, csCh, options = {}) {
     const edge = sampleOnFalling ? (prevClk === 1 && clk === 0) : (prevClk === 0 && clk === 1);
     if (edge) {
       if (bitCount === 0) byteStart = i;
-      curByte = (curByte << 1) | getLogicBit(mosiCh, i, thrMosi);
+      if (mosiCh) curMosi = (curMosi << 1) | getLogicBit(mosiCh, i, thrMosi);
+      if (misoCh) curMiso = (curMiso << 1) | getLogicBit(misoCh, i, thrMiso);
       bitCount++;
       if (bitCount === 8) {
+        let label;
+        if (mosiCh && misoCh) {
+          const mh = '0x' + curMosi.toString(16).toUpperCase().padStart(2, '0');
+          const sh = '0x' + curMiso.toString(16).toUpperCase().padStart(2, '0');
+          label = `MOSI:${mh} MISO:${sh}`;
+        } else if (mosiCh) {
+          label = formatDecodedByte(curMosi);
+        } else {
+          label = formatDecodedByte(curMiso);
+        }
         frames.push({
           protocol: 'SPI',
           startIdx: byteStart,
           endIdx: i,
-          value: curByte,
+          value: mosiCh ? curMosi : curMiso,
+          mosi: mosiCh ? curMosi : undefined,
+          miso: misoCh ? curMiso : undefined,
           ok: true,
-          label: formatDecodedByte(curByte),
+          label,
         });
         bitCount = 0;
-        curByte = 0;
+        curMosi = 0;
+        curMiso = 0;
       }
     }
     prevClk = clk;
