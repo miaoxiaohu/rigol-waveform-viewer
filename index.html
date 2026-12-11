@@ -1072,14 +1072,6 @@
   @media (max-width: 1100px) {
     main { --left-w: 240px; --right-w: 300px; }
   }
-  @media (max-width: 900px) {
-    main,
-    main.left-collapsed,
-    main.right-collapsed,
-    main.left-collapsed.right-collapsed { grid-template-columns: 1fr; }
-    aside.left-aside,
-    aside.right-aside { display: none; }
-  }
 
   /* ============================================================
      UNIVERSAL WAVEFORM VIEWER EXTENSIONS
@@ -2093,13 +2085,13 @@
     .header-actions > .time-readout {
       display: none !important;
     }
-    /* Row 1: 文件 ▾ on left; theme, left drawer, right drawer on right */
+    /* Row 1: 文件 ▾ on left; lang, shortcuts, theme, left drawer, right drawer on right */
     #fileDropdown .dropdown-trigger {
       min-height: 34px;
       padding: 6px 11px;
       font-size: 12.5px;
     }
-    #btnTheme { margin-left: auto; }
+    #btnLang { margin-left: auto; }
     .icon-btn {
       width: 34px;
       height: 34px;
@@ -2145,12 +2137,19 @@
       width: 100%;
       justify-content: center;
     }
-    #viewToolbar .dropdown-menu {
-      min-width: 210px;
+    .dropdown-menu {
+      min-width: 200px;
+      max-width: calc(100vw - 16px);
     }
-    #analysisDropdown .dropdown-menu {
-      left: auto;
-      right: 0;
+    .dropdown-item {
+      padding: 8px 10px;
+    }
+    .dropdown-item .dd-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dropdown-item .dd-kbd {
+      display: none;
     }
 
     /* Main becomes single full-width column; sidebars are fixed slide-in drawers */
@@ -2166,6 +2165,7 @@
     }
     aside.left-aside,
     aside.right-aside {
+      display: flex;
       position: fixed;
       top: 0;
       bottom: 0;
@@ -9818,7 +9818,41 @@ function closeAllDropdowns() {
     el.classList.remove('open');
     const trig = el.querySelector('.dropdown-trigger');
     if (trig) trig.setAttribute('aria-expanded', 'false');
+    const menu = el.querySelector('.dropdown-menu');
+    if (menu) {
+      menu.style.left = '';
+      menu.style.right = '';
+      menu.style.maxHeight = '';
+      menu.style.overflowY = '';
+    }
   });
+}
+
+function positionDropdownMenu(wrap) {
+  const menu = wrap && wrap.querySelector('.dropdown-menu');
+  if (!menu) return;
+  menu.style.left = '0px';
+  menu.style.right = 'auto';
+  const margin = 8;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const parentRect = wrap.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+
+  let targetLeft = parentRect.left;
+  if (targetLeft + menuRect.width > vw - margin) {
+    targetLeft = vw - margin - menuRect.width;
+  }
+  if (targetLeft < margin) {
+    targetLeft = margin;
+  }
+  menu.style.left = Math.round(targetLeft - parentRect.left) + 'px';
+
+  const availH = vh - parentRect.bottom - 14;
+  if (availH > 120 && menuRect.height > availH) {
+    menu.style.maxHeight = Math.floor(availH) + 'px';
+    menu.style.overflowY = 'auto';
+  }
 }
 
 function updateToolbarMenuBadges() {
@@ -10962,6 +10996,7 @@ document.querySelectorAll('.dropdown-trigger').forEach((btn) => {
     if (willOpen) {
       wrap.classList.add('open');
       btn.setAttribute('aria-expanded', 'true');
+      positionDropdownMenu(wrap);
     }
   });
 });

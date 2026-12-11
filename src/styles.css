@@ -1059,14 +1059,6 @@
   @media (max-width: 1100px) {
     main { --left-w: 240px; --right-w: 300px; }
   }
-  @media (max-width: 900px) {
-    main,
-    main.left-collapsed,
-    main.right-collapsed,
-    main.left-collapsed.right-collapsed { grid-template-columns: 1fr; }
-    aside.left-aside,
-    aside.right-aside { display: none; }
-  }
 
   /* ============================================================
      UNIVERSAL WAVEFORM VIEWER EXTENSIONS
@@ -2080,13 +2072,13 @@
     .header-actions > .time-readout {
       display: none !important;
     }
-    /* Row 1: 文件 ▾ on left; theme, left drawer, right drawer on right */
+    /* Row 1: 文件 ▾ on left; lang, shortcuts, theme, left drawer, right drawer on right */
     #fileDropdown .dropdown-trigger {
       min-height: 34px;
       padding: 6px 11px;
       font-size: 12.5px;
     }
-    #btnTheme { margin-left: auto; }
+    #btnLang { margin-left: auto; }
     .icon-btn {
       width: 34px;
       height: 34px;
@@ -2132,12 +2124,19 @@
       width: 100%;
       justify-content: center;
     }
-    #viewToolbar .dropdown-menu {
-      min-width: 210px;
+    .dropdown-menu {
+      min-width: 200px;
+      max-width: calc(100vw - 16px);
     }
-    #analysisDropdown .dropdown-menu {
-      left: auto;
-      right: 0;
+    .dropdown-item {
+      padding: 8px 10px;
+    }
+    .dropdown-item .dd-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dropdown-item .dd-kbd {
+      display: none;
     }
 
     /* Main becomes single full-width column; sidebars are fixed slide-in drawers */
@@ -2153,6 +2152,7 @@
     }
     aside.left-aside,
     aside.right-aside {
+      display: flex;
       position: fixed;
       top: 0;
       bottom: 0;

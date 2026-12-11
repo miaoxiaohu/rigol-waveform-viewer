@@ -816,7 +816,41 @@ function closeAllDropdowns() {
     el.classList.remove('open');
     const trig = el.querySelector('.dropdown-trigger');
     if (trig) trig.setAttribute('aria-expanded', 'false');
+    const menu = el.querySelector('.dropdown-menu');
+    if (menu) {
+      menu.style.left = '';
+      menu.style.right = '';
+      menu.style.maxHeight = '';
+      menu.style.overflowY = '';
+    }
   });
+}
+
+function positionDropdownMenu(wrap) {
+  const menu = wrap && wrap.querySelector('.dropdown-menu');
+  if (!menu) return;
+  menu.style.left = '0px';
+  menu.style.right = 'auto';
+  const margin = 8;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const parentRect = wrap.getBoundingClientRect();
+  const menuRect = menu.getBoundingClientRect();
+
+  let targetLeft = parentRect.left;
+  if (targetLeft + menuRect.width > vw - margin) {
+    targetLeft = vw - margin - menuRect.width;
+  }
+  if (targetLeft < margin) {
+    targetLeft = margin;
+  }
+  menu.style.left = Math.round(targetLeft - parentRect.left) + 'px';
+
+  const availH = vh - parentRect.bottom - 14;
+  if (availH > 120 && menuRect.height > availH) {
+    menu.style.maxHeight = Math.floor(availH) + 'px';
+    menu.style.overflowY = 'auto';
+  }
 }
 
 function updateToolbarMenuBadges() {
@@ -1960,6 +1994,7 @@ document.querySelectorAll('.dropdown-trigger').forEach((btn) => {
     if (willOpen) {
       wrap.classList.add('open');
       btn.setAttribute('aria-expanded', 'true');
+      positionDropdownMenu(wrap);
     }
   });
 });
